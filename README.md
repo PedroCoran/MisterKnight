@@ -64,7 +64,7 @@ Toda a visão do projeto está em [`docs/`](docs/):
 ## Equipe
 
 - **[PedroCoran](https://github.com/PedroCoran)**
-- **Alessandro**
+- **[AlessandroCoranFilho123](https://github.com/AlessandroCoranFilho123)**
 
 ## Licença
 
