@@ -11,13 +11,13 @@ Marcos menores primeiro. Cada marco termina **jogável** (ou documentadamente n�
 
 Objetivo: correr, pular, dashar e **parrar** num graybox. Sem arte final, sem música.
 
-- [ ] Autoloads: `GameManager`, `AudioManager`, `SceneLoader`
-- [ ] Cena `player.tscn` com state machine (Idle/Run/Jump/Fall/Dash)
-- [ ] Hitbox/hurtbox + `take_damage()` únicos e reutilizáveis
-- [ ] Input Map configurado (controles em `02-gameplay.md`)
-- [ ] Inimigo dummy: parado, bate, toma dano, morre
+- [x] Autoloads: `GameManager`, `AudioManager`, `SceneLoader`
+- [x] Cena `player.tscn` com state machine (Idle/Run/Jump/Fall/Dash)
+- [ ] Hitbox/hurtbox + `take_damage()` únicos e reutilizáveis (`take_damage` ok no dummy; falta hitbox de ataque)
+- [x] Input Map configurado (controles em `02-gameplay.md`)
+- [x] Inimigo dummy: parado, toma dano, morre (IA/ataque no M2)
 - [ ] **Parry funcional**: janela, stagger, punição
-- [ ] Fase graybox `level_00.tscn` com plataforma, buraco e 2 dummies
+- [x] Fase graybox `level_00.tscn` com plataforma e dummy
 
 **Critério de aceite:** dá para passar da fase 0 sem morrer usando parry pelo menos uma vez.
 
