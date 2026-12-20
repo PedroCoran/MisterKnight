@@ -1,0 +1,13 @@
+# Godot 4+ — pasta de cache/importados (gerada automaticamente)
+.godot/
+
+# Temporários
+*.tmp
+*.bak
+
+# Overrides locais de exportação (contêm caminhos/credenciais da máquina)
+export_presets.cfg
+
+# SO / editores
+.DS_Store
+Thumbs.db

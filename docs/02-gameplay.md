@@ -1,0 +1,64 @@
+# 02 — Gameplay
+
+## Core loop
+
+```
+Explorar arena/área → encontrar inimigo → ler telegraph → PARRY/desviar
+→ punir (janela de stagger) → loot/progresso → próximo desafio
+```
+
+O jogador nunca deve estar "esperando animation acabar"; ele está lendo o inimigo e respondendo.
+
+## Mecânica central: parry
+
+Definição inicial (a ser calibrada no protótipo — números abaixo são ponto de partida, não verdade):
+
+| Parâmetro | Valor inicial | Nota |
+|---|---|---|
+| Janela de parry | ~150 ms (≈9 frames a 60 fps) | curta; precisa de telegraph claro no inimigo |
+| Janela de input | ~100 ms antes do impacto | buffering de input para não punir imprecisão |
+| Sucesso do parry | inimigo entra em **stagger** (postura quebrada) | jogador ganha janela livre para atacar/punir |
+| Falha do parry | dano normal + knockback leve | sem "hitstop punitivo" exagerado |
+| Parry perfeito (últimos ~50 ms) | stagger maior + dano de postura extra | recompensa timing preciso |
+
+Regras de design do parry:
+
+- Todo golpe de inimigo tem **telegraph visual** claro (flash, wind-up, som) — sem exceção.
+- Golpes **inalcançáveis por parry** (unblockable) existem, mas são marcados de forma inequívoca (vermelho/brilho) e dão dano reduzido — nunca death instantâneo.
+- O próprio jogador **não** tem parry ilimitado: parry tem recuperação curta; spammar não funciona.
+
+## Movimento
+
+- Corrida, pulo (com coyote time ~100 ms e jump buffer ~100 ms), **dash** com i-frames curtos.
+- Sem wall jump / garra / dupla no MVP — candidatos a habilidade futura (inspiração Silk Song).
+
+## Combate do jogador
+
+- **Ataque leve:** combo de até 3 golpes, cada um reposiciona levemente o jogador (sensation de peso).
+- **Punição de stagger:** atacar inimigo staggered causa dano multiplicado.
+- **Cura:** sem cura mágica no MVP; se houver, estilo "saco de cura" com uso limitado (inspiração HK) — decisão em aberto.
+
+## Inimigos (MVP)
+
+1. **Grunt:** 1–2 golpes com telegraph, anda e investe. Ensina a ler timing.
+2. **Sentinela:** golpe carregado (unblockable) + golpe rápido parreável. Ensina a distinguir.
+3. **Boss (M2/M3):** combo de 4–6 golpes com mixes de rápido/carregado; parry completo quebra postura e abre execução.
+
+## Controles (proposta — configurar no Input Map ao iniciar o M1)
+
+| Ação | Teclado (proposta) | Gamepad |
+|---|---|---|
+| Mover | A / D ou ← / → | analógico esquerdo |
+| Pular | Espaço (ou W / ↑) | A (cross) |
+| Atacar | J | X (square) |
+| Parry | K | B (circle) |
+| Dash | Shift | RB |
+| Interagir | E | Y (triangle) |
+
+> Bindings finais na primeira sessão de código; registrados aqui quando decididos.
+
+## Métricas de "está bom?"
+
+- Protótipo em cinza (graybox) é **divertido só de andar e pular** antes de ter arte.
+- Parry bem-sucedido deve dar feedback imediato: hitstop (~60–100 ms), flash, som seco, shake sutil.
+- Jogador deve conseguir derrotar o Grunt sem saber ler este documento.

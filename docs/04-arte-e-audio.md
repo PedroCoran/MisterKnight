@@ -1,0 +1,49 @@
+# 04 — Arte e áudio
+
+## Direção de arte
+
+- **Estilo:** pixelart 2D, câmera lateral, paleta escura com pontos de contraste quente (influência Nine Sols/HK).
+- **Resolução base:** 640×360 (definida no `project.godot`). Sprites de personagem: 32×48 a 48×64 px. Tiles: 32×32 px.
+- **Paleta:** restrita, 16–32 cores por cena. Sugestão inicial de base (ajustar testando):
+
+| Cor | Uso |
+|---|---|
+| `#1a1c2c` | fundo/contornos |
+| `#333c57` | sombra média |
+| `#566c86` | intermediário |
+| `#94b0c2` | luz/frio |
+| `#f4f4f4` | brilho máximo |
+| `#ffcd75` | destaque quente (parry, lâmina, UI) |
+| `#b13e53` | dano/inimigos perigosos |
+| `#38b764` | vida/sucesso |
+
+- **Silhueta primeiro:** todo inimigo precisa ser reconhecível só pela silhueta preta.
+- **Telegraph tem cor:** golpes parreáveis = amarelo/branco; unblockable = vermelho. Regra fixa do jogo.
+
+## Ferramentas
+
+| Tarefa | Ferramenta | Nota |
+|---|---|---|
+| Sprites/tiles | **LibreSprite** (fork livre do Aseprite) ou Aseprite se alguém tiver | já instalado na máquina |
+| Mapa de tiles | tilemap do próprio Godot | `TileMapLayer` |
+| Animação | frame a frame no editor de sprites + `AnimatedSprite2D`/`AnimationPlayer` | simples e suficiente |
+| Áudio SFX | **sfxr / jsfxr** (grátis, web) ou Chipol | efeitos retro |
+| Música | **Furnace/Deflemask** (chiptune) ou faixas CC0 do OpenGameArt/Kenney | placeholder no MVP |
+
+## Pipeline de asset (regra do repo)
+
+1. Nome do arquivo em `snake_case` dentro da pasta certa: `assets/sprites/player/player_idle.png`.
+2. **Sempre commitar os `.import`** junto com o asset (o Godot regenera a pasta `.godot/`, que é ignorada — sem os `.import`, outro clone quebra).
+3. Sprites com fundo transparente; não achatar camadas antes de exportar PNG.
+4. Um arquivo por sprite sheet com nome descritivo (`enemy_grunt_sheet.png`), recortada no Godot via `AtlasTexture`/region.
+5. Testar em jogo (F5) antes de commitar — pixel art "no papel" mente.
+
+## Áudio no jogo
+
+- Todo golpe/parry tem som; parry tem som **mais alto e mais agudo** que acerto normal (feedback auditivo imediato).
+- `AudioManager` (autoload) centraliza SFX com pool de `AudioStreamPlayer` para não cortar som antigo.
+- Música: 1 track de menu + 1 track de combate no MVP; loop sem emenda.
+
+## Assets gratuitos permitidos (placeholder)
+
+- [Kenney](https://kenney.nl/assets), [OpenGameArt](https://opengameart.org), [Ansimuz](https://ansimuz.com/) — usar só como placeholder até a arte da dupla existir. Se algo de fora entrar de forma definitiva, creditar em `assets/CREDITS.md`.

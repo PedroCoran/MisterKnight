@@ -1,0 +1,22 @@
+# Normaliza quebras de linha: texto sempre LF no repositório
+* text=auto eol=lf
+
+# Arquivos de texto do projeto
+*.gd text eol=lf
+*.tscn text eol=lf
+*.tres text eol=lf
+*.godot text eol=lf
+*.import text eol=lf
+*.svg text eol=lf
+*.md text eol=lf
+
+# Binários (não converter, não dar diff)
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ogg binary
+*.wav binary
+*.mp3 binary
+*.ttf binary
+*.otf binary
+*.ico binary
