@@ -15,7 +15,7 @@ config/description="Jogo de ação 2D pixelart com foco em parry. Projeto de est
 config/version="0.1.0"
 run/main_scene="res://scenes/ui/boot_splash.tscn"
 config/features=PackedStringArray("4.8")
-config/icon="res://icon.svg"
+config/icon="res://assets/sprites/Logo_do_Jogo.png"
 
 [autoload]
 
@@ -270,7 +270,6 @@ pause={
 
 [physics]
 
-; Gravidade escalada 3x junto com a resolução (640x360 -> 1920x1080)
 physics/2d/default_gravity=2940.0
 
 [rendering]
