@@ -1,6 +1,9 @@
 # Godot 4+ — pasta de cache/importados (gerada automaticamente)
 .godot/
 
+# Godot engine executável (local, não versionar)
+godot/
+
 # Temporários
 *.tmp
 *.bak

@@ -1,4 +1,4 @@
-# MisterKnight
+# *MisterKnight*
 
 Jogo de ação 2D pixelart com foco em combate com parry.
 
