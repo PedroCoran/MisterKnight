@@ -44,6 +44,11 @@
 - `AudioManager` (autoload) centraliza SFX com pool de `AudioStreamPlayer` para não cortar som antigo.
 - Música: 1 track de menu + 1 track de combate no MVP; loop sem emenda.
 
+## Assets atuais de UI
+
+- `assets/sprites/ui/hp_bar_full.png`, `hp_bar_empty.png`, `hp_bar_regen.png` — barra de HP (922×126, desenhada a 50% no HUD). O HUD monta a barra por recorte: vazio atrás, cheio clipado pela vida e dourado de regeneração no trecho em recuperação (`scenes/ui/hud.gd`).
+- Fundo dos menus é **procedural** (`scripts/menu_background.gd`): céu, lua, castelo em silhueta, névoa e brasas na paleta do projeto — sem asset externo.
+
 ## Assets gratuitos permitidos (placeholder)
 
 - [Kenney](https://kenney.nl/assets), [OpenGameArt](https://opengameart.org), [Ansimuz](https://ansimuz.com/) — usar só como placeholder até a arte da dupla existir. Se algo de fora entrar de forma definitiva, creditar em `assets/CREDITS.md`.

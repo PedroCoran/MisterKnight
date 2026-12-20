@@ -13,7 +13,7 @@ Objetivo: correr, pular, dashar e **parrar** num graybox. Sem arte final, sem m�
 
 - [x] Autoloads: `GameManager`, `AudioManager`, `SceneLoader`
 - [x] Cena `player.tscn` com state machine (Idle/Run/Jump/Fall/Dash)
-- [ ] Hitbox/hurtbox + `take_damage()` únicos e reutilizáveis (`take_damage` ok no dummy; falta hitbox de ataque)
+- [ ] Hitbox/hurtbox + `take_damage()` únicos e reutilizáveis (hurtbox do player e hitbox de contato do dummy prontas; falta a hitbox de ataque do player)
 - [x] Input Map configurado (controles em `02-gameplay.md`)
 - [x] Inimigo dummy: parado, toma dano, morre (IA/ataque no M2)
 - [ ] **Parry funcional**: janela, stagger, punição
@@ -38,13 +38,13 @@ Objetivo: o protótipo cinza fica *bom* de jogar.
 
 - [ ] Boss com combo de 4–6 golpes, mixes rápido/carregado
 - [ ] Quebra de postura + execução no boss
-- [ ] HUD: HP do jogador + barra de postura do boss
+- [ ] HUD completa: HP do jogador (feito) + barra de postura do boss
 - [ ] Música de combate (placeholder ou final)
 
 ## M4 — Vertical slice (área 1 completa)
 
 - [ ] Arte final da área 1 (tiles + personagem + 2 inimigos + boss redesenhados)
-- [ ] UI: menu inicial, pausa, game over
+- [x] UI: menu inicial, seleção de saves, configurações, pausa e game over
 - [ ] Área 1 com entrada/saída, checkpoint e lore opcional
 - [ ] Build exportável Windows (.exe) para testar fora do editor
 

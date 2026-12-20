@@ -39,6 +39,12 @@ docs: roadmap do marco 2
 2. `git clone` + abrir `project.godot`.
 3. Nada mais: sem plugins obrigatórios no MVP.
 
+## Rodar e testar
+
+- Cena principal: `scenes/ui/boot_splash.tscn` (splash → menu principal). F5 roda o jogo inteiro.
+- Teste automatizado (headless): `godot --headless --path . res://tests/smoke_test.tscn` (código de saída 0 = tudo passou).
+- Smoke test de cena: `godot --headless --path . res://scenes/levels/level_00.tscn --quit-after 180` (sem erros no stderr = cena carrega e processa).
+
 ## Rotina de trabalho sugerida
 
 - Sessão curta e frequente > maratone de fim de semana.

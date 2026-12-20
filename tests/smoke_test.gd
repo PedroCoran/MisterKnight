@@ -1,0 +1,99 @@
+extends Node
+## Smoke test headless: vida/dano do jogador, contato com o dummy, regeneração
+## e ida-e-volta de save.
+## Rodar: godot --headless --path . res://tests/smoke_test.tscn
+## Sai com código 0 se tudo passar, 1 se algo falhar.
+
+const TEST_SLOT := 3  # slot alto para não encostar em saves reais (o teste apaga depois)
+
+var _failures: Array[String] = []
+
+
+func _ready() -> void:
+	await get_tree().process_frame
+	await _test_player_damage()
+	await _test_enemy_contact_damage()
+	await _test_saves()
+	if _failures.is_empty():
+		print("SMOKE TEST: OK")
+		get_tree().quit(0)
+	else:
+		for failure in _failures:
+			printerr("SMOKE TEST FALHOU: ", failure)
+		get_tree().quit(1)
+
+
+func _check(condition: bool, message: String) -> void:
+	if not condition:
+		_failures.append(message)
+
+
+func _test_player_damage() -> void:
+	var player: Player = preload("res://scenes/player/player.tscn").instantiate()
+	add_child(player)
+	await get_tree().physics_frame
+
+	_check(is_equal_approx(player.health, 3.0), "vida inicial deveria ser 3.0, veio %.2f" % player.health)
+
+	player.take_damage(0.5, null)
+	_check(is_equal_approx(player.health, 2.5), "após 0.5 de dano a vida deveria ser 2.5, veio %.2f" % player.health)
+	_check(player.invuln_timer > 0.0, "i-frames deveriam estar ativos após o dano")
+
+	player.take_damage(0.5, null)
+	_check(is_equal_approx(player.health, 2.5), "dano durante i-frames deveria ser ignorado")
+
+	# regeneração: sem dano e sem espera, a vida deve voltar
+	player.invuln_timer = 0.0
+	player.regen_delay_timer = 0.0
+	var before_regen := player.health
+	for _i in 30:
+		await get_tree().physics_frame
+	_check(player.health > before_regen, "regeneração deveria recuperar vida (antes %.2f, depois %.2f)" % [before_regen, player.health])
+
+	# zera a invulnerabilidade e mata
+	for _i in 6:
+		player.invuln_timer = 0.0
+		player.take_damage(0.5, null)
+	_check(is_equal_approx(player.health, 0.0), "vida deveria chegar a 0, veio %.2f" % player.health)
+	_check(not player.alive, "jogador deveria estar morto com 0 de vida")
+
+	player.queue_free()
+
+
+func _test_enemy_contact_damage() -> void:
+	var level: Node = preload("res://scenes/levels/level_00.tscn").instantiate()
+	add_child(level)
+	await get_tree().physics_frame
+
+	var player: Player = level.get_node("Player")
+	var dummy: Node2D = level.get_node("Dummy")
+	player.global_position = dummy.global_position + Vector2(0, -10)
+	var health_before := player.health
+
+	for _i in 30:
+		await get_tree().physics_frame
+
+	_check(player.health < health_before,
+		"encostar no dummy deveria tirar vida (antes %.2f, depois %.2f)" % [health_before, player.health])
+
+	level.queue_free()
+	await get_tree().process_frame
+
+
+func _test_saves() -> void:
+	GameManager.delete_slot(TEST_SLOT)
+	_check(not GameManager.slot_exists(TEST_SLOT), "slot de teste deveria estar vazio")
+
+	GameManager.current_slot = TEST_SLOT
+	GameManager._session_started_ms = Time.get_ticks_msec()
+	GameManager.save_progress()
+	_check(GameManager.slot_exists(TEST_SLOT), "save deveria existir após save_progress")
+	_check(not GameManager.slot_summary(TEST_SLOT).is_empty(), "resumo do save não deveria ser vazio")
+
+	var data := GameManager.load_slot_data(TEST_SLOT)
+	_check(data.get("slot", 0) == TEST_SLOT, "slot gravado errado: %s" % str(data.get("slot")))
+	_check(data.has("saved_at"), "save deveria ter saved_at")
+
+	GameManager.delete_slot(TEST_SLOT)
+	_check(not GameManager.slot_exists(TEST_SLOT), "slot deveria sumir após delete")
+	GameManager.current_slot = 0

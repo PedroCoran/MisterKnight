@@ -46,16 +46,43 @@ Implementação leve e própria (sem addon):
 ## Hitboxes e dano
 
 - Hitboxes/hurtboxes como **`Area2D`** filhas da entidade, desligadas por padrão (`monitoring = false`), ligadas só durante frames de ataque.
-- Dano via assinatura única: `take_damage(amount: int, source: Node2D)` — todo inimigo e o player respeitam isso.
+- Camadas de física usadas: **layer 4 = hurtbox do player**, **layer 5 = hitbox de inimigo** (corpo/mundo continuam na layer 1).
+- Dano via assinatura única: `take_damage(amount: float, source: Node)` — valores fracionários (0.5) são o padrão da vida do jogador (3 HP).
 - Parry é checado **antes** do dano: se `attacker` está na janela de parry do defensor e o golpe é parreável → `parried` em vez de `take_damage`.
 
-## Autoloads (a criar no M1)
+## Autoloads
 
 | Singleton | Responsabilidade |
 |---|---|
-| `GameManager` | estado do jogo (cena atual, HP persistente, save futuro) |
-| `AudioManager` | tocar SFX/música, pools de players |
-| `SceneLoader` | transições com fade |
+| `GameManager` | estado do jogo, saves (3 slots), configurações, progresso da sessão |
+| `AudioManager` | tocar SFX, pool de players e buses `Music`/`SFX` |
+| `SceneLoader` | transições com fade entre cenas (funciona pausado) |
+
+## Saves e configurações
+
+- Saves em `user://saves/slot_1.json` … `slot_3.json` (JSON legível, versão 1):
+  `{ "version": 1, "slot": 1, "level": "res://...", "saved_at": <unix>, "playtime": <segundos> }`
+- `GameManager` API: `start_new_game(slot)`, `play_slot(slot)`, `continue_game()`, `save_progress()`, `end_session()`, `delete_slot(slot)`, `slot_summary(slot)`.
+- Tempo jogado acumula em `playtime` a cada save; `end_session()` fecha a sessão ao voltar ao menu.
+- Configurações em `user://settings.cfg` (ConfigFile): `audio/master|music|sfx` (0–100) e `video/fullscreen`.
+- Buses `Music` e `SFX` são criados em runtime (`AudioManager.ensure_buses()`), o layout padrão só tem `Master`.
+
+## Fluxo de telas
+
+```
+boot_splash (cena principal)  →  main_menu
+main_menu  →  save_select (modo "new" | "load")  →  level_00 (HUD + pause_menu)
+main_menu  →  settings_menu
+level_00   →  game over (HUD) / pausa (Esc)  →  main_menu ou reinício
+```
+
+- `GameManager.save_select_mode` decide o modo da tela de saves ("new" ou "load").
+- Tema dos menus/HUD: `scripts/ui_theme.gd` (`UiTheme.build()`) — paleta de `docs/04`.
+- Fundo dos menus: `scripts/menu_background.gd` (procedural, sem asset externo).
+
+## Testes
+
+- `godot --headless --path . res://tests/smoke_test.tscn` — valida vida/dano do jogador e ida-e-volta de save (sai com código 0 = OK).
 
 ## Configurações de projeto já definidas
 
