@@ -60,7 +60,7 @@ Implementação leve e própria (sem addon):
 ## Configurações de projeto já definidas
 
 - Renderer: `gl_compatibility` (em `project.godot`).
-- Viewport 640×360, stretch `canvas_items` / aspect `keep`.
+- Viewport 1920×1080, stretch `canvas_items` / aspect `keep`.
 - Filtro de textura padrão: **Nearest** (pixelart sem borrão).
 - Physics: manter padrão (32 fps physics / 60 render é suficiente; game feel de ação refinada pode pedir `_physics_interpolation` se necessário).
 

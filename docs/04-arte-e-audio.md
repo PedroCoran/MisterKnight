@@ -3,7 +3,7 @@
 ## Direção de arte
 
 - **Estilo:** pixelart 2D, câmera lateral, paleta escura com pontos de contraste quente (influência Nine Sols/HK).
-- **Resolução base:** 640×360 (definida no `project.godot`). Sprites de personagem: 32×48 a 48×64 px. Tiles: 32×32 px.
+- **Resolução base:** 1920×1080 (definida no `project.godot`). Sprites de personagem: 96×144 a 144×192 px. Tiles: 256×256 px — cada tile é como um quadradinho de fundo detalhado; detalhe mora DENTRO do tile, não na quantidade de tiles.
 - **Paleta:** restrita, 16–32 cores por cena. Sugestão inicial de base (ajustar testando):
 
 | Cor | Uso |

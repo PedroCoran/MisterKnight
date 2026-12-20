@@ -35,6 +35,6 @@
 
 - **Engine:** Godot 4.8+ — gratuita, leve, excelente para 2D, GDScript produtiva.
 - **Linguagem:** GDScript (não C#: evita setup de .NET e mantém o projeto simples).
-- **Resolução base:** 640×360 com *viewport stretch* `canvas_items` (janela escala, pixel mantém tamanho).
-- **Tiles:** 32×32 px.
+- **Resolução base:** 1920×1080 com *viewport stretch* `canvas_items` (janela escala, pixel mantém tamanho).
+- **Tiles:** 256×256 px — tiles grandes e detalhados, visual "chunky" com fundo rico (~7,5 tiles de largura por tela).
 - **Renderer:** `gl_compatibility` (roda em qualquer máquina, suficiente para 2D).

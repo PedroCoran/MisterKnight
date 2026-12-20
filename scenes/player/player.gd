@@ -4,12 +4,14 @@ extends CharacterBody2D
 ## Sem sprite ainda — o nó Visual é um ColorRect placeholder.
 ## Ataque/parry/hurt/dead entram nos próximos passos do M1/M2.
 
-const SPEED := 200.0
-const ACCEL := 1800.0
-const FRICTION := 2000.0
-const AIR_CONTROL := 1200.0
-const JUMP_VELOCITY := -330.0
-const DASH_SPEED := 440.0
+# Valores escalados 3x para a resolução 1920x1080 (tiles de 256x256).
+# Gravidade vem do projeto (physics/2d/default_gravity = 2940).
+const SPEED := 600.0
+const ACCEL := 5400.0
+const FRICTION := 6000.0
+const AIR_CONTROL := 3600.0
+const JUMP_VELOCITY := -990.0
+const DASH_SPEED := 1320.0
 const DASH_TIME := 0.15
 const DASH_COOLDOWN := 0.45
 const COYOTE_TIME := 0.1

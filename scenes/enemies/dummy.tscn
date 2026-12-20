@@ -3,18 +3,18 @@
 [ext_resource type="Script" path="res://scenes/enemies/dummy.gd" id="1"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
-size = Vector2(24, 32)
+size = Vector2(72, 96)
 
 [node name="Dummy" type="CharacterBody2D"]
 script = ExtResource("1")
 
 [node name="Visual" type="ColorRect" parent="."]
-offset_left = -12.0
-offset_top = -32.0
-offset_right = 12.0
+offset_left = -36.0
+offset_top = -96.0
+offset_right = 36.0
 offset_bottom = 0.0
 color = Color(0.694, 0.243, 0.325, 1)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-position = Vector2(0, -16)
+position = Vector2(0, -48)
 shape = SubResource("RectangleShape2D_body")

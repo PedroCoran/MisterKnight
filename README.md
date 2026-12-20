@@ -10,7 +10,7 @@ Jogo de ação 2D pixelart com foco em combate com parry.
 |---|---|---|
 | Engine | [Godot](https://godotengine.org/) **4.8+** | renderer `gl_compatibility` |
 | Linguagem | **GDScript** | nativa da Godot |
-| Arte | pixelart 2D | resolução base **640×360**, tiles 32×32 |
+| Arte | pixelart 2D | resolução base **1920×1080**, tiles 256×256 |
 | Versionamento | Git + GitHub | repositório oficial: `PedroCoran/Project_Game2d` |
 
 ## Como rodar

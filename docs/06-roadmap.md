@@ -5,7 +5,7 @@ Marcos menores primeiro. Cada marco termina **jogável** (ou documentadamente n�
 ## M0 — Fundação ✅ (este commit)
 
 - [x] Estrutura do repo, docs, `project.godot` configurado
-- [x] Stack definida: Godot 4.8 + GDScript, 640×360, tiles 32×32
+- [x] Stack definida: Godot 4.8 + GDScript, 1920×1080, tiles 256×256 (decisão revisada: era 640×360 / tiles 32×32)
 
 ## M1 — Protótipo cinza (o marco mais importante)
 

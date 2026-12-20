@@ -5,76 +5,76 @@
 [ext_resource type="PackedScene" path="res://scenes/enemies/dummy.tscn" id="2"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ground"]
-size = Vector2(640, 24)
+size = Vector2(1920, 72)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_platform"]
-size = Vector2(160, 16)
+size = Vector2(480, 48)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wall"]
-size = Vector2(16, 360)
+size = Vector2(48, 1080)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_step"]
-size = Vector2(96, 16)
+size = Vector2(288, 48)
 
 [node name="Level00" type="Node2D"]
 
 [node name="Background" type="ColorRect" parent="."]
-offset_right = 640.0
-offset_bottom = 360.0
+offset_right = 1920.0
+offset_bottom = 1080.0
 color = Color(0.102, 0.11, 0.173, 1)
 
 [node name="Ground" type="StaticBody2D" parent="."]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Ground"]
-position = Vector2(320, 348)
+position = Vector2(960, 1044)
 shape = SubResource("RectangleShape2D_ground")
 
 [node name="Visual" type="ColorRect" parent="Ground"]
-offset_top = 336.0
-offset_right = 640.0
-offset_bottom = 360.0
+offset_top = 1008.0
+offset_right = 1920.0
+offset_bottom = 1080.0
 color = Color(0.2, 0.235, 0.341, 1)
 
 [node name="Step" type="StaticBody2D" parent="."]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Step"]
-position = Vector2(80, 304)
+position = Vector2(240, 912)
 shape = SubResource("RectangleShape2D_step")
 
 [node name="Visual" type="ColorRect" parent="Step"]
-offset_left = 32.0
-offset_top = 296.0
-offset_right = 128.0
-offset_bottom = 312.0
+offset_left = 96.0
+offset_top = 888.0
+offset_right = 384.0
+offset_bottom = 936.0
 color = Color(0.337, 0.424, 0.525, 1)
 
 [node name="Platform" type="StaticBody2D" parent="."]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Platform"]
-position = Vector2(400, 250)
+position = Vector2(1200, 750)
 shape = SubResource("RectangleShape2D_platform")
 
 [node name="Visual" type="ColorRect" parent="Platform"]
-offset_left = 320.0
-offset_top = 242.0
-offset_right = 480.0
-offset_bottom = 258.0
+offset_left = 960.0
+offset_top = 726.0
+offset_right = 1440.0
+offset_bottom = 774.0
 color = Color(0.337, 0.424, 0.525, 1)
 
 [node name="LeftWall" type="StaticBody2D" parent="."]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="LeftWall"]
-position = Vector2(8, 180)
+position = Vector2(24, 540)
 shape = SubResource("RectangleShape2D_wall")
 
 [node name="RightWall" type="StaticBody2D" parent="."]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="RightWall"]
-position = Vector2(632, 180)
+position = Vector2(1896, 540)
 shape = SubResource("RectangleShape2D_wall")
 
 [node name="Player" parent="." instance=ExtResource("1")]
-position = Vector2(180, 336)
+position = Vector2(540, 1008)
 
 [node name="Dummy" parent="." instance=ExtResource("2")]
-position = Vector2(420, 336)
+position = Vector2(1260, 1008)
