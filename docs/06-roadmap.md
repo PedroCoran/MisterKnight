@@ -53,4 +53,4 @@ Objetivo: o protótipo cinza fica *bom* de jogar.
 - Habilidade de mobilidade extra (garra/gancho — inspiração Silk Song)
 - Mapa interligado estilo metroidvania
 - Mais biomas, mais bosses, mais habilidades
-- Decidir licença e publicar build de demonstração (se fizer sentido)
+- Publicar build de demonstração (licença do projeto já é MIT)

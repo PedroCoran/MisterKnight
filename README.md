@@ -1,15 +1,15 @@
 # Project Game2D — título de trabalho: *MisterKnight*
 
-Jogo de ação 2D pixelart com foco em **combate com parry**, inspirado em Nine Sols, Dead Cells, Hollow Knight e Hollow Knight: Silksong.
+Jogo de ação 2D pixelart com foco em combate com parry. Inspirado em Nine Sols, Dead Cells, Hollow Knight e Hollow Knight: Silksong.
 
-> **Status:** projeto de estudo, em desenvolvimento inicial. **Não será lançado comercialmente** — o objetivo é aprender criando, feito em dupla. O repositório é público para registro e portfólio.
+> **Status:** em desenvolvimento. Projeto de estudo feito em dupla, sem lançamento comercial. O repositório é público para registro e portfólio.
 
 ## Stack técnica
 
 | Item | Escolha | Observação |
 |---|---|---|
-| Engine | [Godot](https://godotengine.org/) **4.8+** | renderer `gl_compatibility` (leve, ideal para 2D) |
-| Linguagem | **GDScript** | nativa da Godot, rápida de iterar |
+| Engine | [Godot](https://godotengine.org/) **4.8+** | renderer `gl_compatibility` |
+| Linguagem | **GDScript** | nativa da Godot |
 | Arte | pixelart 2D | resolução base **640×360**, tiles 32×32 |
 | Versionamento | Git + GitHub | repositório oficial: `PedroCoran/Project_Game2d` |
 
@@ -68,4 +68,4 @@ Toda a visão do projeto está em [`docs/`](docs/):
 
 ## Licença
 
-A definir. Por enquanto: projeto pessoal de estudo, sem intenção de lançamento.
+Distribuído sob a licença MIT. Veja [LICENSE](LICENSE).
