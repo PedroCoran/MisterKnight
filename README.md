@@ -1,4 +1,4 @@
-# Project Game2D — título de trabalho: *MisterKnight*
+# *MisterKnight*
 
 Jogo de ação 2D pixelart com foco em combate com parry. Inspirado em Nine Sols, Dead Cells, Hollow Knight e Hollow Knight: Silksong.
 
