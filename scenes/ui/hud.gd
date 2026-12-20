@@ -5,9 +5,30 @@ extends CanvasLayer
 ## (cinza), hp_bar_regen = trecho em recuperação (dourado).
 ## O jogador é encontrado pelo grupo "player" (docs/03: sem caminho global).
 
-# Área interna da barra dentro do PNG de 922x126 (borda de 6 px fica de fora).
-const INNER_RECT := Rect2(6, 6, 910, 114)
+# ==============================================================================
+# BARRA DE VIDA — CONFIGURAÇÃO FÁCIL DE MODIFICAR
+# Altere os valores abaixo para ajustar a barra rapidamente.
+# ==============================================================================
+
+# Posição da barra na tela (x, y em pixels)
 const BAR_POSITION := Vector2(48, 40)
+
+# Tamanho interno da barra (largura, altura em pixels)
+const BAR_SIZE := Vector2(910, 114)
+
+# Cores da barra (R, G, B, A)
+const COLOR_FULL := Color(0.694, 0.243, 0.325, 1)      # vermelho (vida cheia)
+const COLOR_EMPTY := Color(0.2, 0.235, 0.341, 1)       # cinza escuro (vida vazia)
+const COLOR_REGEN := Color(1.0, 0.8, 0.2, 1)           # dourado (regenerando)
+const COLOR_FLASH := Color(0.694, 0.243, 0.325, 0.22)  # flash ao tomar dano
+
+# Área interna da barra dentro do PNG de 922x126 (borda de 6 px fica de fora).
+const INNER_RECT := Rect2(6, 6, BAR_SIZE.x, BAR_SIZE.y)
+
+# Método para alterar a cor da barra de vida rapidamente (ex: mudar para verde quando estiver regenerando)
+func set_bar_color(new_color: Color) -> void:
+	var fill_texture: TextureRect = $HpBar/FillClip/Full
+	fill_texture.modulate = new_color
 
 @onready var hp_bar: Control = $HpBar
 @onready var fill_clip: Control = $HpBar/FillClip
@@ -59,7 +80,7 @@ func _update_bar() -> void:
 
 
 func _on_player_damaged(_amount: float) -> void:
-	damage_flash.color.a = 0.22
+	damage_flash.color = COLOR_FLASH
 	var tween := create_tween()
 	tween.tween_property(damage_flash, "color:a", 0.0, 0.35)
 
