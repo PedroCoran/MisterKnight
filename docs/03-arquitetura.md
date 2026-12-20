@@ -64,7 +64,8 @@ Implementação leve e própria (sem addon):
   `{ "version": 1, "slot": 1, "level": "res://...", "saved_at": <unix>, "playtime": <segundos> }`
 - `GameManager` API: `start_new_game(slot)`, `play_slot(slot)`, `continue_game()`, `save_progress()`, `end_session()`, `delete_slot(slot)`, `slot_summary(slot)`.
 - Tempo jogado acumula em `playtime` a cada save; `end_session()` fecha a sessão ao voltar ao menu.
-- Configurações em `user://settings.cfg` (ConfigFile): `audio/master|music|sfx` (0–100) e `video/fullscreen`.
+- Configurações em `user://settings.cfg` (ConfigFile): `audio/master|music|sfx` (0–100) e `video/fullscreen|vsync`.
+- A tela de configurações é dividida em categorias: **Gráficos** (tela cheia, VSync), **Áudio** (volumes) e **Controles** (lista gerada do InputMap).
 - Buses `Music` e `SFX` são criados em runtime (`AudioManager.ensure_buses()`), o layout padrão só tem `Master`.
 
 ## Fluxo de telas
@@ -77,7 +78,7 @@ level_00   →  game over (HUD) / pausa (Esc)  →  main_menu ou reinício
 ```
 
 - `GameManager.save_select_mode` decide o modo da tela de saves ("new" ou "load").
-- Tema dos menus/HUD: `scripts/ui_theme.gd` (`UiTheme.build()`) — paleta de `docs/04`.
+- Tema dos menus/HUD: `scripts/ui_theme.gd` (`UiTheme.build()`) — paleta de `docs/04` e fontes de `assets/fonts`.
 - Fundo dos menus: `scripts/menu_background.gd` (procedural, sem asset externo).
 
 ## Testes

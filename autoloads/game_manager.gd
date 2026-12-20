@@ -25,6 +25,7 @@ var settings := {
 	"music": 80.0,
 	"sfx": 80.0,
 	"fullscreen": false,
+	"vsync": true,
 }
 
 var _session_started_ms := 0
@@ -181,6 +182,7 @@ func load_settings() -> void:
 	settings["music"] = float(cfg.get_value("audio", "music", settings["music"]))
 	settings["sfx"] = float(cfg.get_value("audio", "sfx", settings["sfx"]))
 	settings["fullscreen"] = bool(cfg.get_value("video", "fullscreen", settings["fullscreen"]))
+	settings["vsync"] = bool(cfg.get_value("video", "vsync", settings["vsync"]))
 
 
 func save_settings() -> void:
@@ -189,6 +191,7 @@ func save_settings() -> void:
 	cfg.set_value("audio", "music", settings["music"])
 	cfg.set_value("audio", "sfx", settings["sfx"])
 	cfg.set_value("video", "fullscreen", settings["fullscreen"])
+	cfg.set_value("video", "vsync", settings["vsync"])
 	cfg.save(SETTINGS_PATH)
 
 
@@ -202,6 +205,8 @@ func apply_settings() -> void:
 	var desired := DisplayServer.WINDOW_MODE_FULLSCREEN if settings["fullscreen"] else DisplayServer.WINDOW_MODE_WINDOWED
 	if DisplayServer.window_get_mode() != desired:
 		DisplayServer.window_set_mode(desired)
+	DisplayServer.window_set_vsync_mode(
+		DisplayServer.VSYNC_ENABLED if settings["vsync"] else DisplayServer.VSYNC_DISABLED)
 
 
 func _set_bus_volume(bus_name: String, value: float) -> void:

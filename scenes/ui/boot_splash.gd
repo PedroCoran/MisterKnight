@@ -11,6 +11,7 @@ var _done := false
 
 
 func _ready() -> void:
+	theme = UiTheme.build()
 	title.modulate.a = 0.0
 	credits.modulate.a = 0.0
 	_run()

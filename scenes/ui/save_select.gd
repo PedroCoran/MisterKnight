@@ -46,7 +46,8 @@ func _build_cards() -> void:
 
 		var slot_title := Label.new()
 		slot_title.text = "SLOT %d" % slot
-		slot_title.add_theme_font_size_override("font_size", 44)
+		slot_title.theme_type_variation = "TitleLabel"
+		slot_title.add_theme_font_size_override("font_size", 40)
 		slot_title.add_theme_color_override("font_color", UiTheme.WARM)
 		vbox.add_child(slot_title)
 
@@ -63,11 +64,13 @@ func _build_cards() -> void:
 
 		var play := Button.new()
 		play.custom_minimum_size = Vector2(0, 64)
+		play.alignment = HORIZONTAL_ALIGNMENT_CENTER
 		play.pressed.connect(_on_play_pressed.bind(slot))
 		vbox.add_child(play)
 
 		var erase := Button.new()
 		erase.custom_minimum_size = Vector2(0, 54)
+		erase.alignment = HORIZONTAL_ALIGNMENT_CENTER
 		erase.text = "Apagar"
 		erase.add_theme_font_size_override("font_size", 28)
 		erase.pressed.connect(_on_erase_pressed.bind(slot))

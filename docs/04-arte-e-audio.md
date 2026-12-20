@@ -44,6 +44,13 @@
 - `AudioManager` (autoload) centraliza SFX com pool de `AudioStreamPlayer` para não cortar som antigo.
 - Música: 1 track de menu + 1 track de combate no MVP; loop sem emenda.
 
+## Fontes
+
+- `assets/fonts/silkscreen_bold.ttf` — **títulos marcantes** (Silkscreen Bold).
+- `assets/fonts/pixelify_sans.ttf` — **diálogos/opções** (Pixelify Sans).
+- Ambas com cobertura A-Z, a-z, 0-9 e acentos, licença SIL OFL 1.1 (arquivos de licença em `assets/fonts/`, créditos em `assets/CREDITS.md`).
+- No código: `UiTheme.TITLE_FONT` / `UiTheme.BODY_FONT`; labels de título usam `theme_type_variation = "TitleLabel"`.
+
 ## Assets atuais de UI
 
 - `assets/sprites/ui/hp_bar_full.png`, `hp_bar_empty.png`, `hp_bar_regen.png` — barra de HP (922×126, desenhada a 50% no HUD). O HUD monta a barra por recorte: vazio atrás, cheio clipado pela vida e dourado de regeneração no trecho em recuperação (`scenes/ui/hud.gd`).

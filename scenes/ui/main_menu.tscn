@@ -33,15 +33,17 @@ alignment = 1
 
 [node name="TitleTop" type="Label" parent="LogoBox/TitleStack"]
 layout_mode = 2
+theme_type_variation = "TitleLabel"
 theme_override_colors/font_color = Color(0.580392, 0.690196, 0.760784, 1)
 theme_override_colors/font_outline_color = Color(0.101961, 0.109804, 0.172549, 1)
 theme_override_constants/outline_size = 14
-theme_override_font_sizes/font_size = 76
+theme_override_font_sizes/font_size = 72
 text = "MISTER"
 horizontal_alignment = 1
 
 [node name="TitleBottom" type="Label" parent="LogoBox/TitleStack"]
 layout_mode = 2
+theme_type_variation = "TitleLabel"
 theme_override_colors/font_color = Color(1, 0.803922, 0.458824, 1)
 theme_override_colors/font_outline_color = Color(0.101961, 0.109804, 0.172549, 1)
 theme_override_constants/outline_size = 20
@@ -92,49 +94,30 @@ theme_override_constants/separation = 14
 custom_minimum_size = Vector2(500, 70)
 layout_mode = 2
 text = "Novo Jogo"
-alignment = 0
+alignment = 1
 
 [node name="ContinueButton" type="Button" parent="MenuBox"]
 custom_minimum_size = Vector2(500, 70)
 layout_mode = 2
 text = "Continuar"
-alignment = 0
+alignment = 1
 
 [node name="SelectGameButton" type="Button" parent="MenuBox"]
 custom_minimum_size = Vector2(500, 70)
 layout_mode = 2
 text = "Selecionar Jogo"
-alignment = 0
+alignment = 1
 
 [node name="SettingsButton" type="Button" parent="MenuBox"]
 custom_minimum_size = Vector2(500, 70)
 layout_mode = 2
 text = "Configurações"
-alignment = 0
+alignment = 1
 
 [node name="QuitButton" type="Button" parent="MenuBox"]
 custom_minimum_size = Vector2(500, 70)
 layout_mode = 2
 text = "Sair"
-alignment = 0
-
-[node name="Version" type="Label" parent="."]
-layout_mode = 1
-anchors_preset = 3
-anchor_left = 1.0
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -360.0
-offset_top = -60.0
-offset_right = -32.0
-offset_bottom = -24.0
-grow_horizontal = 0
-grow_vertical = 0
-theme_override_colors/font_color = Color(0.580392, 0.690196, 0.760784, 0.55)
-theme_override_font_sizes/font_size = 24
-text = "v0.1.0 · protótipo"
-horizontal_alignment = 2
 
 [connection signal="pressed" from="MenuBox/NewGameButton" to="." method="_on_new_game_pressed"]
 

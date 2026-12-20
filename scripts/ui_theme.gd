@@ -3,6 +3,14 @@ extends RefCounted
 ## Tema visual compartilhado por menus e HUD (paleta em docs/04-arte-e-audio.md).
 ## Construído em código para não depender de arquivos .tres editados à mão:
 ##   root_control.theme = UiTheme.build()
+##
+## Fontes (assets/fonts, OFL — ver assets/CREDITS.md):
+##   TITLE_FONT = Silkscreen Bold (títulos marcantes)
+##   BODY_FONT  = Pixelify Sans (diálogos/opções)
+## Labels marcantes usam a variação de tipo "TitleLabel".
+
+const TITLE_FONT: Font = preload("res://assets/fonts/silkscreen_bold.ttf")
+const BODY_FONT: Font = preload("res://assets/fonts/pixelify_sans.ttf")
 
 const BG := Color("1a1c2c")
 const INK := Color("f4f4f4")
@@ -20,17 +28,24 @@ static func build() -> Theme:
 		return _cached
 
 	var theme := Theme.new()
+	theme.default_font = BODY_FONT
 	theme.default_font_size = 28
 
-	# --- Botão: painel escuro com barra de destaque à esquerda no hover/focus
-	theme.set_stylebox("normal", "Button", _button_box(Color(0.05, 0.06, 0.10, 0.55), Color(0, 0, 0, 0)))
-	theme.set_stylebox("hover", "Button", _button_box(Color(0.10, 0.12, 0.19, 0.9), WARM))
-	theme.set_stylebox("pressed", "Button", _button_box(Color(0.14, 0.16, 0.25, 0.95), WARM))
-	theme.set_stylebox("focus", "Button", _button_box(Color(0.10, 0.12, 0.19, 0.9), WARM))
-	theme.set_stylebox("disabled", "Button", _button_box(Color(0.05, 0.06, 0.10, 0.25), Color(0, 0, 0, 0)))
+	# --- Variação de título (fonte de destaque)
+	theme.set_type_variation("TitleLabel", "Label")
+	theme.set_font("font", "TitleLabel", TITLE_FONT)
+	theme.set_font_size("font_size", "TitleLabel", 64)
+	theme.set_color("font_color", "TitleLabel", INK)
+
+	# --- Botão: painel escuro, hover só clareia o fundo levemente
+	theme.set_stylebox("normal", "Button", _button_box(Color(0.05, 0.06, 0.10, 0.55)))
+	theme.set_stylebox("hover", "Button", _button_box(Color(0.12, 0.14, 0.21, 0.8)))
+	theme.set_stylebox("pressed", "Button", _button_box(Color(0.16, 0.19, 0.28, 0.9)))
+	theme.set_stylebox("focus", "Button", _button_box(Color(0.12, 0.14, 0.21, 0.8)))
+	theme.set_stylebox("disabled", "Button", _button_box(Color(0.05, 0.06, 0.10, 0.25)))
 	theme.set_color("font_color", "Button", INK)
-	theme.set_color("font_hover_color", "Button", WARM)
-	theme.set_color("font_focus_color", "Button", WARM)
+	theme.set_color("font_hover_color", "Button", INK)
+	theme.set_color("font_focus_color", "Button", INK)
 	theme.set_color("font_pressed_color", "Button", WARM)
 	theme.set_color("font_disabled_color", "Button", Color(INK_DIM, 0.35))
 	theme.set_font_size("font_size", "Button", 38)
@@ -64,14 +79,12 @@ static func build() -> Theme:
 	return theme
 
 
-static func _button_box(bg: Color, accent: Color) -> StyleBoxFlat:
+static func _button_box(bg: Color) -> StyleBoxFlat:
 	var box := StyleBoxFlat.new()
 	box.bg_color = bg
-	box.border_color = accent
-	box.border_width_left = 6
-	box.content_margin_left = 42
+	box.content_margin_left = 32
 	box.content_margin_right = 32
 	box.content_margin_top = 16
 	box.content_margin_bottom = 16
-	box.set_corner_radius_all(2)
+	box.set_corner_radius_all(6)
 	return box
