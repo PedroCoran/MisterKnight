@@ -1,0 +1,53 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/boot_splash.gd" id="1"]
+
+[node name="BootSplash" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1")
+
+[node name="Black" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 1)
+
+[node name="TitleCenter" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Title" type="Label" parent="TitleCenter"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.803922, 0.458824, 1)
+theme_override_colors/font_outline_color = Color(0.101961, 0.109804, 0.172549, 1)
+theme_override_constants/outline_size = 18
+theme_override_font_sizes/font_size = 120
+text = "MisterKnight"
+horizontal_alignment = 1
+
+[node name="CreditsCenter" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Credits" type="Label" parent="CreditsCenter"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.580392, 0.690196, 0.760784, 1)
+theme_override_font_sizes/font_size = 44
+text = "Desenvolvido por Alessandro e Pedro"
+horizontal_alignment = 1
