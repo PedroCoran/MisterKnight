@@ -270,7 +270,6 @@ pause={
 
 [physics]
 
-; Gravidade escalada 3x junto com a resolução (640x360 -> 1920x1080)
 physics/2d/default_gravity=2940.0
 
 [rendering]

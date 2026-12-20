@@ -20,6 +20,7 @@ func _ready() -> void:
 	hint_label.text = "Escolha um slot para começar uma nova jornada." if _mode == "new" else "Escolha um save para continuar."
 	_build_cards()
 	_refresh_cards()
+	UiSound.attach(self)
 	back_button.grab_focus()
 
 

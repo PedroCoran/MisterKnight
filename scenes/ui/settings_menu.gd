@@ -50,6 +50,7 @@ func _ready() -> void:
 	save_timer.timeout.connect(_on_save_timer_timeout)
 	_initializing = false
 
+	UiSound.attach(self)
 	back_button.grab_focus()
 
 

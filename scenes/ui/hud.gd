@@ -26,6 +26,7 @@ func _ready() -> void:
 	game_over.visible = false
 	game_over.theme = UiTheme.build()
 	damage_flash.color.a = 0.0
+	UiSound.attach(self)
 	call_deferred("_connect_player")
 
 
@@ -49,7 +50,8 @@ func _update_bar() -> void:
 	var ratio := clampf(player.health / player.MAX_HEALTH, 0.0, 1.0)
 	fill_clip.size.x = INNER_RECT.size.x * ratio
 
-	var regen_ratio := clampf(player.regen_amount() / player.MAX_HEALTH, 0.0, 1.0 - ratio)
+	var regen_amount := player.regen_amount() if player.is_regenerating() else 0.0
+	var regen_ratio := clampf(regen_amount / player.MAX_HEALTH, 0.0, 1.0 - ratio)
 	regen_clip.visible = regen_ratio > 0.001
 	regen_clip.position.x = INNER_RECT.position.x + INNER_RECT.size.x * ratio
 	regen_clip.size.x = INNER_RECT.size.x * regen_ratio

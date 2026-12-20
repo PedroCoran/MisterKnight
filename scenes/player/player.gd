@@ -109,6 +109,11 @@ func regen_amount() -> float:
 	return maxf(0.0, MAX_HEALTH - health)
 
 
+## True quando a regeneração está de fato acontecendo (delay já venceu).
+func is_regenerating() -> bool:
+	return alive and health < MAX_HEALTH and regen_delay_timer <= 0.0
+
+
 ## Convenção única de dano do projeto (docs/03): take_damage(amount, source).
 func take_damage(amount: float, source: Node = null) -> void:
 	if not alive or invuln_timer > 0.0:

@@ -79,6 +79,7 @@ level_00   →  game over (HUD) / pausa (Esc)  →  main_menu ou reinício
 
 - `GameManager.save_select_mode` decide o modo da tela de saves ("new" ou "load").
 - Tema dos menus/HUD: `scripts/ui_theme.gd` (`UiTheme.build()`) — paleta de `docs/04` e fontes de `assets/fonts`.
+- Som de hover dos botões: `scripts/ui_sound.gd` (`UiSound.attach(root)` em cada tela) usando `assets/audio/ui_hover.wav` via `AudioManager`.
 - Fundo dos menus: `scripts/menu_background.gd` (procedural, sem asset externo).
 
 ## Testes

@@ -9,6 +9,7 @@ extends CanvasLayer
 func _ready() -> void:
 	root.visible = false
 	root.theme = UiTheme.build()
+	UiSound.attach(self)
 
 
 func _unhandled_input(event: InputEvent) -> void:
