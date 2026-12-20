@@ -11,14 +11,14 @@ Jogo de ação 2D pixelart com foco em combate com parry.
 | Engine | [Godot](https://godotengine.org/) **4.8+** | renderer `gl_compatibility` |
 | Linguagem | **GDScript** | nativa da Godot |
 | Arte | pixelart 2D | resolução base **1920×1080**, tiles 256×256 |
-| Versionamento | Git + GitHub | repositório oficial: `PedroCoran/Project_Game2d` |
+| Versionamento | Git + GitHub | repositório oficial: `PedroCoran/MisterKnight` |
 
 ## Como rodar
 
 1. Instale o [Godot 4.8 stable](https://godotengine.org/download) (versão padrão, sem mono/C#).
 2. Clone o repositório:
    ```bash
-   git clone https://github.com/PedroCoran/Project_Game2d.git
+   git clone https://github.com/PedroCoran/MisterKnight.git
    ```
 3. Abra o Godot → **Import** → selecione o arquivo `project.godot`.
 4. Aperte **F5** para rodar (cena principal: splash de abertura → menu).
