@@ -1,6 +1,8 @@
 extends CanvasLayer
 ## HUD do jogo: barra de HP (3 HP) usando os sprites full/empty/regen,
 ## flash de dano, shake da barra e tela de game over.
+## Sprites: hp_bar_full = vida cheia (vermelho), hp_bar_empty = trecho perdido
+## (cinza), hp_bar_regen = trecho em recuperação (dourado).
 ## O jogador é encontrado pelo grupo "player" (docs/03: sem caminho global).
 
 # Área interna da barra dentro do PNG de 922x126 (borda de 6 px fica de fora).
