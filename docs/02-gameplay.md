@@ -32,6 +32,14 @@ Regras de design do parry:
 - Corrida, pulo (com coyote time ~100 ms e jump buffer ~100 ms), **dash** com i-frames curtos.
 - Sem wall jump / garra / dupla no MVP — candidatos a habilidade futura (inspiração Silk Song).
 
+## Vida e dano (HP do jogador)
+
+- **Barra = 3 HP.** Cada golpe/contato de inimigo tira **0.5 HP** (6 acertos matam).
+- Depois de levar dano: **i-frames de 0,7 s** (pisca), knockback curto e stun de 0,25 s.
+- **Regeneração:** após 4 s sem levar dano, a vida perdida volta a 0,25 HP/s. Enquanto há vida faltando, a barra pinta o trecho em recuperação com o sprite dourado (`hp_bar_regen`); o trecho perdido normal usa o vazio.
+- Morte → tela de game over com "Tentar de novo" (reinicia a fase) ou "Menu principal".
+- O dummy de treino machuca por contato (1 acerto por segundo). A barra e o HUD vivem em `scenes/ui/hud.tscn`.
+
 ## Combate do jogador
 
 - **Ataque leve:** combo de até 3 golpes, cada um reposiciona levemente o jogador (sensation de peso).
@@ -54,6 +62,7 @@ Regras de design do parry:
 | Parry | K | B (circle) |
 | Dash | Shift | RB |
 | Interagir | E | Y (triangle) |
+| Pausa | Esc | Start |
 
 > Bindings finais na primeira sessão de código; registrados aqui quando decididos.
 

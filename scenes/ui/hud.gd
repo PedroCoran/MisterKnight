@@ -1,0 +1,89 @@
+extends CanvasLayer
+## HUD do jogo: barra de HP (3 HP) usando os sprites full/empty/regen,
+## flash de dano, shake da barra e tela de game over.
+## O jogador é encontrado pelo grupo "player" (docs/03: sem caminho global).
+
+# Área interna da barra dentro do PNG de 922x126 (borda de 6 px fica de fora).
+const INNER_RECT := Rect2(6, 6, 910, 114)
+const BAR_POSITION := Vector2(48, 40)
+
+@onready var hp_bar: Control = $HpBar
+@onready var fill_clip: Control = $HpBar/FillClip
+@onready var fill_texture: TextureRect = $HpBar/FillClip/Full
+@onready var regen_clip: Control = $HpBar/RegenClip
+@onready var regen_texture: TextureRect = $HpBar/RegenClip/Regen
+@onready var damage_flash: ColorRect = $DamageFlash
+@onready var game_over: Control = $GameOver
+@onready var retry_button: Button = $GameOver/Center/VBox/RetryButton
+
+var player: Player
+var _time := 0.0
+
+
+func _ready() -> void:
+	game_over.visible = false
+	game_over.theme = UiTheme.build()
+	damage_flash.color.a = 0.0
+	call_deferred("_connect_player")
+
+
+func _connect_player() -> void:
+	player = get_tree().get_first_node_in_group("player") as Player
+	if player == null:
+		return
+	player.damaged.connect(_on_player_damaged)
+	player.died.connect(_on_player_died)
+	_update_bar()
+
+
+func _process(delta: float) -> void:
+	_time += delta
+	if player != null and is_instance_valid(player):
+		_update_bar()
+		regen_clip.modulate.a = 0.55 + 0.3 * sin(_time * 7.0)
+
+
+func _update_bar() -> void:
+	var ratio := clampf(player.health / player.MAX_HEALTH, 0.0, 1.0)
+	fill_clip.size.x = INNER_RECT.size.x * ratio
+
+	var regen_ratio := clampf(player.regen_amount() / player.MAX_HEALTH, 0.0, 1.0 - ratio)
+	regen_clip.visible = regen_ratio > 0.001
+	regen_clip.position.x = INNER_RECT.position.x + INNER_RECT.size.x * ratio
+	regen_clip.size.x = INNER_RECT.size.x * regen_ratio
+	regen_texture.position.x = -regen_clip.position.x
+
+
+func _on_player_damaged(_amount: float) -> void:
+	damage_flash.color.a = 0.22
+	var tween := create_tween()
+	tween.tween_property(damage_flash, "color:a", 0.0, 0.35)
+
+	var shake := create_tween()
+	for _i in 3:
+		shake.tween_property(hp_bar, "position:x", BAR_POSITION.x + 8.0, 0.05)
+		shake.tween_property(hp_bar, "position:x", BAR_POSITION.x - 8.0, 0.05)
+	shake.tween_property(hp_bar, "position:x", BAR_POSITION.x, 0.05)
+
+
+func _on_player_died() -> void:
+	await get_tree().create_timer(0.6).timeout
+	_show_game_over()
+
+
+func _show_game_over() -> void:
+	game_over.visible = true
+	game_over.modulate.a = 0.0
+	var tween := create_tween()
+	tween.tween_property(game_over, "modulate:a", 1.0, 0.4)
+	retry_button.grab_focus()
+
+
+func _on_retry_pressed() -> void:
+	GameManager.save_progress()
+	SceneLoader.restart()
+
+
+func _on_menu_pressed() -> void:
+	GameManager.end_session()
+	SceneLoader.change_to(GameManager.MAIN_MENU_SCENE)
