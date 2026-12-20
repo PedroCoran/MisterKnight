@@ -21,7 +21,7 @@ Jogo de ação 2D pixelart com foco em combate com parry.
    git clone https://github.com/PedroCoran/Project_Game2d.git
    ```
 3. Abra o Godot → **Import** → selecione o arquivo `project.godot`.
-4. Aperte **F5** para rodar (a cena principal será definida no Marco 1 do roadmap).
+4. Aperte **F5** para rodar (cena principal: splash de abertura → menu).
 
 ## Estrutura do repositório
 
