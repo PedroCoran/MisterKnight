@@ -67,7 +67,7 @@ var land_timer := 0.0
 
 var _blink_accum := 0.0
 var _attack_hits := {}
-var _attack_finished := false
+var sword_drawn := false
 
 
 func _ready() -> void:
@@ -279,11 +279,11 @@ func _process_attack_hitbox() -> void:
 class IdleState extends GameState:
 	func enter(_msg: Dictionary = {}) -> void:
 		var p := body() as Player
-		if p._attack_finished:
-			p._attack_finished = false
-			p.play_anim(&"idle_sheath")  # só depois do ataque a espada some
+		if p.sword_drawn:
+			p.sword_drawn = false
+			p.play_anim(&"idle_sheath")  # espada aparece e dissolve
 		else:
-			p.play_anim(&"idle")
+			p.play_anim(&"idle")        # parado, espada já guardada
 
 	func physics_update(delta: float) -> void:
 		var p := body() as Player
@@ -344,9 +344,7 @@ class JumpState extends GameState:
 		if Input.is_action_just_released("jump") and p.velocity.y < 0.0:
 			p.velocity.y *= 0.5
 		p.move_and_slide()
-		if p.is_on_floor():
-			state_machine.transition(&"idle")
-		elif p.velocity.y >= 0.0:
+		if p.velocity.y >= 0.0:
 			state_machine.transition(&"fall")
 
 
@@ -418,6 +416,7 @@ class AttackState extends GameState:
 		p.attack_cooldown = p.ATTACK_TIME + 0.05
 		p.velocity.x = p.facing * p.ATTACK_LUNGE
 		p._attack_hits.clear()
+		p.sword_drawn = true
 		p.attack_hitbox.monitoring = false
 		p.play_anim(&"attack")
 
@@ -435,7 +434,6 @@ class AttackState extends GameState:
 
 		if p.attack_timer <= 0.0:
 			p.attack_hitbox.monitoring = false
-			p._attack_finished = true
 			if p.is_on_floor():
 				state_machine.transition(&"idle")
 			else:
@@ -448,6 +446,7 @@ class ParryState extends GameState:
 		var p := body() as Player
 		p.parry_timer = 0.0
 		p.parry_cooldown = p.PARRY_TOTAL
+		p.sword_drawn = true
 		p.play_anim(&"parry")
 
 	func physics_update(delta: float) -> void:

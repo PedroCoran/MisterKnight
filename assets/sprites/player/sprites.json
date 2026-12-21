@@ -17,15 +17,13 @@
     "idle": {
       "spritesheet": "idle.png",
       "frame_directory": "idle",
-      "frame_count": 3,
+      "frame_count": 1,
       "frame_width": 256,
       "frame_height": 256,
       "fps": 8,
       "loop": true,
       "frames": [
-        "idle/idle_00.png",
-        "idle/idle_01.png",
-        "idle/idle_02.png"
+        "idle/idle_04.png"
       ]
     },
     "idle_sheath": {
@@ -34,7 +32,8 @@
       "frame_count": 5,
       "frame_width": 256,
       "frame_height": 256,
-      "fps": 8,
+      "fps": 24,
+      "repeat": 3,
       "loop": false,
       "frames": [
         "idle/idle_00.png",
@@ -50,7 +49,8 @@
       "frame_count": 6,
       "frame_width": 256,
       "frame_height": 256,
-      "fps": 12,
+      "fps": 24,
+      "repeat": 3,
       "loop": true,
       "frames": [
         "run/run_00.png",
@@ -67,7 +67,8 @@
       "frame_count": 3,
       "frame_width": 256,
       "frame_height": 256,
-      "fps": 12,
+      "fps": 24,
+      "repeat": 4,
       "loop": false,
       "frames": [
         "jump/jump_00.png",
@@ -170,7 +171,8 @@
       "frame_count": 6,
       "frame_width": 256,
       "frame_height": 256,
-      "fps": 10,
+      "fps": 24,
+      "repeat": 4,
       "loop": true,
       "frames": [
         "walk/walk_00.png",
@@ -186,6 +188,7 @@
     "Todas as animações usam a arte atual do cavaleiro (sheets em assets/sprites/player).",
     "idle: 4 poses de knight_idle_attack_sheet.png + a 5ª de knight_idle_pose.png.",
     "fall/dash/hurt/dead/parry reaproveitam poses existentes (sem desenho antigo).",
-    "Todos os frames têm 256x256 e a mesma âncora: sem tremida entre frames."
+    "Todos os frames têm 256x256 e a mesma âncora: sem tremida entre frames.",
+    "repeat: cada frame é repetido N vezes e a animação roda a 24 fps (ritmo suave)."
   ]
 }
