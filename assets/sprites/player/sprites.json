@@ -17,20 +17,17 @@
     "idle": {
       "spritesheet": "idle.png",
       "frame_directory": "idle",
-      "frame_count": 8,
+      "frame_count": 5,
       "frame_width": 256,
       "frame_height": 256,
       "fps": 8,
-      "loop": true,
+      "loop": false,
       "frames": [
         "idle/idle_00.png",
         "idle/idle_01.png",
         "idle/idle_02.png",
         "idle/idle_03.png",
-        "idle/idle_04.png",
-        "idle/idle_05.png",
-        "idle/idle_06.png",
-        "idle/idle_07.png"
+        "idle/idle_04.png"
       ]
     },
     "run": {
@@ -131,7 +128,7 @@
     "attack": {
       "spritesheet": "attack.png",
       "frame_directory": "attack",
-      "frame_count": 16,
+      "frame_count": 5,
       "frame_width": 256,
       "frame_height": 256,
       "fps": 14,
@@ -141,18 +138,7 @@
         "attack/attack_01.png",
         "attack/attack_02.png",
         "attack/attack_03.png",
-        "attack/attack_04.png",
-        "attack/attack_05.png",
-        "attack/attack_06.png",
-        "attack/attack_07.png",
-        "attack/attack_08.png",
-        "attack/attack_09.png",
-        "attack/attack_10.png",
-        "attack/attack_11.png",
-        "attack/attack_12.png",
-        "attack/attack_13.png",
-        "attack/attack_14.png",
-        "attack/attack_15.png"
+        "attack/attack_04.png"
       ]
     },
     "parry": {
@@ -172,8 +158,9 @@
     }
   },
   "notes": [
-    "Frames desenhados por código (placeholder em pixel art), não por IA generativa.",
+    "idle e attack vêm da sheet Gemini_Generated_Image_42167f56d66bad96.png, recortados por script (5 poses cada).",
+    "run/jump/fall/dash/hurt/dead/parry são placeholders desenhados por código.",
     "Todos os frames têm 256x256 e a mesma âncora: sem tremida entre frames.",
-    "idle/run/jump/fall/dash têm loop; hurt/dead/attack/parry tocam uma vez."
+    "idle/attack tocam uma vez (idle segura no último frame, com a espada dissolvida); run/jump/fall/dash têm loop."
   ]
 }
