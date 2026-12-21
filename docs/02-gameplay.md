@@ -31,7 +31,7 @@ Regras de design do parry:
 
 - **Parry:** janela de 150 ms no início da guarda, recovery total de 400 ms (spam não funciona); parry perfeito = últimos 50 ms.
 - **Sucesso do parry:** anula o dano e deixa o atacante em **stagger** (dano recebido dobrado; perfeito dura 1,5×).
-- **Ataque do jogador:** animação de 0,7 s; hitbox ativa de 0,18 s a 0,42 s; 1 de dano (2 no stagger).
+- **Ataque do jogador:** animação de 0,35 s; hitbox ativa de 0,08 s a 0,2 s; 1 de dano (2 no stagger).
 - **Dummy (inimigo de treino):** telegraph de 450 ms (pisca), golpe de 0,5 HP, strike de 180 ms, recovery + cooldown.
 - **Vida:** 3 HP, i-frames de 0,7 s, regeneração lenta (ver "Vida e dano").
 

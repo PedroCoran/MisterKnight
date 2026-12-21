@@ -28,10 +28,10 @@ const REGEN_RATE := 0.25      # HP por segundo durante a regeneração
 
 # Combate (docs/02: parry é o coração do jogo)
 const ATTACK_DAMAGE := 1.0
-const ATTACK_TIME := 0.7        # duração total do golpe
+const ATTACK_TIME := 0.35       # duração total do golpe (hit rápido)
 const ATTACK_LUNGE := 320.0     # avanço ao iniciar o golpe
-const ATTACK_HIT_START := 0.18  # janela em que a hitbox fica ativa
-const ATTACK_HIT_END := 0.42
+const ATTACK_HIT_START := 0.08  # janela em que a hitbox fica ativa
+const ATTACK_HIT_END := 0.2
 const PARRY_WINDOW := 0.15      # janela de parry (~150 ms)
 const PARRY_PERFECT := 0.05     # últimos 50 ms = parry perfeito
 const PARRY_TOTAL := 0.4        # janela + recovery
@@ -225,6 +225,11 @@ func _update_flip() -> void:
 
 
 func play_anim(anim: StringName) -> void:
+	visual.speed_scale = 1.0
+	if anim == &"attack":
+		# acelera a animação de 16 frames para caber no ATTACK_TIME
+		var length := visual.sprite_frames.get_frame_count("attack") / visual.sprite_frames.get_animation_speed("attack")
+		visual.speed_scale = maxf(1.0, length / ATTACK_TIME)
 	if visual.animation != anim:
 		visual.play(anim)
 
