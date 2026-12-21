@@ -188,6 +188,7 @@
     "idle: 4 poses de knight_idle_attack_sheet.png + a 5ª de knight_idle_pose.png.",
     "fall/dash/hurt/dead/parry reaproveitam poses existentes (sem desenho antigo).",
     "Todos os frames têm 256x256 e a mesma âncora: sem tremida entre frames.",
-    "repeat: cada frame é repetido N vezes e a animação roda a 60 fps (ritmo suave)."
+    "repeat: cada frame é repetido N vezes e a animação roda a 60 fps (ritmo suave).",
+    "O índice de cada frame no strip vem do nome do arquivo (idle_04 = 5ª região); animações podem começar no meio do strip."
   ]
 }
