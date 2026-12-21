@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b664bonp4lnol"
-path="res://.godot/imported/fall_03.png-067ff4b8cc5a3f69da75339c7ba27d7f.ctex"
+uid="uid://415hgxjesfcp"
+path="res://.godot/imported/knight_jump_sheet.png-b27a896fb35bf864bfdae40ba7100baf.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/player/fall/fall_03.png"
-dest_files=["res://.godot/imported/fall_03.png-067ff4b8cc5a3f69da75339c7ba27d7f.ctex"]
+source_file="res://assets/sprites/player/knight_jump_sheet.png"
+dest_files=["res://.godot/imported/knight_jump_sheet.png-b27a896fb35bf864bfdae40ba7100baf.ctex"]
 
 [params]
 

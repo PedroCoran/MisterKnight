@@ -38,6 +38,7 @@ Regras de design do parry:
 ## Movimento
 
 - Corrida, pulo (com coyote time ~100 ms e jump buffer ~100 ms), **dash** com i-frames curtos.
+- Pulo em 3 fases: impulso (`jump`), queda (`fall`) e pouso (`land`, 0,12 s) antes de voltar ao idle.
 - **Sem pulo duplo:** depois de pular, um novo pulo no ar é bloqueado (o coyote time só vale ao sair de uma borda, nunca depois de já ter pulado).
 - Gravidade pesada (3800 px/s² no `project.godot`) para pulo curto e queda rápida.
 - Sem wall jump / garra / dupla no MVP — candidatos a habilidade futura (inspiração Silk Song).

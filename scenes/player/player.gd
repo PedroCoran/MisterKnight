@@ -35,6 +35,7 @@ const ATTACK_HIT_END := 0.2
 const PARRY_WINDOW := 0.15      # janela de parry (~150 ms)
 const PARRY_PERFECT := 0.05     # últimos 50 ms = parry perfeito
 const PARRY_TOTAL := 0.4        # janela + recovery
+const LAND_TIME := 0.12        # pouso antes de voltar ao idle
 
 signal health_changed(current: float, maximum: float)
 signal damaged(amount: float)
@@ -62,6 +63,7 @@ var attack_timer := 0.0
 var attack_cooldown := 0.0
 var parry_timer := 0.0
 var parry_cooldown := 0.0
+var land_timer := 0.0
 
 var _blink_accum := 0.0
 var _attack_hits := {}
@@ -74,6 +76,7 @@ func _ready() -> void:
 	state_machine.add_state(&"run", RunState.new())
 	state_machine.add_state(&"jump", JumpState.new())
 	state_machine.add_state(&"fall", FallState.new())
+	state_machine.add_state(&"land", LandState.new())
 	state_machine.add_state(&"dash", DashState.new())
 	state_machine.add_state(&"attack", AttackState.new())
 	state_machine.add_state(&"parry", ParryState.new())
@@ -236,7 +239,7 @@ func play_anim(anim: StringName) -> void:
 ## Estados em que o jogador pode iniciar ataque/parry.
 func _can_act() -> bool:
 	var state := state_machine.current_state
-	return state is IdleState or state is RunState or state is JumpState or state is FallState
+	return state is IdleState or state is RunState or state is JumpState or state is FallState or state is LandState
 
 
 ## Parry válido só dentro da janela inicial do estado de parry.
@@ -361,9 +364,26 @@ class FallState extends GameState:
 			p.set_facing_from_input(input_x)
 		p.move_and_slide()
 		if p.is_on_floor():
-			state_machine.transition(&"idle")
+			state_machine.transition(&"land")
 		elif p.try_jump():
 			state_machine.transition(&"jump")
+
+
+class LandState extends GameState:
+	## Pouso curto (frame de aterrissagem) antes de voltar ao idle.
+	func enter(_msg: Dictionary = {}) -> void:
+		var p := body() as Player
+		p.land_timer = p.LAND_TIME
+		p.play_anim(&"land")
+
+	func physics_update(delta: float) -> void:
+		var p := body() as Player
+		p.land_timer -= delta
+		p.apply_gravity(delta)
+		p.velocity.x = move_toward(p.velocity.x, 0.0, p.FRICTION * delta)
+		p.move_and_slide()
+		if p.land_timer <= 0.0:
+			state_machine.transition(&"idle")
 
 
 class DashState extends GameState:

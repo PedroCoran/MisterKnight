@@ -64,33 +64,39 @@
     "jump": {
       "spritesheet": "jump.png",
       "frame_directory": "jump",
-      "frame_count": 6,
+      "frame_count": 3,
       "frame_width": 256,
       "frame_height": 256,
-      "fps": 10,
-      "loop": true,
+      "fps": 12,
+      "loop": false,
       "frames": [
         "jump/jump_00.png",
         "jump/jump_01.png",
-        "jump/jump_02.png",
-        "jump/jump_03.png",
-        "jump/jump_04.png",
-        "jump/jump_05.png"
+        "jump/jump_02.png"
       ]
     },
     "fall": {
-      "spritesheet": "fall.png",
-      "frame_directory": "fall",
-      "frame_count": 4,
+      "spritesheet": "jump.png",
+      "frame_directory": "jump",
+      "frame_count": 1,
       "frame_width": 256,
       "frame_height": 256,
       "fps": 10,
-      "loop": true,
+      "loop": false,
       "frames": [
-        "fall/fall_00.png",
-        "fall/fall_01.png",
-        "fall/fall_02.png",
-        "fall/fall_03.png"
+        "jump/jump_03.png"
+      ]
+    },
+    "land": {
+      "spritesheet": "jump.png",
+      "frame_directory": "jump",
+      "frame_count": 1,
+      "frame_width": 256,
+      "frame_height": 256,
+      "fps": 10,
+      "loop": false,
+      "frames": [
+        "jump/jump_04.png"
       ]
     },
     "dash": {
