@@ -158,7 +158,7 @@
       "frame_count": 2,
       "frame_width": 256,
       "frame_height": 256,
-      "fps": 24,
+      "fps": 30,
       "loop": false,
       "frames": [
         "parry/parry_00.png",
@@ -171,7 +171,7 @@
       "frame_count": 2,
       "frame_width": 256,
       "frame_height": 256,
-      "fps": 18,
+      "fps": 24,
       "loop": false,
       "frames": [
         "parry/parry_02.png",
@@ -198,8 +198,7 @@
     }
   },
   "notes": [
-    "Todas as animações usam a arte atual do cavaleiro (sheets em assets/sprites/player).",
-    "idle: 4 poses de knight_idle_attack_sheet.png + a 5ª de knight_idle_pose.png.",
+    "Todas as animações usam a arte atual do cavaleiro (frames em assets/sprites/player).",
     "fall/dash/hurt/dead/parry reaproveitam poses existentes (sem desenho antigo).",
     "Todos os frames têm 256x256 e a mesma âncora: sem tremida entre frames.",
     "repeat: cada frame é repetido N vezes e a animação roda a 60 fps (ritmo suave).",
