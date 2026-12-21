@@ -7,7 +7,7 @@ extends CharacterBody2D
 
 # Valores escalados 3x para a resolução 1920x1080 (tiles de 256x256).
 # Gravidade do projeto: physics/2d/default_gravity = 3800.
-const SPEED := 600.0
+const SPEED := 900.0
 const ACCEL := 5400.0
 const FRICTION := 6000.0
 const AIR_CONTROL := 3600.0
@@ -223,7 +223,7 @@ func set_facing_from_input(input_x: float) -> void:
 
 func _update_flip() -> void:
 	visual.flip_h = facing < 0
-	attack_hitbox.position = Vector2(facing * 70.0, -54.0)
+	attack_hitbox.position = Vector2(facing * 95.0, -54.0)
 
 
 func play_anim(anim: StringName) -> void:
@@ -251,11 +251,9 @@ func _parry_success(source: Node) -> void:
 	var perfect := parry_timer <= PARRY_PERFECT
 	if source != null and source.has_method("on_parried"):
 		source.on_parried(perfect)
-	# feedback: flash dourado
-	visual.self_modulate = Color(2.0, 1.8, 1.2)
-	var tween := create_tween()
-	tween.tween_property(visual, "self_modulate", Color.WHITE, 0.25)
-	parry_timer = PARRY_TOTAL  # encerra a guarda no próximo update
+	# faísca + recoil da arte de parry; segura o estado para mostrar
+	play_anim(&"parry_hit")
+	parry_timer = maxf(parry_timer, PARRY_TOTAL - 0.17)
 
 
 ## Durante a janela ativa do golpe, aplica dano uma vez por alvo.

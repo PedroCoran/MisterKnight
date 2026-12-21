@@ -155,13 +155,27 @@
     "parry": {
       "spritesheet": "parry.png",
       "frame_directory": "parry",
-      "frame_count": 1,
+      "frame_count": 2,
       "frame_width": 256,
       "frame_height": 256,
       "fps": 12,
       "loop": false,
       "frames": [
-        "parry/parry_00.png"
+        "parry/parry_00.png",
+        "parry/parry_01.png"
+      ]
+    },
+    "parry_hit": {
+      "spritesheet": "parry.png",
+      "frame_directory": "parry",
+      "frame_count": 2,
+      "frame_width": 256,
+      "frame_height": 256,
+      "fps": 12,
+      "loop": false,
+      "frames": [
+        "parry/parry_02.png",
+        "parry/parry_03.png"
       ]
     },
     "walk": {
