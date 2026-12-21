@@ -1,18 +1,17 @@
 class_name Player
 extends CharacterBody2D
-## Player cinza (M1): correr, pular (coyote time + jump buffer) e dash.
-## Sem sprite ainda — o nó Visual é um ColorRect placeholder.
+## Player (M1): correr, pular (coyote time + jump buffer, SEM pulo duplo) e dash.
+## Visual: AnimatedSprite2D com as animações de assets/sprites/player.
 ## Vida: 3 HP; cada golpe de inimigo tira 0.5. Depois de 4 s sem dano,
 ## a vida perdida regenera lentamente (o HUD pinta o trecho em recuperação).
-## Ataque/parry entram nos próximos passos do M1/M2.
 
 # Valores escalados 3x para a resolução 1920x1080 (tiles de 256x256).
-# Gravidade vem do projeto (physics/2d/default_gravity = 2940).
+# Gravidade do projeto: physics/2d/default_gravity = 3600.
 const SPEED := 600.0
 const ACCEL := 5400.0
 const FRICTION := 6000.0
 const AIR_CONTROL := 3600.0
-const JUMP_VELOCITY := -990.0
+const JUMP_VELOCITY := -820.0
 const DASH_SPEED := 1320.0
 const DASH_TIME := 0.15
 const DASH_COOLDOWN := 0.45
@@ -32,7 +31,7 @@ signal damaged(amount: float)
 signal died
 
 @onready var state_machine: StateMachine = $StateMachine
-@onready var visual: ColorRect = $Visual
+@onready var visual: AnimatedSprite2D = $Visual
 
 var facing := 1
 var is_dashing := false
@@ -40,6 +39,7 @@ var dash_timer := 0.0
 var dash_cooldown := 0.0
 var coyote_timer := 0.0
 var jump_buffer_timer := 0.0
+var jump_consumed := false
 
 var health := MAX_HEALTH
 var alive := true
@@ -47,13 +47,11 @@ var invuln_timer := 0.0
 var regen_delay_timer := 0.0
 var hurt_timer := 0.0
 
-var _base_color := Color.WHITE
 var _blink_accum := 0.0
 
 
 func _ready() -> void:
 	add_to_group("player")
-	_base_color = visual.color
 	state_machine.add_state(&"idle", IdleState.new())
 	state_machine.add_state(&"run", RunState.new())
 	state_machine.add_state(&"jump", JumpState.new())
@@ -68,6 +66,8 @@ func _physics_process(delta: float) -> void:
 	# Timers globais do corpo (os estados leem, não escrevem)
 	if is_on_floor():
 		coyote_timer = COYOTE_TIME
+		if velocity.y >= 0.0:
+			jump_consumed = false
 	else:
 		coyote_timer = maxf(0.0, coyote_timer - delta)
 
@@ -135,15 +135,16 @@ func take_damage(amount: float, source: Node = null) -> void:
 	if source is Node2D:
 		dir = 1 if global_position.x >= (source as Node2D).global_position.x else -1
 	facing = dir
+	_update_flip()
 	velocity = Vector2(dir * KNOCKBACK.x, KNOCKBACK.y)
 	is_dashing = false
 	state_machine.transition(&"hurt")
 
 
 func _flash_damage() -> void:
-	visual.color = Color(1.0, 1.0, 1.0)
+	visual.self_modulate = Color(1.8, 0.55, 0.55)
 	var tween := create_tween()
-	tween.tween_property(visual, "color", _base_color, 0.2)
+	tween.tween_property(visual, "self_modulate", Color.WHITE, 0.2)
 
 
 func _die() -> void:
@@ -160,9 +161,13 @@ func apply_gravity(delta: float) -> void:
 
 
 func try_jump() -> bool:
+	# Sem pulo duplo: só no chão (ou coyote) e nunca depois de já ter pulado.
+	if jump_consumed or velocity.y < 0.0:
+		return false
 	if jump_buffer_timer > 0.0 and (is_on_floor() or coyote_timer > 0.0):
 		jump_buffer_timer = 0.0
 		coyote_timer = 0.0
+		jump_consumed = true
 		velocity.y = JUMP_VELOCITY
 		is_dashing = false
 		return true
@@ -178,11 +183,25 @@ func set_facing_from_input(input_x: float) -> void:
 		facing = 1
 	elif input_x < 0.0:
 		facing = -1
+	_update_flip()
+
+
+func _update_flip() -> void:
+	visual.flip_h = facing < 0
+
+
+func play_anim(anim: StringName) -> void:
+	if visual.animation != anim:
+		visual.play(anim)
 
 
 # ---------------------------------------------------------------- estados
 
 class IdleState extends GameState:
+	func enter(_msg: Dictionary = {}) -> void:
+		var p := body() as Player
+		p.play_anim(&"idle")
+
 	func physics_update(delta: float) -> void:
 		var p := body() as Player
 		var input_x := p.horizontal_input()
@@ -202,6 +221,10 @@ class IdleState extends GameState:
 
 
 class RunState extends GameState:
+	func enter(_msg: Dictionary = {}) -> void:
+		var p := body() as Player
+		p.play_anim(&"run")
+
 	func physics_update(delta: float) -> void:
 		var p := body() as Player
 		var input_x := p.horizontal_input()
@@ -224,8 +247,7 @@ class RunState extends GameState:
 class JumpState extends GameState:
 	func enter(_msg: Dictionary = {}) -> void:
 		var p := body() as Player
-		if not p.try_jump():
-			state_machine.transition(&"fall")
+		p.play_anim(&"jump")
 
 	func physics_update(delta: float) -> void:
 		var p := body() as Player
@@ -245,6 +267,10 @@ class JumpState extends GameState:
 
 
 class FallState extends GameState:
+	func enter(_msg: Dictionary = {}) -> void:
+		var p := body() as Player
+		p.play_anim(&"fall")
+
 	func physics_update(delta: float) -> void:
 		var p := body() as Player
 		p.apply_gravity(delta)
@@ -268,6 +294,7 @@ class DashState extends GameState:
 		p.dash_timer = p.DASH_TIME
 		p.dash_cooldown = p.DASH_COOLDOWN
 		p.velocity = Vector2(p.facing * p.DASH_SPEED, 0.0)
+		p.play_anim(&"dash")
 
 	func physics_update(delta: float) -> void:
 		var p := body() as Player
@@ -287,6 +314,7 @@ class HurtState extends GameState:
 	func enter(_msg: Dictionary = {}) -> void:
 		var p := body() as Player
 		p.hurt_timer = p.HURT_STUN
+		p.play_anim(&"hurt")
 
 	func physics_update(delta: float) -> void:
 		var p := body() as Player
@@ -306,6 +334,7 @@ class DeadState extends GameState:
 	func enter(_msg: Dictionary = {}) -> void:
 		var p := body() as Player
 		p.velocity.x = 0.0
+		p.play_anim(&"dead")
 
 	func physics_update(delta: float) -> void:
 		var p := body() as Player

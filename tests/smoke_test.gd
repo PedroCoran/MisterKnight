@@ -42,6 +42,14 @@ func _test_player_damage() -> void:
 	player.take_damage(0.5, null)
 	_check(is_equal_approx(player.health, 2.5), "dano durante i-frames deveria ser ignorado")
 
+	# sem pulo duplo: o primeiro pulo funciona, o segundo (no ar) não
+	player.velocity = Vector2.ZERO
+	player.coyote_timer = 0.1
+	player.jump_buffer_timer = 0.1
+	_check(player.try_jump(), "primeiro pulo deveria funcionar")
+	player.jump_buffer_timer = 0.1
+	_check(not player.try_jump(), "segundo pulo no ar deveria ser negado")
+
 	# regeneração: sem dano e sem espera, a vida deve voltar
 	player.invuln_timer = 0.0
 	player.regen_delay_timer = 0.0

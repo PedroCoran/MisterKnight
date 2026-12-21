@@ -270,7 +270,7 @@ pause={
 
 [physics]
 
-physics/2d/default_gravity=2940.0
+physics/2d/default_gravity=3600.0
 
 [rendering]
 

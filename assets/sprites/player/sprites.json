@@ -8,6 +8,11 @@
     "width": 256,
     "height": 256
   },
+  "anchor": {
+    "x": 128,
+    "y": 232,
+    "note": "pés alinhados em y=232 em todos os frames"
+  },
   "animations": {
     "idle": {
       "spritesheet": "idle.png",
@@ -28,13 +33,108 @@
         "idle/idle_07.png"
       ]
     },
+    "run": {
+      "spritesheet": "run.png",
+      "frame_directory": "run",
+      "frame_count": 8,
+      "frame_width": 256,
+      "frame_height": 256,
+      "fps": 12,
+      "loop": true,
+      "frames": [
+        "run/run_00.png",
+        "run/run_01.png",
+        "run/run_02.png",
+        "run/run_03.png",
+        "run/run_04.png",
+        "run/run_05.png",
+        "run/run_06.png",
+        "run/run_07.png"
+      ]
+    },
+    "jump": {
+      "spritesheet": "jump.png",
+      "frame_directory": "jump",
+      "frame_count": 4,
+      "frame_width": 256,
+      "frame_height": 256,
+      "fps": 10,
+      "loop": true,
+      "frames": [
+        "jump/jump_00.png",
+        "jump/jump_01.png",
+        "jump/jump_02.png",
+        "jump/jump_03.png"
+      ]
+    },
+    "fall": {
+      "spritesheet": "fall.png",
+      "frame_directory": "fall",
+      "frame_count": 4,
+      "frame_width": 256,
+      "frame_height": 256,
+      "fps": 10,
+      "loop": true,
+      "frames": [
+        "fall/fall_00.png",
+        "fall/fall_01.png",
+        "fall/fall_02.png",
+        "fall/fall_03.png"
+      ]
+    },
+    "dash": {
+      "spritesheet": "dash.png",
+      "frame_directory": "dash",
+      "frame_count": 4,
+      "frame_width": 256,
+      "frame_height": 256,
+      "fps": 14,
+      "loop": true,
+      "frames": [
+        "dash/dash_00.png",
+        "dash/dash_01.png",
+        "dash/dash_02.png",
+        "dash/dash_03.png"
+      ]
+    },
+    "hurt": {
+      "spritesheet": "hurt.png",
+      "frame_directory": "hurt",
+      "frame_count": 3,
+      "frame_width": 256,
+      "frame_height": 256,
+      "fps": 8,
+      "loop": false,
+      "frames": [
+        "hurt/hurt_00.png",
+        "hurt/hurt_01.png",
+        "hurt/hurt_02.png"
+      ]
+    },
+    "dead": {
+      "spritesheet": "dead.png",
+      "frame_directory": "dead",
+      "frame_count": 6,
+      "frame_width": 256,
+      "frame_height": 256,
+      "fps": 6,
+      "loop": false,
+      "frames": [
+        "dead/dead_00.png",
+        "dead/dead_01.png",
+        "dead/dead_02.png",
+        "dead/dead_03.png",
+        "dead/dead_04.png",
+        "dead/dead_05.png"
+      ]
+    },
     "attack": {
       "spritesheet": "attack.png",
       "frame_directory": "attack",
       "frame_count": 16,
       "frame_width": 256,
       "frame_height": 256,
-      "fps": 12,
+      "fps": 14,
       "loop": false,
       "frames": [
         "attack/attack_00.png",
@@ -57,8 +157,8 @@
     }
   },
   "notes": [
-    "Frames gerados por código (placeholder em pixel art), não por IA generativa.",
-    "Todos os frames têm 256x256; o personagem é desenhado na mesma âncora em todos.",
-    "idle usa 8 frames a 8 fps; attack usa 16 frames a 12 fps."
+    "Frames desenhados por código (placeholder em pixel art), não por IA generativa.",
+    "Todos os frames têm 256x256 e a mesma âncora: sem tremida entre frames.",
+    "idle/run/jump/fall/dash têm loop; hurt/dead/attack tocam uma vez."
   ]
 }

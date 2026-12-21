@@ -91,7 +91,7 @@ level_00   →  game over (HUD) / pausa (Esc)  →  main_menu ou reinício
 - Renderer: `gl_compatibility` (em `project.godot`).
 - Viewport 1920×1080, stretch `canvas_items` / aspect `keep`.
 - Filtro de textura padrão: **Nearest** (pixelart sem borrão).
-- Physics: manter padrão (32 fps physics / 60 render é suficiente; game feel de ação refinada pode pedir `_physics_interpolation` se necessário).
+- Physics: gravidade 3600 px/s² escalada para 1920×1080 (32 fps physics / 60 render é suficiente; game feel refinado pode pedir `_physics_interpolation`).
 
 ## O que evitar
 
