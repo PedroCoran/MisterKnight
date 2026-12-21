@@ -2,6 +2,10 @@ extends Control
 ## Configurações em categorias: Gráficos, Áudio e Controles.
 ## Aplica em tempo real e persiste em user://settings.cfg via GameManager
 ## (com debounce para não escrever o arquivo a cada pixel do slider).
+## Quando `embedded = true` (aberto pela pausa), o Voltar emite back_requested
+## em vez de trocar de cena.
+
+signal back_requested
 
 const ACTION_NAMES := {
 	"move_left": "Mover à esquerda",
@@ -39,6 +43,9 @@ var _binding_rows: Dictionary = {}
 var _capturing_action: StringName = &""
 var _capturing_button: Button
 
+## Quando true, "Voltar" volta para a pausa em vez do menu principal.
+var embedded := false
+
 
 func _ready() -> void:
 	theme = UiTheme.build()
@@ -60,7 +67,8 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel"):
+	if event.is_action_pressed("ui_cancel") and _capturing_action == &"":
+		get_viewport().set_input_as_handled()
 		_on_back_pressed()
 
 
@@ -194,4 +202,7 @@ func _on_save_timer_timeout() -> void:
 
 func _on_back_pressed() -> void:
 	GameManager.save_settings()
-	SceneLoader.change_to(GameManager.MAIN_MENU_SCENE, 0.3)
+	if embedded:
+		back_requested.emit()
+	else:
+		SceneLoader.change_to(GameManager.MAIN_MENU_SCENE, 0.3)

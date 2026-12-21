@@ -56,6 +56,12 @@ layout_mode = 2
 text = "Continuar"
 alignment = 1
 
+[node name="SettingsButton" type="Button" parent="Root/Center/VBox"]
+custom_minimum_size = Vector2(460, 70)
+layout_mode = 2
+text = "Configurações"
+alignment = 1
+
 [node name="RestartButton" type="Button" parent="Root/Center/VBox"]
 custom_minimum_size = Vector2(460, 70)
 layout_mode = 2
@@ -69,6 +75,8 @@ text = "Salvar e sair"
 alignment = 1
 
 [connection signal="pressed" from="Root/Center/VBox/ContinueButton" to="." method="_on_continue_pressed"]
+
+[connection signal="pressed" from="Root/Center/VBox/SettingsButton" to="." method="_on_settings_pressed"]
 
 [connection signal="pressed" from="Root/Center/VBox/RestartButton" to="." method="_on_restart_pressed"]
 

@@ -75,7 +75,7 @@ Implementação leve e própria (sem addon):
 boot_splash (cena principal)  →  main_menu
 main_menu  →  save_select (modo "new" | "load")  →  level_00 (HUD + pause_menu)
 main_menu  →  settings_menu
-level_00   →  game over (HUD) / pausa (Esc)  →  main_menu ou reinício
+level_00   →  game over (HUD) / pausa (Esc)  →  configurações (overlay), reinício ou main_menu
 ```
 
 - `GameManager.save_select_mode` decide o modo da tela de saves ("new" ou "load").
