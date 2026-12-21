@@ -27,7 +27,6 @@ const INNER_RECT := Rect2(6, 6, BAR_SIZE.x, BAR_SIZE.y)
 
 # Método para alterar a cor da barra de vida rapidamente (ex: mudar para verde quando estiver regenerando)
 func set_bar_color(new_color: Color) -> void:
-	var fill_texture: TextureRect = $HpBar/FillClip/Full
 	fill_texture.modulate = new_color
 
 @onready var hp_bar: Control = $HpBar
