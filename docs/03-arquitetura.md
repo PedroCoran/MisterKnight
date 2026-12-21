@@ -65,6 +65,7 @@ Implementação leve e própria (sem addon):
 - `GameManager` API: `start_new_game(slot)`, `play_slot(slot)`, `continue_game()`, `save_progress()`, `end_session()`, `delete_slot(slot)`, `slot_summary(slot)`.
 - Tempo jogado acumula em `playtime` a cada save; `end_session()` fecha a sessão ao voltar ao menu.
 - Configurações em `user://settings.cfg` (ConfigFile): `audio/master|music|sfx` (0–100) e `video/fullscreen|vsync`.
+- Binds remapeados em `user://input.cfg` (ConfigFile): eventos por ação; "Restaurar padrões" recarrega do `project.godot`.
 - A tela de configurações é dividida em categorias: **Gráficos** (tela cheia, VSync), **Áudio** (volumes) e **Controles** (lista gerada do InputMap).
 - Buses `Music` e `SFX` são criados em runtime (`AudioManager.ensure_buses()`), o layout padrão só tem `Master`.
 

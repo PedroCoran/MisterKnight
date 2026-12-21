@@ -54,19 +54,19 @@ Regras de design do parry:
 2. **Sentinela:** golpe carregado (unblockable) + golpe rápido parreável. Ensina a distinguir.
 3. **Boss (M2/M3):** combo de 4–6 golpes com mixes de rápido/carregado; parry completo quebra postura e abre execução.
 
-## Controles (proposta — configurar no Input Map ao iniciar o M1)
+## Controles
 
-| Ação | Teclado (proposta) | Gamepad |
+| Ação | Teclado/Mouse | Gamepad |
 |---|---|---|
 | Mover | A / D ou ← / → | analógico esquerdo |
-| Pular | Espaço (ou W / ↑) | A (cross) |
-| Atacar | J | X (square) |
-| Parry | K | B (circle) |
+| Pular | Space | A (cross) |
+| Atacar | Mouse esquerdo | X (square) |
+| Defender (parry) | Mouse direito | B (circle) |
 | Dash | Shift | RB |
 | Interagir | E | Y (triangle) |
 | Pausa | Esc | Start |
 
-> Bindings finais na primeira sessão de código; registrados aqui quando decididos.
+> Todos os controles acima podem ser remapeados em **Configurações → Controles** (qualquer tecla do teclado ou botão do mouse). Os binds ficam em `user://input.cfg`; "Restaurar padrões" volta ao padrão do `project.godot`.
 
 ## Métricas de "está bom?"
 

@@ -30,10 +30,14 @@ const ACTION_NAMES := {
 @onready var music_slider: HSlider = $Center/Panel/VBox/Pages/AudioPage/MusicRow/Slider
 @onready var sfx_slider: HSlider = $Center/Panel/VBox/Pages/AudioPage/SfxRow/Slider
 @onready var controls_grid: GridContainer = $Center/Panel/VBox/Pages/ControlsPage/ControlsGrid
+@onready var reset_bindings_button: Button = $Center/Panel/VBox/Pages/ControlsPage/ResetButton
 @onready var back_button: Button = $Center/Panel/VBox/BackButton
 @onready var save_timer: Timer = $SaveTimer
 
 var _initializing := true
+var _binding_rows: Dictionary = {}
+var _capturing_action: StringName = &""
+var _capturing_button: Button
 
 
 func _ready() -> void:
@@ -47,6 +51,7 @@ func _ready() -> void:
 	sfx_slider.value_changed.connect(_on_sfx_changed)
 	fullscreen_toggle.toggled.connect(_on_fullscreen_toggled)
 	vsync_toggle.toggled.connect(_on_vsync_toggled)
+	reset_bindings_button.pressed.connect(_on_reset_bindings_pressed)
 	save_timer.timeout.connect(_on_save_timer_timeout)
 	_initializing = false
 
@@ -81,25 +86,64 @@ func _setup_values() -> void:
 
 
 func _fill_controls() -> void:
-	for action in ACTION_NAMES:
+	for action in GameManager.REBINDABLE_ACTIONS:
 		var name_label := Label.new()
-		name_label.text = ACTION_NAMES[action]
+		name_label.text = ACTION_NAMES.get(action, action)
 		name_label.add_theme_font_size_override("font_size", 28)
-		var key_label := Label.new()
-		key_label.text = _keys_text(action)
-		key_label.add_theme_font_size_override("font_size", 28)
-		key_label.add_theme_color_override("font_color", UiTheme.WARM)
-		key_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		key_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var key_button := Button.new()
+		key_button.custom_minimum_size = Vector2(360, 52)
+		key_button.alignment = HORIZONTAL_ALIGNMENT_CENTER
+		key_button.add_theme_font_size_override("font_size", 26)
+		key_button.pressed.connect(_start_capture.bind(action, key_button))
 		controls_grid.add_child(name_label)
-		controls_grid.add_child(key_label)
+		controls_grid.add_child(key_button)
+		_binding_rows[action] = key_button
+	_refresh_binding_buttons()
 
 
-func _keys_text(action: String) -> String:
-	var parts := PackedStringArray()
-	for event in InputMap.action_get_events(action):
-		parts.append(event.as_text())
-	return " / ".join(parts)
+func _refresh_binding_buttons() -> void:
+	for action in _binding_rows:
+		_binding_rows[action].text = GameManager.action_binding_text(action)
+
+
+func _start_capture(action: StringName, button: Button) -> void:
+	_capturing_action = action
+	_capturing_button = button
+	button.text = "Pressione uma tecla ou botão..."
+
+
+func _input(event: InputEvent) -> void:
+	if _capturing_action == &"":
+		return
+	if event is InputEventKey:
+		if not event.pressed or event.echo:
+			return
+		if event.physical_keycode == KEY_ESCAPE:
+			_cancel_capture()
+		else:
+			_apply_capture(event)
+		get_viewport().set_input_as_handled()
+	elif event is InputEventMouseButton and event.pressed:
+		_apply_capture(event)
+		get_viewport().set_input_as_handled()
+
+
+func _apply_capture(event: InputEvent) -> void:
+	GameManager.rebind_action(_capturing_action, event)
+	_capturing_action = &""
+	_capturing_button = null
+	_refresh_binding_buttons()
+
+
+func _cancel_capture() -> void:
+	_capturing_action = &""
+	_capturing_button = null
+	_refresh_binding_buttons()
+
+
+func _on_reset_bindings_pressed() -> void:
+	GameManager.reset_input_bindings()
+	_refresh_binding_buttons()
 
 
 # ---------------------------------------------------------------- valores

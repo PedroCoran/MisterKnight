@@ -192,6 +192,13 @@ theme_override_constants/h_separation = 48
 theme_override_constants/v_separation = 14
 columns = 2
 
+[node name="ResetButton" type="Button" parent="Center/Panel/VBox/Pages/ControlsPage"]
+custom_minimum_size = Vector2(320, 56)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Restaurar padrões"
+alignment = 1
+
 [node name="BackButton" type="Button" parent="Center/Panel/VBox"]
 custom_minimum_size = Vector2(320, 64)
 layout_mode = 2

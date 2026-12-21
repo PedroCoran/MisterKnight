@@ -14,6 +14,12 @@ const MAX_SLOTS := 3
 const SAVE_VERSION := 1
 const SAVE_DIR := "user://saves"
 const SETTINGS_PATH := "user://settings.cfg"
+const INPUT_CONFIG_PATH := "user://input.cfg"
+
+## Ações que o jogador pode remapear em Configurações → Controles.
+const REBINDABLE_ACTIONS := [
+	"move_left", "move_right", "jump", "dash", "attack", "parry", "interact", "pause",
+]
 
 ## Slot carregado na sessão atual (0 = nenhum; ex.: rodando a fase direto do editor).
 var current_slot := 0
@@ -35,6 +41,7 @@ func _ready() -> void:
 	AudioManager.ensure_buses()
 	load_settings()
 	apply_settings()
+	load_input_bindings()
 
 
 # ---------------------------------------------------------------- cenas
@@ -218,3 +225,114 @@ func _set_bus_volume(bus_name: String, value: float) -> void:
 	else:
 		AudioServer.set_bus_mute(index, false)
 		AudioServer.set_bus_volume_db(index, linear_to_db(value / 100.0))
+
+
+# ---------------------------------------------------------------- controles
+
+## Aplica os binds salvos em user://input.cfg (se existirem).
+func load_input_bindings() -> void:
+	var cfg := ConfigFile.new()
+	if cfg.load(INPUT_CONFIG_PATH) != OK:
+		return
+	var saved: Variant = cfg.get_value("input", "bindings", {})
+	if saved is Dictionary:
+		_apply_bindings(saved)
+
+
+func save_input_bindings() -> void:
+	var cfg := ConfigFile.new()
+	cfg.set_value("input", "bindings", _current_bindings())
+	cfg.save(INPUT_CONFIG_PATH)
+
+
+## Volta aos padrões do project.godot e apaga o arquivo de binds.
+func reset_input_bindings() -> void:
+	InputMap.load_from_project_settings()
+	var dir := DirAccess.open("user://")
+	if dir != null:
+		dir.remove("input.cfg")
+
+
+## Remapeia uma ação para um único evento. Se o evento já pertencia a outra
+## ação remapeável, as duas trocam de bind (nenhuma fica sem controle).
+func rebind_action(action: StringName, event: InputEvent) -> void:
+	var previous := InputMap.action_get_events(action)
+	for other in REBINDABLE_ACTIONS:
+		if other == action:
+			continue
+		for other_event in InputMap.action_get_events(other):
+			if not _events_match(other_event, event):
+				continue
+			InputMap.action_erase_event(other, other_event)
+			if InputMap.action_get_events(other).is_empty() and not previous.is_empty():
+				InputMap.action_add_event(other, previous[0])
+			break
+	InputMap.action_erase_events(action)
+	InputMap.action_add_event(action, event)
+	save_input_bindings()
+
+
+## Texto amigável do bind atual (ex.: "A / ←" ou "Mouse esquerdo").
+func action_binding_text(action: StringName) -> String:
+	var parts := PackedStringArray()
+	for event in InputMap.action_get_events(action):
+		parts.append(event.as_text())
+	return " / ".join(parts)
+
+
+func _current_bindings() -> Dictionary:
+	var bindings := {}
+	for action in REBINDABLE_ACTIONS:
+		var events := []
+		for event in InputMap.action_get_events(action):
+			var data := _event_to_data(event)
+			if not data.is_empty():
+				events.append(data)
+		bindings[action] = events
+	return bindings
+
+
+func _apply_bindings(bindings: Dictionary) -> void:
+	for action in bindings:
+		if not InputMap.has_action(action):
+			continue
+		var events := []
+		for data in bindings[action]:
+			var event := _data_to_event(data)
+			if event != null:
+				events.append(event)
+		if events.is_empty():
+			continue  # nunca deixa uma ação sem controle
+		InputMap.action_erase_events(action)
+		for event in events:
+			InputMap.action_add_event(action, event)
+
+
+## Comparação tolerante: eventos recém-criados não têm device/modificadores.
+func _events_match(a: InputEvent, b: InputEvent) -> bool:
+	if a is InputEventKey and b is InputEventKey:
+		return a.physical_keycode == b.physical_keycode
+	if a is InputEventMouseButton and b is InputEventMouseButton:
+		return a.button_index == b.button_index
+	return a.is_match(b)
+
+
+func _event_to_data(event: InputEvent) -> Dictionary:
+	if event is InputEventKey:
+		return {"kind": "key", "code": int(event.physical_keycode)}
+	if event is InputEventMouseButton:
+		return {"kind": "mouse", "code": int(event.button_index)}
+	return {}
+
+
+func _data_to_event(data: Dictionary) -> InputEvent:
+	match String(data.get("kind", "")):
+		"key":
+			var key := InputEventKey.new()
+			key.physical_keycode = int(data.get("code", 0))
+			return key
+		"mouse":
+			var mouse := InputEventMouseButton.new()
+			mouse.button_index = int(data.get("code", 0))
+			return mouse
+	return null
