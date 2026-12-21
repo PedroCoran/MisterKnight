@@ -12,7 +12,9 @@ var _failures: Array[String] = []
 func _ready() -> void:
 	await get_tree().process_frame
 	await _test_player_damage()
-	await _test_enemy_contact_damage()
+	await _test_parry()
+	await _test_attack()
+	await _test_enemy_strike_damage()
 	await _test_saves()
 	if _failures.is_empty():
 		print("SMOKE TEST: OK")
@@ -68,7 +70,45 @@ func _test_player_damage() -> void:
 	player.queue_free()
 
 
-func _test_enemy_contact_damage() -> void:
+func _test_parry() -> void:
+	var player: Player = preload("res://scenes/player/player.tscn").instantiate()
+	add_child(player)
+	await get_tree().physics_frame
+
+	player.state_machine.transition(&"parry")
+	var health_before := player.health
+	player.take_damage(0.5, null)
+	_check(is_equal_approx(player.health, health_before), "parry deveria anular o dano")
+
+	player.queue_free()
+	await get_tree().process_frame
+
+
+func _test_attack() -> void:
+	var level: Node = preload("res://scenes/levels/level_00.tscn").instantiate()
+	add_child(level)
+	await get_tree().physics_frame
+
+	var player: Player = level.get_node("Player")
+	var dummy: Dummy = level.get_node("Dummy")
+	dummy.set_physics_process(false)  # sem contra-ataque durante o teste
+	player.global_position = dummy.global_position + Vector2(-90, 0)
+	player.facing = 1
+	player._update_flip()
+	var dummy_health := dummy.health
+
+	player.state_machine.transition(&"attack")
+	for _i in 50:
+		await get_tree().physics_frame
+
+	_check(dummy.health < dummy_health,
+		"ataque deveria tirar vida do dummy (antes %.1f, depois %.1f)" % [dummy_health, dummy.health])
+
+	level.queue_free()
+	await get_tree().process_frame
+
+
+func _test_enemy_strike_damage() -> void:
 	var level: Node = preload("res://scenes/levels/level_00.tscn").instantiate()
 	add_child(level)
 	await get_tree().physics_frame
@@ -78,11 +118,11 @@ func _test_enemy_contact_damage() -> void:
 	player.global_position = dummy.global_position + Vector2(0, -10)
 	var health_before := player.health
 
-	for _i in 30:
+	for _i in 60:
 		await get_tree().physics_frame
 
 	_check(player.health < health_before,
-		"encostar no dummy deveria tirar vida (antes %.2f, depois %.2f)" % [health_before, player.health])
+		"golpe do dummy deveria tirar vida (antes %.2f, depois %.2f)" % [health_before, player.health])
 
 	level.queue_free()
 	await get_tree().process_frame

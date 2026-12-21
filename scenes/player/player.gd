@@ -26,12 +26,23 @@ const KNOCKBACK := Vector2(520.0, -420.0)
 const REGEN_DELAY := 4.0      # segundos sem dano até começar a regenerar
 const REGEN_RATE := 0.25      # HP por segundo durante a regeneração
 
+# Combate (docs/02: parry é o coração do jogo)
+const ATTACK_DAMAGE := 1.0
+const ATTACK_TIME := 0.7        # duração total do golpe
+const ATTACK_LUNGE := 320.0     # avanço ao iniciar o golpe
+const ATTACK_HIT_START := 0.18  # janela em que a hitbox fica ativa
+const ATTACK_HIT_END := 0.42
+const PARRY_WINDOW := 0.15      # janela de parry (~150 ms)
+const PARRY_PERFECT := 0.05     # últimos 50 ms = parry perfeito
+const PARRY_TOTAL := 0.4        # janela + recovery
+
 signal health_changed(current: float, maximum: float)
 signal damaged(amount: float)
 signal died
 
 @onready var state_machine: StateMachine = $StateMachine
 @onready var visual: AnimatedSprite2D = $Visual
+@onready var attack_hitbox: Area2D = $AttackHitbox
 
 var facing := 1
 var is_dashing := false
@@ -47,7 +58,13 @@ var invuln_timer := 0.0
 var regen_delay_timer := 0.0
 var hurt_timer := 0.0
 
+var attack_timer := 0.0
+var attack_cooldown := 0.0
+var parry_timer := 0.0
+var parry_cooldown := 0.0
+
 var _blink_accum := 0.0
+var _attack_hits := {}
 
 
 func _ready() -> void:
@@ -57,6 +74,8 @@ func _ready() -> void:
 	state_machine.add_state(&"jump", JumpState.new())
 	state_machine.add_state(&"fall", FallState.new())
 	state_machine.add_state(&"dash", DashState.new())
+	state_machine.add_state(&"attack", AttackState.new())
+	state_machine.add_state(&"parry", ParryState.new())
 	state_machine.add_state(&"hurt", HurtState.new())
 	state_machine.add_state(&"dead", DeadState.new())
 	state_machine.start(&"idle")
@@ -72,6 +91,14 @@ func _physics_process(delta: float) -> void:
 		coyote_timer = maxf(0.0, coyote_timer - delta)
 
 	dash_cooldown = maxf(0.0, dash_cooldown - delta)
+	attack_cooldown = maxf(0.0, attack_cooldown - delta)
+	parry_cooldown = maxf(0.0, parry_cooldown - delta)
+
+	if alive and _can_act():
+		if Input.is_action_just_pressed("attack") and attack_cooldown <= 0.0:
+			state_machine.transition(&"attack")
+		elif Input.is_action_just_pressed("parry") and parry_cooldown <= 0.0:
+			state_machine.transition(&"parry")
 
 	if Input.is_action_just_pressed("jump"):
 		jump_buffer_timer = JUMP_BUFFER
@@ -116,7 +143,13 @@ func is_regenerating() -> bool:
 
 ## Convenção única de dano do projeto (docs/03): take_damage(amount, source).
 func take_damage(amount: float, source: Node = null) -> void:
-	if not alive or invuln_timer > 0.0:
+	if not alive:
+		return
+	# Parry é checado ANTES do dano (docs/03)
+	if is_parrying():
+		_parry_success(source)
+		return
+	if invuln_timer > 0.0:
 		return
 
 	health = maxf(0.0, health - amount)
@@ -188,11 +221,50 @@ func set_facing_from_input(input_x: float) -> void:
 
 func _update_flip() -> void:
 	visual.flip_h = facing < 0
+	attack_hitbox.position = Vector2(facing * 70.0, -54.0)
 
 
 func play_anim(anim: StringName) -> void:
 	if visual.animation != anim:
 		visual.play(anim)
+
+
+## Estados em que o jogador pode iniciar ataque/parry.
+func _can_act() -> bool:
+	var state := state_machine.current_state
+	return state is IdleState or state is RunState or state is JumpState or state is FallState
+
+
+## Parry válido só dentro da janela inicial do estado de parry.
+func is_parrying() -> bool:
+	return state_machine.current_state is ParryState and parry_timer <= PARRY_WINDOW
+
+
+func _parry_success(source: Node) -> void:
+	var perfect := parry_timer <= PARRY_PERFECT
+	if source != null and source.has_method("on_parried"):
+		source.on_parried(perfect)
+	# feedback: flash dourado
+	visual.self_modulate = Color(2.0, 1.8, 1.2)
+	var tween := create_tween()
+	tween.tween_property(visual, "self_modulate", Color.WHITE, 0.25)
+	parry_timer = PARRY_TOTAL  # encerra a guarda no próximo update
+
+
+## Durante a janela ativa do golpe, aplica dano uma vez por alvo.
+func _process_attack_hitbox() -> void:
+	for area in attack_hitbox.get_overlapping_areas():
+		var target := area.get_parent()
+		if target == null or not target.has_method("take_damage"):
+			continue
+		var id := target.get_instance_id()
+		if _attack_hits.has(id):
+			continue
+		_attack_hits[id] = true
+		var multiplier := 1.0
+		if target.has_method("is_staggered") and target.is_staggered():
+			multiplier = 2.0  # punição no stagger (docs/02)
+		target.take_damage(ATTACK_DAMAGE * multiplier, self)
 
 
 # ---------------------------------------------------------------- estados
@@ -309,11 +381,64 @@ class DashState extends GameState:
 				state_machine.transition(&"fall")
 
 
+class AttackState extends GameState:
+	## Golpe curto: trava o movimento, hitbox ativa só na janela do swing.
+	func enter(_msg: Dictionary = {}) -> void:
+		var p := body() as Player
+		p.attack_timer = p.ATTACK_TIME
+		p.attack_cooldown = p.ATTACK_TIME + 0.05
+		p.velocity.x = p.facing * p.ATTACK_LUNGE
+		p._attack_hits.clear()
+		p.attack_hitbox.monitoring = false
+		p.play_anim(&"attack")
+
+	func physics_update(delta: float) -> void:
+		var p := body() as Player
+		p.attack_timer -= delta
+		p.apply_gravity(delta)
+		p.velocity.x = move_toward(p.velocity.x, 0.0, p.FRICTION * delta)
+		p.move_and_slide()
+
+		var elapsed := p.ATTACK_TIME - p.attack_timer
+		p.attack_hitbox.monitoring = elapsed >= p.ATTACK_HIT_START and elapsed <= p.ATTACK_HIT_END
+		if p.attack_hitbox.monitoring:
+			p._process_attack_hitbox()
+
+		if p.attack_timer <= 0.0:
+			p.attack_hitbox.monitoring = false
+			if p.is_on_floor():
+				state_machine.transition(&"idle")
+			else:
+				state_machine.transition(&"fall")
+
+
+class ParryState extends GameState:
+	## Guarda curta: janela de parry no início, recovery no resto.
+	func enter(_msg: Dictionary = {}) -> void:
+		var p := body() as Player
+		p.parry_timer = 0.0
+		p.parry_cooldown = p.PARRY_TOTAL
+		p.play_anim(&"parry")
+
+	func physics_update(delta: float) -> void:
+		var p := body() as Player
+		p.parry_timer += delta
+		p.apply_gravity(delta)
+		p.velocity.x = move_toward(p.velocity.x, 0.0, p.FRICTION * delta)
+		p.move_and_slide()
+		if p.parry_timer >= p.PARRY_TOTAL:
+			if p.is_on_floor():
+				state_machine.transition(&"idle")
+			else:
+				state_machine.transition(&"fall")
+
+
 class HurtState extends GameState:
 	## Knockback curto sem controle; i-frames cuidam do resto.
 	func enter(_msg: Dictionary = {}) -> void:
 		var p := body() as Player
 		p.hurt_timer = p.HURT_STUN
+		p.attack_hitbox.monitoring = false
 		p.play_anim(&"hurt")
 
 	func physics_update(delta: float) -> void:
@@ -334,6 +459,7 @@ class DeadState extends GameState:
 	func enter(_msg: Dictionary = {}) -> void:
 		var p := body() as Player
 		p.velocity.x = 0.0
+		p.attack_hitbox.monitoring = false
 		p.play_anim(&"dead")
 
 	func physics_update(delta: float) -> void:

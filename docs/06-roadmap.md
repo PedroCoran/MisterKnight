@@ -13,10 +13,10 @@ Objetivo: correr, pular, dashar e **parrar** num graybox. Sem arte final, sem m�
 
 - [x] Autoloads: `GameManager`, `AudioManager`, `SceneLoader`
 - [x] Cena `player.tscn` com state machine (Idle/Run/Jump/Fall/Dash)
-- [ ] Hitbox/hurtbox + `take_damage()` únicos e reutilizáveis (hurtbox do player e hitbox de contato do dummy prontas; falta a hitbox de ataque do player)
+- [x] Hitbox/hurtbox + `take_damage()` únicos e reutilizáveis (player e dummy; hitbox de ataque do player, hurtboxes e hitbox de inimigo)
 - [x] Input Map configurado (controles em `02-gameplay.md`)
 - [x] Inimigo dummy: parado, toma dano, morre (IA/ataque no M2)
-- [ ] **Parry funcional**: janela, stagger, punição
+- [x] **Parry funcional**: janela, stagger, punição
 - [x] Fase graybox `level_00.tscn` com plataforma e dummy
 
 **Critério de aceite:** dá para passar da fase 0 sem morrer usando parry pelo menos uma vez.

@@ -27,6 +27,14 @@ Regras de design do parry:
 - Golpes **inalcançáveis por parry** (unblockable) existem, mas são marcados de forma inequívoca (vermelho/brilho) e dão dano reduzido — nunca death instantâneo.
 - O próprio jogador **não** tem parry ilimitado: parry tem recuperação curta; spammar não funciona.
 
+### Implementado no protótipo
+
+- **Parry:** janela de 150 ms no início da guarda, recovery total de 400 ms (spam não funciona); parry perfeito = últimos 50 ms.
+- **Sucesso do parry:** anula o dano e deixa o atacante em **stagger** (dano recebido dobrado; perfeito dura 1,5×).
+- **Ataque do jogador:** animação de 0,7 s; hitbox ativa de 0,18 s a 0,42 s; 1 de dano (2 no stagger).
+- **Dummy (inimigo de treino):** telegraph de 450 ms (pisca), golpe de 0,5 HP, strike de 180 ms, recovery + cooldown.
+- **Vida:** 3 HP, i-frames de 0,7 s, regeneração lenta (ver "Vida e dano").
+
 ## Movimento
 
 - Corrida, pulo (com coyote time ~100 ms e jump buffer ~100 ms), **dash** com i-frames curtos.

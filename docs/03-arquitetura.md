@@ -41,12 +41,12 @@ Implementação leve e própria (sem addon):
 - `scripts/state_machine.gd` — nó pai com `states: Dictionary` e `change_state(to)`.
 - `scripts/state.gd` — classe base com `enter()`, `exit()`, `physics_update(delta)`.
 - Player: `Idle`, `Run`, `Jump`, `Fall`, `Dash`, `Attack`, `Parry`, `Hurt`, `Dead`.
-- Inimigo: `Idle`, `Patrol`, `Chase`, `Windup` (telegraph), `Strike`, `Staggered`, `Dead`.
+- Inimigo: `Idle`, `Patrol`, `Chase`, `Windup` (telegraph), `Strike`, `Staggered`, `Dead` (o dummy usa as fases `IDLE/WINDUP/STRIKE/RECOVER/STAGGERED`).
 
 ## Hitboxes e dano
 
 - Hitboxes/hurtboxes como **`Area2D`** filhas da entidade, desligadas por padrão (`monitoring = false`), ligadas só durante frames de ataque.
-- Camadas de física usadas: **layer 4 = hurtbox do player**, **layer 5 = hitbox de inimigo** (corpo/mundo continuam na layer 1).
+- Camadas de física usadas: **layer 4 = hurtbox do player**, **layer 5 = hitbox de inimigo**, **layer 6 = hurtbox de inimigo**, **layer 7 = hitbox de ataque do player** (corpo/mundo continuam na layer 1).
 - Dano via assinatura única: `take_damage(amount: float, source: Node)` — valores fracionários (0.5) são o padrão da vida do jogador (3 HP).
 - Parry é checado **antes** do dano: se `attacker` está na janela de parry do defensor e o golpe é parreável → `parried` em vez de `take_damage`.
 

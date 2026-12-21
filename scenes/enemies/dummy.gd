@@ -1,13 +1,20 @@
 class_name Dummy
 extends CharacterBody2D
-## Boneco de treino (M1): fica parado, toma dano, pisca e morre.
-## Sem IA de perseguição — mas a Hitbox dele machuca quem encostar:
-## tira 0.5 de HP do jogador (barra = 3 HP) a cada 1 s.
+## Boneco de treino com ataque telegrafado (mini-Grunt do M2):
+## aproxima → windup (pisca) → golpe (0.5 de HP) → recovery → cooldown.
+## Pode ser parrilado: fica staggered (vulnerável, dano dobrado).
 ## Convenção de dano única do projeto: take_damage(amount, source) (docs/03).
 
-const MAX_HEALTH := 10.0
-const CONTACT_DAMAGE := 0.5
-const HIT_COOLDOWN := 1.0
+const MAX_HEALTH := 4.0
+const DAMAGE := 0.5
+const ATTACK_RANGE := 170.0
+const WINDUP_TIME := 0.45
+const STRIKE_TIME := 0.18
+const RECOVER_TIME := 0.5
+const COOLDOWN := 0.5
+const STAGGER_TIME := 1.2
+
+enum Phase { IDLE, WINDUP, STRIKE, RECOVER, STAGGERED }
 
 signal died
 
@@ -16,37 +23,117 @@ signal died
 
 var health := MAX_HEALTH
 var alive := true
-var _hit_cooldown := 0.0
+var _phase := Phase.IDLE
+var _phase_timer := 0.0
+var _cooldown := 0.0
+var _struck := false
+var _base_color := Color(0.694, 0.243, 0.325, 1.0)
+
+
+func _ready() -> void:
+	_base_color = visual.color
 
 
 func _physics_process(delta: float) -> void:
-	_hit_cooldown = maxf(0.0, _hit_cooldown - delta)
-	if not alive or _hit_cooldown > 0.0:
+	if not alive:
+		return
+	_cooldown = maxf(0.0, _cooldown - delta)
+	var player := get_tree().get_first_node_in_group("player") as Player
+
+	match _phase:
+		Phase.IDLE:
+			visual.color = _base_color
+			if _can_start(player):
+				_set_phase(Phase.WINDUP)
+		Phase.WINDUP:
+			_phase_timer -= delta
+			# telegraph: pulso branco
+			visual.color = _base_color.lerp(Color.WHITE, 0.5 + 0.5 * sin(_phase_timer * 40.0))
+			if _phase_timer <= 0.0:
+				_set_phase(Phase.STRIKE)
+		Phase.STRIKE:
+			_phase_timer -= delta
+			if not _struck:
+				_try_hit_player(player)
+			if _phase_timer <= 0.0:
+				_set_phase(Phase.RECOVER)
+		Phase.RECOVER:
+			_phase_timer -= delta
+			visual.color = _base_color
+			if _phase_timer <= 0.0:
+				_cooldown = COOLDOWN
+				_set_phase(Phase.IDLE)
+		Phase.STAGGERED:
+			_phase_timer -= delta
+			visual.color = _base_color.lerp(Color(0.58, 0.69, 0.76, 1.0), 0.6)
+			if _phase_timer <= 0.0:
+				visual.color = _base_color
+				_cooldown = COOLDOWN
+				_set_phase(Phase.IDLE)
+
+
+func _can_start(player: Player) -> bool:
+	return (
+		player != null
+		and player.alive
+		and _cooldown <= 0.0
+		and global_position.distance_to(player.global_position) < ATTACK_RANGE
+	)
+
+
+func _set_phase(phase: Phase) -> void:
+	_phase = phase
+	_struck = false
+	match phase:
+		Phase.WINDUP:
+			_phase_timer = WINDUP_TIME
+		Phase.STRIKE:
+			_phase_timer = STRIKE_TIME
+		Phase.RECOVER:
+			_phase_timer = RECOVER_TIME
+		Phase.STAGGERED:
+			_phase_timer = STAGGER_TIME
+		_:
+			_phase_timer = 0.0
+
+
+func _try_hit_player(player: Player) -> void:
+	if player == null:
+		_struck = true
 		return
 	for area in hitbox.get_overlapping_areas():
-		var player := area.get_parent() as Player
-		if player == null or not player.alive:
-			continue
-		if player.invuln_timer > 0.0:
-			continue
-		player.take_damage(CONTACT_DAMAGE, self)
-		_hit_cooldown = HIT_COOLDOWN
-		_flash()
-		break
+		if area.get_parent() == player:
+			_struck = true
+			player.take_damage(DAMAGE, self)
+			return
+
+
+func is_staggered() -> bool:
+	return _phase == Phase.STAGGERED
+
+
+## Chamado pelo player quando o golpe dele é parrilado.
+func on_parried(perfect := false) -> void:
+	if not alive:
+		return
+	_phase = Phase.STAGGERED
+	_struck = false
+	_phase_timer = STAGGER_TIME * (1.5 if perfect else 1.0)
+	_flash(Color(1.0, 0.8, 0.2))
 
 
 func take_damage(amount: float, _source: Node = null) -> void:
 	if not alive:
 		return
 	health -= amount
-	_flash()
+	_flash(Color.WHITE)
 	if health <= 0.0:
 		alive = false
 		died.emit()
 		queue_free()
 
 
-func _flash() -> void:
+func _flash(color: Color) -> void:
 	var tween := create_tween()
-	visual.color = Color(1.0, 1.0, 1.0)
-	tween.tween_property(visual, "color", Color(0.694, 0.243, 0.325, 1.0), 0.15)
+	visual.color = color
+	tween.tween_property(visual, "color", _base_color, 0.15)

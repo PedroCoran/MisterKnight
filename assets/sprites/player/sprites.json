@@ -154,11 +154,26 @@
         "attack/attack_14.png",
         "attack/attack_15.png"
       ]
+    },
+    "parry": {
+      "spritesheet": "parry.png",
+      "frame_directory": "parry",
+      "frame_count": 4,
+      "frame_width": 256,
+      "frame_height": 256,
+      "fps": 12,
+      "loop": false,
+      "frames": [
+        "parry/parry_00.png",
+        "parry/parry_01.png",
+        "parry/parry_02.png",
+        "parry/parry_03.png"
+      ]
     }
   },
   "notes": [
     "Frames desenhados por código (placeholder em pixel art), não por IA generativa.",
     "Todos os frames têm 256x256 e a mesma âncora: sem tremida entre frames.",
-    "idle/run/jump/fall/dash têm loop; hurt/dead/attack tocam uma vez."
+    "idle/run/jump/fall/dash têm loop; hurt/dead/attack/parry tocam uma vez."
   ]
 }
