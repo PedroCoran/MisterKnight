@@ -147,6 +147,7 @@
   },
   "notes": [
     "Todas as animações usam a arte atual do cavaleiro (sheets em assets/sprites/player).",
+    "idle: 4 poses de knight_idle_attack_sheet.png + a 5ª de knight_idle_pose.png.",
     "fall/dash/hurt/dead/parry reaproveitam poses existentes (sem desenho antigo).",
     "Todos os frames têm 256x256 e a mesma âncora: sem tremida entre frames."
   ]

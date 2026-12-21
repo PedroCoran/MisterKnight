@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bvcy4mltasodp"
-path="res://.godot/imported/Gemini_Generated_Image_a0fafbffe4c106d4.png-042c6a76939fcbb91506335e23ef3bb9.ctex"
+uid="uid://b86yiwnbykykr"
+path="res://.godot/imported/knight_idle_pose.png-f5ce127506db080ccd5976beefa0293e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/player/idle/Gemini_Generated_Image_a0fafbffe4c106d4.png"
-dest_files=["res://.godot/imported/Gemini_Generated_Image_a0fafbffe4c106d4.png-042c6a76939fcbb91506335e23ef3bb9.ctex"]
+source_file="res://assets/sprites/player/knight_idle_pose.png"
+dest_files=["res://.godot/imported/knight_idle_pose.png-f5ce127506db080ccd5976beefa0293e.ctex"]
 
 [params]
 
