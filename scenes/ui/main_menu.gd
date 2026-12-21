@@ -10,6 +10,7 @@ extends Control
 
 func _ready() -> void:
 	theme = UiTheme.build()
+	GameManager.set_mouse_hidden(false)
 	continue_button.disabled = not GameManager.has_any_save()
 	new_game_button.grab_focus()
 	UiSound.attach(self)

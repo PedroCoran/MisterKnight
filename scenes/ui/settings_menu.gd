@@ -49,6 +49,7 @@ var embedded := false
 
 func _ready() -> void:
 	theme = UiTheme.build()
+	GameManager.set_mouse_hidden(false)
 	_setup_tabs()
 	_setup_values()
 	_fill_controls()

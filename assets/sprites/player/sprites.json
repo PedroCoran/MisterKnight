@@ -17,6 +17,20 @@
     "idle": {
       "spritesheet": "idle.png",
       "frame_directory": "idle",
+      "frame_count": 3,
+      "frame_width": 256,
+      "frame_height": 256,
+      "fps": 8,
+      "loop": true,
+      "frames": [
+        "idle/idle_00.png",
+        "idle/idle_01.png",
+        "idle/idle_02.png"
+      ]
+    },
+    "idle_sheath": {
+      "spritesheet": "idle.png",
+      "frame_directory": "idle",
       "frame_count": 5,
       "frame_width": 256,
       "frame_height": 256,
@@ -142,6 +156,23 @@
       "loop": false,
       "frames": [
         "parry/parry_00.png"
+      ]
+    },
+    "walk": {
+      "spritesheet": "walk.png",
+      "frame_directory": "walk",
+      "frame_count": 6,
+      "frame_width": 256,
+      "frame_height": 256,
+      "fps": 10,
+      "loop": true,
+      "frames": [
+        "walk/walk_00.png",
+        "walk/walk_01.png",
+        "walk/walk_02.png",
+        "walk/walk_03.png",
+        "walk/walk_04.png",
+        "walk/walk_05.png"
       ]
     }
   },

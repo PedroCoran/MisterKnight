@@ -54,6 +54,7 @@ Regras de design do parry:
 
 - **Ataque leve:** combo de até 3 golpes, cada um reposiciona levemente o jogador (sensation de peso).
 - **Punição de stagger:** atacar inimigo staggered causa dano multiplicado.
+- Ao fim do ataque, o idle toca uma vez a sequência de guardar a espada (`idle_sheath`); o idle normal mantém a espada equipada. Andando/correndo as animações são `walk`/`run` (sem espada), alternadas pela velocidade.
 - **Cura:** sem cura mágica no MVP; se houver, estilo "saco de cura" com uso limitado (inspiração HK) — decisão em aberto.
 
 ## Inimigos (MVP)

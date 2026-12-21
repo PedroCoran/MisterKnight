@@ -47,6 +47,7 @@ func _ready() -> void:
 	game_over.theme = UiTheme.build()
 	damage_flash.color.a = 0.0
 	UiSound.attach(self)
+	GameManager.set_mouse_hidden(true)
 	call_deferred("_connect_player")
 
 
@@ -96,6 +97,7 @@ func _on_player_died() -> void:
 
 
 func _show_game_over() -> void:
+	GameManager.set_mouse_hidden(false)
 	game_over.visible = true
 	game_over.modulate.a = 0.0
 	var tween := create_tween()

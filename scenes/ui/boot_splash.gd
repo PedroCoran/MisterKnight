@@ -12,6 +12,7 @@ var _done := false
 
 func _ready() -> void:
 	theme = UiTheme.build()
+	GameManager.set_mouse_hidden(false)
 	title.modulate.a = 0.0
 	credits.modulate.a = 0.0
 	_run()

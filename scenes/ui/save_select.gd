@@ -15,6 +15,7 @@ var _pending: Callable
 
 func _ready() -> void:
 	theme = UiTheme.build()
+	GameManager.set_mouse_hidden(false)
 	_mode = GameManager.save_select_mode
 	title_label.text = "NOVO JOGO" if _mode == "new" else "SELECIONAR JOGO"
 	hint_label.text = "Escolha um slot para começar uma nova jornada." if _mode == "new" else "Escolha um save para continuar."

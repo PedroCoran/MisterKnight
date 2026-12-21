@@ -35,12 +35,14 @@ func _open() -> void:
 		return
 	root.visible = true
 	get_tree().paused = true
+	GameManager.set_mouse_hidden(false)
 	continue_button.grab_focus()
 
 
 func _close() -> void:
 	root.visible = false
 	get_tree().paused = false
+	GameManager.set_mouse_hidden(true)
 
 
 func _on_continue_pressed() -> void:

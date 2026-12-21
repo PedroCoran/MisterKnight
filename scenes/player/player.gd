@@ -65,6 +65,7 @@ var parry_cooldown := 0.0
 
 var _blink_accum := 0.0
 var _attack_hits := {}
+var _attack_finished := false
 
 
 func _ready() -> void:
@@ -163,12 +164,10 @@ func take_damage(amount: float, source: Node = null) -> void:
 		_die()
 		return
 
-	# knockback para longe da fonte do dano
+	# knockback para longe da fonte do dano (sem virar o personagem)
 	var dir := -facing
 	if source is Node2D:
 		dir = 1 if global_position.x >= (source as Node2D).global_position.x else -1
-	facing = dir
-	_update_flip()
 	velocity = Vector2(dir * KNOCKBACK.x, KNOCKBACK.y)
 	is_dashing = false
 	state_machine.transition(&"hurt")
@@ -277,7 +276,11 @@ func _process_attack_hitbox() -> void:
 class IdleState extends GameState:
 	func enter(_msg: Dictionary = {}) -> void:
 		var p := body() as Player
-		p.play_anim(&"idle")
+		if p._attack_finished:
+			p._attack_finished = false
+			p.play_anim(&"idle_sheath")  # só depois do ataque a espada some
+		else:
+			p.play_anim(&"idle")
 
 	func physics_update(delta: float) -> void:
 		var p := body() as Player
@@ -314,6 +317,7 @@ class RunState extends GameState:
 		p.apply_gravity(delta)
 		p.velocity.x = move_toward(p.velocity.x, input_x * p.SPEED, p.ACCEL * delta)
 		p.set_facing_from_input(input_x)
+		p.play_anim(&"run" if absf(p.velocity.x) > p.SPEED * 0.6 else &"walk")
 		p.move_and_slide()
 		if not p.is_on_floor():
 			state_machine.transition(&"fall")
@@ -411,6 +415,7 @@ class AttackState extends GameState:
 
 		if p.attack_timer <= 0.0:
 			p.attack_hitbox.monitoring = false
+			p._attack_finished = true
 			if p.is_on_floor():
 				state_machine.transition(&"idle")
 			else:

@@ -55,6 +55,13 @@ func quit_game() -> void:
 	get_tree().quit()
 
 
+## Esconde/mostra o cursor do mouse (no gameplay fica escondido).
+func set_mouse_hidden(hidden: bool) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	Input.set_mouse_mode(Input.MOUSE_MODE_HIDDEN if hidden else Input.MOUSE_MODE_VISIBLE)
+
+
 # ---------------------------------------------------------------- saves
 
 func slot_path(slot: int) -> String:
