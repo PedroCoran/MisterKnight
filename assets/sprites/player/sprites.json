@@ -82,47 +82,38 @@
     "dash": {
       "spritesheet": "dash.png",
       "frame_directory": "dash",
-      "frame_count": 4,
+      "frame_count": 2,
       "frame_width": 256,
       "frame_height": 256,
-      "fps": 14,
+      "fps": 16,
       "loop": true,
       "frames": [
         "dash/dash_00.png",
-        "dash/dash_01.png",
-        "dash/dash_02.png",
-        "dash/dash_03.png"
+        "dash/dash_01.png"
       ]
     },
     "hurt": {
       "spritesheet": "hurt.png",
       "frame_directory": "hurt",
-      "frame_count": 3,
+      "frame_count": 1,
       "frame_width": 256,
       "frame_height": 256,
       "fps": 8,
       "loop": false,
       "frames": [
-        "hurt/hurt_00.png",
-        "hurt/hurt_01.png",
-        "hurt/hurt_02.png"
+        "hurt/hurt_00.png"
       ]
     },
     "dead": {
       "spritesheet": "dead.png",
       "frame_directory": "dead",
-      "frame_count": 6,
+      "frame_count": 1,
       "frame_width": 256,
       "frame_height": 256,
       "fps": 6,
       "loop": false,
       "frames": [
-        "dead/dead_00.png",
-        "dead/dead_01.png",
-        "dead/dead_02.png",
-        "dead/dead_03.png",
-        "dead/dead_04.png",
-        "dead/dead_05.png"
+        "dead/dead_00.png"
       ]
     },
     "attack": {
@@ -144,23 +135,19 @@
     "parry": {
       "spritesheet": "parry.png",
       "frame_directory": "parry",
-      "frame_count": 4,
+      "frame_count": 1,
       "frame_width": 256,
       "frame_height": 256,
       "fps": 12,
       "loop": false,
       "frames": [
-        "parry/parry_00.png",
-        "parry/parry_01.png",
-        "parry/parry_02.png",
-        "parry/parry_03.png"
+        "parry/parry_00.png"
       ]
     }
   },
   "notes": [
-    "idle e attack vêm da sheet knight_idle_attack_sheet.png e run/jump de knight_walk_jump_sheet.png, recortados por script.",
-    "run/jump/fall/dash/hurt/dead/parry são placeholders desenhados por código.",
-    "Todos os frames têm 256x256 e a mesma âncora: sem tremida entre frames.",
-    "idle/attack tocam uma vez (idle segura no último frame, com a espada dissolvida); run/jump/fall/dash têm loop."
+    "Todas as animações usam a arte atual do cavaleiro (sheets em assets/sprites/player).",
+    "fall/dash/hurt/dead/parry reaproveitam poses existentes (sem desenho antigo).",
+    "Todos os frames têm 256x256 e a mesma âncora: sem tremida entre frames."
   ]
 }

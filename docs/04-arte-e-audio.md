@@ -53,7 +53,7 @@
 
 ## Assets atuais de UI
 
-- `assets/sprites/player/` — animações do cavaleiro em frames 256×256 (`idle`, `run`, `jump`, `fall`, `dash`, `hurt`, `dead`, `attack`, `parry`), strips horizontais e `player_frames.tres` (SpriteFrames usado no `player.tscn`). Âncora fixa (pés em y=232): sem tremida entre frames. `idle`/`attack` vêm da sheet `knight_idle_attack_sheet.png` e `run`/`jump` de `knight_walk_jump_sheet.png`; as demais são placeholders desenhados por código.
+- `assets/sprites/player/` — animações do cavaleiro em frames 256×256 (`idle`, `run`, `jump`, `fall`, `dash`, `hurt`, `dead`, `attack`, `parry`), strips horizontais e `player_frames.tres` (SpriteFrames usado no `player.tscn`). Âncora fixa (pés em y=232): sem tremida entre frames. `idle`/`attack` vêm da sheet `knight_idle_attack_sheet.png` e `run`/`jump` de `knight_walk_jump_sheet.png`; `fall`/`dash`/`hurt`/`dead`/`parry` reaproveitam poses dessas mesmas sheets (sem desenho antigo).
 - `assets/sprites/npcs/` — `merchant_with_stall.png`, `merchant_without_stall.png` (comerciante, uso futuro).
 - `assets/sprites/items/` — `healing_potion.png` (poção de cura, uso futuro).
 - `assets/tilesets/` — `platform.png` (tile de 256×256 usado como chão na fase 0).
