@@ -1,0 +1,64 @@
+{
+  "character": "Mr. Knight",
+  "game_resolution": {
+    "width": 1920,
+    "height": 1080
+  },
+  "frame_size": {
+    "width": 256,
+    "height": 256
+  },
+  "animations": {
+    "idle": {
+      "spritesheet": "idle.png",
+      "frame_directory": "idle",
+      "frame_count": 8,
+      "frame_width": 256,
+      "frame_height": 256,
+      "fps": 8,
+      "loop": true,
+      "frames": [
+        "idle/idle_00.png",
+        "idle/idle_01.png",
+        "idle/idle_02.png",
+        "idle/idle_03.png",
+        "idle/idle_04.png",
+        "idle/idle_05.png",
+        "idle/idle_06.png",
+        "idle/idle_07.png"
+      ]
+    },
+    "attack": {
+      "spritesheet": "attack.png",
+      "frame_directory": "attack",
+      "frame_count": 16,
+      "frame_width": 256,
+      "frame_height": 256,
+      "fps": 12,
+      "loop": false,
+      "frames": [
+        "attack/attack_00.png",
+        "attack/attack_01.png",
+        "attack/attack_02.png",
+        "attack/attack_03.png",
+        "attack/attack_04.png",
+        "attack/attack_05.png",
+        "attack/attack_06.png",
+        "attack/attack_07.png",
+        "attack/attack_08.png",
+        "attack/attack_09.png",
+        "attack/attack_10.png",
+        "attack/attack_11.png",
+        "attack/attack_12.png",
+        "attack/attack_13.png",
+        "attack/attack_14.png",
+        "attack/attack_15.png"
+      ]
+    }
+  },
+  "notes": [
+    "Frames gerados por código (placeholder em pixel art), não por IA generativa.",
+    "Todos os frames têm 256x256; o personagem é desenhado na mesma âncora em todos.",
+    "idle usa 8 frames a 8 fps; attack usa 16 frames a 12 fps."
+  ]
+}
