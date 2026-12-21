@@ -7,7 +7,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="3"]
 
 [ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="4"]
-[ext_resource type="Texture2D" path="res://assets/sprites/Plataforma.png" id="5"]
+[ext_resource type="Texture2D" path="res://assets/sprites/plataforma.png" id="5"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ground"]
 size = Vector2(1920, 72)
@@ -36,7 +36,8 @@ shape = SubResource("RectangleShape2D_ground")
 
 [node name="Visual" type="TextureRect" parent="Ground"]
 texture = ExtResource("5")
-stretch_mode = 3
+expand_mode = 1
+stretch_mode = 1
 offset_top = 1008.0
 offset_right = 1920.0
 offset_bottom = 1080.0
@@ -47,13 +48,12 @@ offset_bottom = 1080.0
 position = Vector2(240, 912)
 shape = SubResource("RectangleShape2D_step")
 
-[node name="Visual" type="TextureRect" parent="Step"]
-texture = ExtResource("5")
-stretch_mode = 3
+[node name="Visual" type="ColorRect" parent="Step"]
 offset_left = 96.0
 offset_top = 888.0
 offset_right = 384.0
 offset_bottom = 936.0
+color = Color(0.337, 0.424, 0.525, 1)
 
 [node name="Platform" type="StaticBody2D" parent="."]
 
@@ -61,13 +61,12 @@ offset_bottom = 936.0
 position = Vector2(1200, 750)
 shape = SubResource("RectangleShape2D_platform")
 
-[node name="Visual" type="TextureRect" parent="Platform"]
-texture = ExtResource("5")
-stretch_mode = 3
+[node name="Visual" type="ColorRect" parent="Platform"]
 offset_left = 960.0
 offset_top = 726.0
 offset_right = 1440.0
 offset_bottom = 774.0
+color = Color(0.337, 0.424, 0.525, 1)
 
 [node name="LeftWall" type="StaticBody2D" parent="."]
 

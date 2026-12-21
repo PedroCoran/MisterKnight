@@ -72,20 +72,6 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="ControlsLabel" type="Label" parent="."]
-text = "(AD) = Andar para os lados\n(SPACE) = Pular\n(J) = Atacar\n(K) = Parry\n(Shift) = Dash\n(E) = Interagir"
-anchors_preset = 2
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = 32.0
-offset_top = -190.0
-offset_right = 420.0
-offset_bottom = -32.0
-grow_vertical = 0
-theme_override_colors/font_color = Color(0.58, 0.69, 0.76, 0.5)
-theme_override_font_sizes/font_size = 22
-mouse_filter = 2
-
 [node name="GameOver" type="Control" parent="."]
 visible = false
 mouse_filter = 2
@@ -119,12 +105,6 @@ theme_type_variation = "TitleLabel"
 theme_override_colors/font_color = Color(0.694, 0.243, 0.325, 1)
 theme_override_font_sizes/font_size = 96
 text = "VOCÊ MORREU"
-horizontal_alignment = 1
-
-[node name="DeathSubtitle" type="Label" parent="GameOver/Center/VBox"]
-theme_override_colors/font_color = Color(0.58, 0.69, 0.76, 1)
-theme_override_font_sizes/font_size = 30
-text = "A escuridão o acolheu."
 horizontal_alignment = 1
 
 [node name="Spacer" type="Control" parent="GameOver/Center/VBox"]
