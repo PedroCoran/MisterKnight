@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bmdsx1iub22xs"
-path="res://.godot/imported/Comerciante_com_barraca_do_Jogo.png-be88e78b7996fa97e65342a55c84cafa.ctex"
+uid="uid://befbp2sx87sjh"
+path="res://.godot/imported/platform.png-2407c26a97a4fe8e689987b335805bb3.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/Comerciante_com_barraca_do_Jogo.png"
-dest_files=["res://.godot/imported/Comerciante_com_barraca_do_Jogo.png-be88e78b7996fa97e65342a55c84cafa.ctex"]
+source_file="res://assets/tilesets/platform.png"
+dest_files=["res://.godot/imported/platform.png-2407c26a97a4fe8e689987b335805bb3.ctex"]
 
 [params]
 

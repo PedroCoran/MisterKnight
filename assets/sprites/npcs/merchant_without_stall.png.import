@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://byyn2t10fehgy"
-path="res://.godot/imported/Gemini_Generated_Image_42167f56d66bad96.png-4c112a2e4f54f6af468063638729ab7a.ctex"
+uid="uid://28cw66j74dhq"
+path="res://.godot/imported/merchant_without_stall.png-5e808ef610821b71e7097d0d43cc8546.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/player/Gemini_Generated_Image_42167f56d66bad96.png"
-dest_files=["res://.godot/imported/Gemini_Generated_Image_42167f56d66bad96.png-4c112a2e4f54f6af468063638729ab7a.ctex"]
+source_file="res://assets/sprites/npcs/merchant_without_stall.png"
+dest_files=["res://.godot/imported/merchant_without_stall.png-5e808ef610821b71e7097d0d43cc8546.ctex"]
 
 [params]
 

@@ -53,7 +53,10 @@
 
 ## Assets atuais de UI
 
-- `assets/sprites/player/` — animações do cavaleiro em frames 256×256 (`idle`, `run`, `jump`, `fall`, `dash`, `hurt`, `dead`, `attack`, `parry`), strips horizontais e `player_frames.tres` (SpriteFrames usado no `player.tscn`). Âncora fixa (pés em y=232): sem tremida entre frames. `idle`/`attack` vêm da sheet `Gemini_Generated_Image_42167f56d66bad96.png` (5 poses cada, recorte por script); as demais são placeholders desenhados por código.
+- `assets/sprites/player/` — animações do cavaleiro em frames 256×256 (`idle`, `run`, `jump`, `fall`, `dash`, `hurt`, `dead`, `attack`, `parry`), strips horizontais e `player_frames.tres` (SpriteFrames usado no `player.tscn`). Âncora fixa (pés em y=232): sem tremida entre frames. `idle`/`attack` vêm da sheet `knight_idle_attack_sheet.png` e `run`/`jump` de `knight_walk_jump_sheet.png`; as demais são placeholders desenhados por código.
+- `assets/sprites/npcs/` — `merchant_with_stall.png`, `merchant_without_stall.png` (comerciante, uso futuro).
+- `assets/sprites/items/` — `healing_potion.png` (poção de cura, uso futuro).
+- `assets/tilesets/` — `platform.png` (tile de 256×256 usado como chão na fase 0).
 
 - `assets/sprites/ui/hp_bar_full.png`, `hp_bar_empty.png`, `hp_bar_regen.png` — barra de HP (922×126, desenhada a 50% no HUD). O HUD monta a barra por recorte: vazio atrás, cheio clipado pela vida e dourado de regeneração no trecho em recuperação (`scenes/ui/hud.gd`).
 - Fundo dos menus é **procedural** (`scripts/menu_background.gd`): céu, lua, castelo em silhueta, névoa e brasas na paleta do projeto — sem asset externo.

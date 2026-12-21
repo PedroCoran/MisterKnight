@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bv10x8yx2lpit"
-path="res://.godot/imported/Poção_de_Cura.png-09e3e4dc5404f3a60c78b29f22b9417e.ctex"
+uid="uid://5u84tpcj6x0t"
+path="res://.godot/imported/healing_potion.png-86616cbab2528ce34033782bb49e40ba.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/Poção_de_Cura.png"
-dest_files=["res://.godot/imported/Poção_de_Cura.png-09e3e4dc5404f3a60c78b29f22b9417e.ctex"]
+source_file="res://assets/sprites/items/healing_potion.png"
+dest_files=["res://.godot/imported/healing_potion.png-86616cbab2528ce34033782bb49e40ba.ctex"]
 
 [params]
 

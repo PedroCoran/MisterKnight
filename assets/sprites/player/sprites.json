@@ -33,7 +33,7 @@
     "run": {
       "spritesheet": "run.png",
       "frame_directory": "run",
-      "frame_count": 8,
+      "frame_count": 6,
       "frame_width": 256,
       "frame_height": 256,
       "fps": 12,
@@ -44,15 +44,13 @@
         "run/run_02.png",
         "run/run_03.png",
         "run/run_04.png",
-        "run/run_05.png",
-        "run/run_06.png",
-        "run/run_07.png"
+        "run/run_05.png"
       ]
     },
     "jump": {
       "spritesheet": "jump.png",
       "frame_directory": "jump",
-      "frame_count": 4,
+      "frame_count": 6,
       "frame_width": 256,
       "frame_height": 256,
       "fps": 10,
@@ -61,7 +59,9 @@
         "jump/jump_00.png",
         "jump/jump_01.png",
         "jump/jump_02.png",
-        "jump/jump_03.png"
+        "jump/jump_03.png",
+        "jump/jump_04.png",
+        "jump/jump_05.png"
       ]
     },
     "fall": {
@@ -158,7 +158,7 @@
     }
   },
   "notes": [
-    "idle e attack vêm da sheet Gemini_Generated_Image_42167f56d66bad96.png, recortados por script (5 poses cada).",
+    "idle e attack vêm da sheet knight_idle_attack_sheet.png e run/jump de knight_walk_jump_sheet.png, recortados por script.",
     "run/jump/fall/dash/hurt/dead/parry são placeholders desenhados por código.",
     "Todos os frames têm 256x256 e a mesma âncora: sem tremida entre frames.",
     "idle/attack tocam uma vez (idle segura no último frame, com a espada dissolvida); run/jump/fall/dash têm loop."

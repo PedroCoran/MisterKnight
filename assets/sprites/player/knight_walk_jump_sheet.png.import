@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bxm7hklpxnfac"
-path="res://.godot/imported/plataforma.png-2686b279d36cb5b8b3ff082d3d90bf59.ctex"
+uid="uid://ci2hlrp0prkbe"
+path="res://.godot/imported/knight_walk_jump_sheet.png-cd5e652c0569548196c70efc7828ad9c.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/plataforma.png"
-dest_files=["res://.godot/imported/plataforma.png-2686b279d36cb5b8b3ff082d3d90bf59.ctex"]
+source_file="res://assets/sprites/player/knight_walk_jump_sheet.png"
+dest_files=["res://.godot/imported/knight_walk_jump_sheet.png-cd5e652c0569548196c70efc7828ad9c.ctex"]
 
 [params]
 
