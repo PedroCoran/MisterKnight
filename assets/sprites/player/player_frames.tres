@@ -422,7 +422,7 @@ animations = [{
 }],
 "loop": 0,
 "name": &"parry",
-"speed": 12.0
+"speed": 24.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -433,7 +433,7 @@ animations = [{
 }],
 "loop": 0,
 "name": &"parry_hit",
-"speed": 12.0
+"speed": 18.0
 }, {
 "frames": [{
 "duration": 1.0,
