@@ -54,7 +54,7 @@
 ## Assets atuais de UI
 
 - `assets/sprites/player/` — animações do cavaleiro em frames 256×256 (`idle`, `idle_sheath`, `walk`, `run`, `jump`, `fall`, `land`, `dash`, `hurt`, `dead`, `attack`, `parry`, `parry_hit`), strips horizontais e `player_frames.tres` (SpriteFrames usado no `player.tscn`). Âncora fixa (pés em y=232): sem tremida entre frames. `idle`/`attack` vêm de `knight_idle_attack_sheet.png`, `walk`/`run` de `knight_walk_run_sheet.png` (sem espada), `jump`/`fall`/`land` de `knight_jump_sheet.png`, `parry`/`parry_hit` de `knight_parry_sheet.png` (faísca no contato) e a 5ª pose de `idle_sheath` de `knight_idle_pose.png`; `dash`/`hurt`/`dead` reaproveitam poses dessas sheets.
-- `assets/sprites/backgrounds/` — `gothic_ruins_full_moon.png`, fundo do mapa com parallax sutil (`scripts/parallax_background.gd`).
+- `assets/sprites/backgrounds/` — `gothic_ruins_full_moon.png` (fundo do mapa com parallax sutil, `scripts/parallax_background.gd`) e `main_menu_background.png` (fundo da tela inicial).
 - `assets/sprites/npcs/` — `merchant_with_stall.png`, `merchant_without_stall.png` (comerciante, uso futuro).
 - `assets/sprites/items/` — `healing_potion.png` (poção de cura, uso futuro).
 - `assets/tilesets/` — `platform.png` (tile de 256×256 usado como chão na fase 0).
