@@ -43,6 +43,7 @@ signal died
 
 @onready var state_machine: StateMachine = $StateMachine
 @onready var visual: AnimatedSprite2D = $Visual
+@onready var name_label: Label = $NameLabel
 @onready var attack_hitbox: Area2D = $AttackHitbox
 
 var facing := 1
@@ -70,6 +71,13 @@ var _attack_hits := {}
 var sword_drawn := false
 
 
+func _enter_tree() -> void:
+	# O nome do nó é o peer id (replicado pelo MultiplayerSpawner). Define a
+	# autoridade aqui, antes do MultiplayerSynchronizer registrar o network id.
+	if name.is_valid_int():
+		set_multiplayer_authority(int(name))
+
+
 func _ready() -> void:
 	add_to_group("player")
 	state_machine.add_state(&"idle", IdleState.new())
@@ -83,6 +91,15 @@ func _ready() -> void:
 	state_machine.add_state(&"hurt", HurtState.new())
 	state_machine.add_state(&"dead", DeadState.new())
 	state_machine.start(&"idle")
+	_setup_multiplayer()
+
+
+## Em rede só o dono do player simula; os outros veem um fantoche sincronizado.
+func _setup_multiplayer() -> void:
+	name_label.text = str(Network.players.get(get_multiplayer_authority(), "Jogador"))
+	if not is_multiplayer_authority():
+		set_physics_process(false)
+		state_machine.set_physics_process(false)
 
 
 func _physics_process(delta: float) -> void:
@@ -174,6 +191,24 @@ func take_damage(amount: float, source: Node = null) -> void:
 	velocity = Vector2(dir * KNOCKBACK.x, KNOCKBACK.y)
 	is_dashing = false
 	state_machine.transition(&"hurt")
+
+
+## Em rede o host decide o dano; o dono do player aplica (parry fica no dono).
+func request_damage(amount: float) -> void:
+	if multiplayer.has_multiplayer_peer():
+		if not multiplayer.is_server():
+			return
+		if multiplayer.get_unique_id() != get_multiplayer_authority():
+			_receive_damage.rpc_id(get_multiplayer_authority(), amount)
+			return
+	take_damage(amount)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _receive_damage(amount: float) -> void:
+	if multiplayer.get_remote_sender_id() != 1:
+		return
+	take_damage(amount)
 
 
 func _flash_damage() -> void:

@@ -32,6 +32,9 @@ var _base_color := Color(0.694, 0.243, 0.325, 1.0)
 
 func _ready() -> void:
 	_base_color = visual.color
+	# em rede o host simula o dummy; o cliente só vê o fantoche sincronizado
+	if multiplayer.has_multiplayer_peer() and not multiplayer.is_server():
+		set_physics_process(false)
 
 
 func _physics_process(delta: float) -> void:
@@ -104,7 +107,7 @@ func _try_hit_player(player: Player) -> void:
 	for area in hitbox.get_overlapping_areas():
 		if area.get_parent() == player:
 			_struck = true
-			player.take_damage(DAMAGE, self)
+			player.request_damage(DAMAGE)
 			return
 
 
@@ -114,6 +117,20 @@ func is_staggered() -> bool:
 
 ## Chamado pelo player quando o golpe dele é parrilado.
 func on_parried(perfect := false) -> void:
+	if multiplayer.has_multiplayer_peer() and not multiplayer.is_server():
+		_request_parried.rpc_id(1, perfect)
+		return
+	_apply_parried(perfect)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _request_parried(perfect: bool) -> void:
+	if not multiplayer.is_server():
+		return
+	_apply_parried(perfect)
+
+
+func _apply_parried(perfect: bool) -> void:
 	if not alive:
 		return
 	_phase = Phase.STAGGERED
@@ -123,6 +140,21 @@ func on_parried(perfect := false) -> void:
 
 
 func take_damage(amount: float, _source: Node = null) -> void:
+	# em rede o host concentra a vida do dummy
+	if multiplayer.has_multiplayer_peer() and not multiplayer.is_server():
+		_request_damage.rpc_id(1, amount)
+		return
+	_apply_damage(amount)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _request_damage(amount: float) -> void:
+	if not multiplayer.is_server():
+		return
+	_apply_damage(amount)
+
+
+func _apply_damage(amount: float) -> void:
 	if not alive:
 		return
 	health -= amount
@@ -130,7 +162,12 @@ func take_damage(amount: float, _source: Node = null) -> void:
 	if health <= 0.0:
 		alive = false
 		died.emit()
-		queue_free()
+		_die.rpc()
+
+
+@rpc("authority", "call_local", "reliable")
+func _die() -> void:
+	queue_free()
 
 
 func _flash(color: Color) -> void:

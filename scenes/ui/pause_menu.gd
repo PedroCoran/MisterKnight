@@ -6,6 +6,7 @@ const SETTINGS_SCENE := preload("res://scenes/ui/settings_menu.tscn")
 
 @onready var root: Control = $Root
 @onready var continue_button: Button = $Root/Center/VBox/ContinueButton
+@onready var restart_button: Button = $Root/Center/VBox/RestartButton
 
 ## Overlay de configurações aberto a partir da pausa (null quando fechado).
 var _settings_overlay: Control
@@ -15,6 +16,8 @@ func _ready() -> void:
 	root.visible = false
 	root.theme = UiTheme.build()
 	UiSound.attach(self)
+	if Network.is_online():
+		restart_button.visible = false  # reiniciar só faria efeito local
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -78,4 +81,6 @@ func _on_restart_pressed() -> void:
 func _on_save_quit_pressed() -> void:
 	_close()
 	GameManager.end_session()
+	if Network.is_online():
+		Network.leave()
 	SceneLoader.change_to(GameManager.MAIN_MENU_SCENE)

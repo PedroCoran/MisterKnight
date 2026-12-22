@@ -89,7 +89,7 @@ func _test_attack() -> void:
 	add_child(level)
 	await get_tree().physics_frame
 
-	var player: Player = level.get_node("Player")
+	var player: Player = get_tree().get_first_node_in_group("player") as Player
 	var dummy: Dummy = level.get_node("Dummy")
 	dummy.set_physics_process(false)  # sem contra-ataque durante o teste
 	player.global_position = dummy.global_position + Vector2(-90, 0)
@@ -113,7 +113,7 @@ func _test_enemy_strike_damage() -> void:
 	add_child(level)
 	await get_tree().physics_frame
 
-	var player: Player = level.get_node("Player")
+	var player: Player = get_tree().get_first_node_in_group("player") as Player
 	var dummy: Node2D = level.get_node("Dummy")
 	player.global_position = dummy.global_position + Vector2(0, -10)
 	var health_before := player.health

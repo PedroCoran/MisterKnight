@@ -40,6 +40,10 @@ func _on_new_game_pressed() -> void:
 	SceneLoader.change_to(GameManager.SAVE_SELECT_SCENE, 0.3)
 
 
+func _on_multiplayer_pressed() -> void:
+	SceneLoader.change_to(GameManager.MULTIPLAYER_MENU_SCENE, 0.3)
+
+
 func _on_continue_pressed() -> void:
 	GameManager.continue_game()
 

@@ -52,7 +52,12 @@ func _ready() -> void:
 
 
 func _connect_player() -> void:
-	player = get_tree().get_first_node_in_group("player") as Player
+	# em multiplayer cada peer tem um player: o HUD segue o local
+	for node in get_tree().get_nodes_in_group("player"):
+		var candidate := node as Player
+		if candidate != null and candidate.is_multiplayer_authority():
+			player = candidate
+			break
 	if player == null:
 		return
 	player.damaged.connect(_on_player_damaged)

@@ -66,6 +66,22 @@ static func build() -> Theme:
 	theme.set_stylebox("grabber_area", "HSlider", filled)
 	theme.set_stylebox("grabber_area_highlight", "HSlider", filled)
 
+	# --- Campo de texto
+	var field := StyleBoxFlat.new()
+	field.bg_color = Color(0.05, 0.06, 0.10, 0.8)
+	field.border_color = Color(MID, 0.6)
+	field.set_border_width_all(2)
+	field.set_corner_radius_all(4)
+	field.content_margin_left = 16
+	field.content_margin_right = 16
+	field.content_margin_top = 10
+	field.content_margin_bottom = 10
+	theme.set_stylebox("normal", "LineEdit", field)
+	theme.set_stylebox("focus", "LineEdit", field)
+	theme.set_color("font_color", "LineEdit", INK)
+	theme.set_color("font_placeholder_color", "LineEdit", Color(INK_DIM, 0.5))
+	theme.set_font_size("font_size", "LineEdit", 30)
+
 	# --- Cartões / painéis
 	var panel := StyleBoxFlat.new()
 	panel.bg_color = Color(0.06, 0.07, 0.11, 0.72)

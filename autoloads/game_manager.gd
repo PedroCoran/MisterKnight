@@ -8,6 +8,7 @@ extends Node
 const MAIN_MENU_SCENE := "res://scenes/ui/main_menu.tscn"
 const SAVE_SELECT_SCENE := "res://scenes/ui/save_select.tscn"
 const SETTINGS_SCENE := "res://scenes/ui/settings_menu.tscn"
+const MULTIPLAYER_MENU_SCENE := "res://scenes/ui/multiplayer_menu.tscn"
 const DEFAULT_LEVEL := "res://scenes/levels/level_00.tscn"
 
 const MAX_SLOTS := 3
@@ -32,6 +33,7 @@ var settings := {
 	"sfx": 80.0,
 	"fullscreen": false,
 	"vsync": true,
+	"nickname": "Cavaleiro",
 }
 
 var _session_started_ms := 0
@@ -197,6 +199,7 @@ func load_settings() -> void:
 	settings["sfx"] = float(cfg.get_value("audio", "sfx", settings["sfx"]))
 	settings["fullscreen"] = bool(cfg.get_value("video", "fullscreen", settings["fullscreen"]))
 	settings["vsync"] = bool(cfg.get_value("video", "vsync", settings["vsync"]))
+	settings["nickname"] = str(cfg.get_value("player", "nickname", settings["nickname"]))
 
 
 func save_settings() -> void:
@@ -206,6 +209,7 @@ func save_settings() -> void:
 	cfg.set_value("audio", "sfx", settings["sfx"])
 	cfg.set_value("video", "fullscreen", settings["fullscreen"])
 	cfg.set_value("video", "vsync", settings["vsync"])
+	cfg.set_value("player", "nickname", settings["nickname"])
 	cfg.save(SETTINGS_PATH)
 
 

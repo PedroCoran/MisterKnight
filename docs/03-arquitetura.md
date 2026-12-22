@@ -87,6 +87,14 @@ level_00   →  game over (HUD) / pausa (Esc)  →  configurações (overlay), r
 
 - `godot --headless --path . res://tests/smoke_test.tscn` — valida vida/dano do jogador e ida-e-volta de save (sai com código 0 = OK).
 
+## Multiplayer (LAN, 2 jogadores)
+
+- `Network` (autoload `autoloads/network_manager.gd`): o host cria a sala ENet (porta 7777, 2 jogadores) e o outro entra por IP. Nicknames ficam em `players` (peer_id → nick), sincronizados pelo host, e o apelido persiste em `settings.cfg`.
+- Fluxo: `main_menu` → "Multijogador" → `multiplayer_menu` (apelido, IP, criar/entrar/iniciar). O host inicia a partida e todos trocam para `level_00`.
+- Na fase, o host spawna um `Player` por peer via `MultiplayerSpawner` (autoridade = dono do player) e o nome escolhido aparece acima da cabeça (`NameLabel`).
+- Cada player é simulado só pelo dono; `MultiplayerSynchronizer` sincroniza posição/anim. O dummy é simulado no host e sincronizado; o dano no player é decidido no host e aplicado no dono por RPC.
+- Teste de integração: `tests/net_check.tscn` rodando 2 processos (`-- host` e `-- client`).
+
 ## Configurações de projeto já definidas
 
 - Renderer: `gl_compatibility` (em `project.godot`).

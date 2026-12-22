@@ -22,6 +22,7 @@ config/icon="res://icon.png"
 AudioManager="*res://autoloads/audio_manager.gd"
 GameManager="*res://autoloads/game_manager.gd"
 SceneLoader="*res://autoloads/scene_loader.gd"
+Network="*res://autoloads/network_manager.gd"
 
 [display]
 
