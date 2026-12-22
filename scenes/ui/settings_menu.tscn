@@ -141,7 +141,7 @@ text = "Volume geral"
 vertical_alignment = 1
 
 [node name="Slider" type="HSlider" parent="Center/Panel/VBox/Pages/AudioPage/MasterRow"]
-custom_minimum_size = Vector2(0, 48)
+custom_minimum_size = Vector2(0, 72)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
@@ -160,7 +160,7 @@ text = "Música"
 vertical_alignment = 1
 
 [node name="Slider" type="HSlider" parent="Center/Panel/VBox/Pages/AudioPage/MusicRow"]
-custom_minimum_size = Vector2(0, 48)
+custom_minimum_size = Vector2(0, 72)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
@@ -179,7 +179,7 @@ text = "Efeitos"
 vertical_alignment = 1
 
 [node name="Slider" type="HSlider" parent="Center/Panel/VBox/Pages/AudioPage/SfxRow"]
-custom_minimum_size = Vector2(0, 48)
+custom_minimum_size = Vector2(0, 72)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
