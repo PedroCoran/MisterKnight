@@ -3,579 +3,498 @@
   "pieces": [
     {
       "file": "ruins_00.png",
-      "bbox": [
-        16,
-        8,
-        479,
-        247
-      ],
       "width": 464,
       "height": 240,
-      "area": 2981
+      "content": [
+        4,
+        3,
+        453,
+        231
+      ]
     },
     {
       "file": "ruins_01.png",
-      "bbox": [
-        504,
-        16,
-        815,
-        99
-      ],
       "width": 312,
       "height": 84,
-      "area": 970
+      "content": [
+        4,
+        3,
+        303,
+        77
+      ]
     },
     {
       "file": "ruins_02.png",
-      "bbox": [
-        792,
-        12,
-        1019,
-        287
-      ],
       "width": 228,
       "height": 276,
-      "area": 2753
+      "content": [
+        3,
+        5,
+        221,
+        275
+      ]
     },
     {
       "file": "ruins_03.png",
-      "bbox": [
-        1028,
-        20,
-        1111,
-        179
-      ],
       "width": 84,
       "height": 160,
-      "area": 312
+      "content": [
+        5,
+        3,
+        74,
+        151
+      ]
     },
     {
       "file": "ruins_04.png",
-      "bbox": [
-        1112,
-        16,
-        1187,
-        315
-      ],
       "width": 76,
       "height": 300,
-      "area": 903
+      "content": [
+        7,
+        5,
+        75,
+        299
+      ]
     },
     {
       "file": "ruins_05.png",
-      "bbox": [
-        1180,
-        24,
-        1335,
-        323
-      ],
       "width": 156,
       "height": 300,
-      "area": 1548
+      "content": [
+        0,
+        5,
+        147,
+        293
+      ]
     },
     {
       "file": "ruins_06.png",
-      "bbox": [
-        1344,
-        12,
-        1527,
-        319
-      ],
       "width": 184,
       "height": 308,
-      "area": 1970
+      "content": [
+        2,
+        4,
+        175,
+        305
+      ]
     },
     {
       "file": "ruins_07.png",
-      "bbox": [
-        496,
-        108,
-        795,
-        195
-      ],
       "width": 300,
       "height": 88,
-      "area": 922
+      "content": [
+        5,
+        5,
+        291,
+        80
+      ]
     },
     {
       "file": "ruins_08.png",
-      "bbox": [
-        16,
-        160,
-        175,
-        271
-      ],
       "width": 160,
       "height": 112,
-      "area": 635
+      "content": [
+        5,
+        3,
+        153,
+        111
+      ]
     },
     {
       "file": "ruins_09.png",
-      "bbox": [
-        348,
-        168,
-        487,
-        259
-      ],
       "width": 140,
       "height": 92,
-      "area": 401
+      "content": [
+        4,
+        6,
+        130,
+        86
+      ]
     },
     {
       "file": "ruins_10.png",
-      "bbox": [
-        500,
-        200,
-        567,
-        263
-      ],
       "width": 68,
       "height": 64,
-      "area": 121
+      "content": [
+        4,
+        4,
+        58,
+        54
+      ]
     },
     {
       "file": "ruins_11.png",
-      "bbox": [
-        580,
-        200,
-        639,
-        263
-      ],
       "width": 60,
       "height": 64,
-      "area": 113
+      "content": [
+        3,
+        5,
+        55,
+        54
+      ]
     },
     {
       "file": "ruins_12.png",
-      "bbox": [
-        648,
-        200,
-        779,
-        271
-      ],
       "width": 132,
       "height": 72,
-      "area": 298
+      "content": [
+        7,
+        2,
+        123,
+        64
+      ]
     },
     {
       "file": "ruins_13.png",
-      "bbox": [
-        1028,
-        192,
-        1119,
-        283
-      ],
       "width": 92,
       "height": 92,
-      "area": 300
+      "content": [
+        4,
+        3,
+        81,
+        82
+      ]
     },
     {
       "file": "ruins_14.png",
-      "bbox": [
-        16,
-        272,
-        283,
-        447
-      ],
       "width": 268,
       "height": 176,
-      "area": 2274
+      "content": [
+        5,
+        0,
+        257,
+        168
+      ]
     },
     {
       "file": "ruins_15.png",
-      "bbox": [
-        292,
-        268,
-        491,
-        447
-      ],
       "width": 200,
       "height": 180,
-      "area": 1701
+      "content": [
+        3,
+        5,
+        189,
+        173
+      ]
     },
     {
       "file": "ruins_16.png",
-      "bbox": [
-        492,
-        268,
-        575,
-        447
-      ],
       "width": 84,
       "height": 180,
-      "area": 649
+      "content": [
+        5,
+        6,
+        83,
+        173
+      ]
     },
     {
       "file": "ruins_17.png",
-      "bbox": [
-        580,
-        272,
-        647,
-        447
-      ],
       "width": 68,
       "height": 176,
-      "area": 473
+      "content": [
+        0,
+        2,
+        58,
+        168
+      ]
     },
     {
       "file": "ruins_18.png",
-      "bbox": [
-        656,
-        276,
-        755,
-        459
-      ],
       "width": 100,
       "height": 184,
-      "area": 809
+      "content": [
+        1,
+        5,
+        93,
+        178
+      ]
     },
     {
       "file": "ruins_19.png",
-      "bbox": [
-        760,
-        292,
-        1055,
-        555
-      ],
       "width": 296,
       "height": 264,
-      "area": 2473
+      "content": [
+        0,
+        0,
+        286,
+        263
+      ]
     },
     {
       "file": "ruins_20.png",
-      "bbox": [
-        1064,
-        336,
-        1251,
-        551
-      ],
       "width": 188,
       "height": 216,
-      "area": 1557
+      "content": [
+        5,
+        3,
+        181,
+        207
+      ]
     },
     {
       "file": "ruins_21.png",
-      "bbox": [
-        1260,
-        336,
-        1375,
-        619
-      ],
       "width": 116,
       "height": 284,
-      "area": 837
+      "content": [
+        4,
+        2,
+        106,
+        276
+      ]
     },
     {
       "file": "ruins_22.png",
-      "bbox": [
-        1384,
-        332,
-        1443,
-        603
-      ],
       "width": 60,
       "height": 272,
-      "area": 397
+      "content": [
+        4,
+        0,
+        53,
+        265
+      ]
     },
     {
       "file": "ruins_23.png",
-      "bbox": [
-        1448,
-        360,
-        1531,
-        551
-      ],
       "width": 84,
       "height": 192,
-      "area": 484
+      "content": [
+        4,
+        5,
+        76,
+        187
+      ]
     },
     {
       "file": "ruins_24.png",
-      "bbox": [
-        16,
-        456,
-        299,
-        575
-      ],
       "width": 284,
       "height": 120,
-      "area": 951
+      "content": [
+        1,
+        1,
+        281,
+        119
+      ]
     },
     {
       "file": "ruins_25.png",
-      "bbox": [
-        300,
-        460,
-        435,
-        575
-      ],
       "width": 136,
       "height": 116,
-      "area": 493
+      "content": [
+        3,
+        4,
+        135,
+        113
+      ]
     },
     {
       "file": "ruins_26.png",
-      "bbox": [
-        436,
-        472,
-        571,
-        571
-      ],
       "width": 136,
       "height": 100,
-      "area": 450
+      "content": [
+        0,
+        4,
+        131,
+        91
+      ]
     },
     {
       "file": "ruins_27.png",
-      "bbox": [
-        580,
-        464,
-        971,
-        771
-      ],
       "width": 392,
       "height": 308,
-      "area": 2326
+      "content": [
+        0,
+        0,
+        391,
+        302
+      ]
     },
     {
       "file": "ruins_28.png",
-      "bbox": [
-        972,
-        556,
-        1535,
-        1015
-      ],
       "width": 564,
       "height": 460,
-      "area": 8904
+      "content": [
+        0,
+        0,
+        554,
+        452
+      ]
     },
     {
       "file": "ruins_29.png",
-      "bbox": [
-        1452,
-        560,
-        1519,
-        751
-      ],
       "width": 68,
       "height": 192,
-      "area": 258
+      "content": [
+        5,
+        1,
+        60,
+        191
+      ]
     },
     {
       "file": "ruins_30.png",
-      "bbox": [
-        12,
-        584,
-        147,
-        671
-      ],
       "width": 136,
       "height": 88,
-      "area": 268
+      "content": [
+        4,
+        0,
+        132,
+        87
+      ]
     },
     {
       "file": "ruins_31.png",
-      "bbox": [
-        140,
-        616,
-        207,
-        671
-      ],
       "width": 68,
       "height": 56,
-      "area": 107
+      "content": [
+        0,
+        2,
+        67,
+        55
+      ]
     },
     {
       "file": "ruins_32.png",
-      "bbox": [
-        204,
-        580,
-        283,
-        667
-      ],
       "width": 80,
       "height": 88,
-      "area": 164
+      "content": [
+        0,
+        3,
+        79,
+        81
+      ]
     },
     {
       "file": "ruins_33.png",
-      "bbox": [
-        324,
-        584,
-        427,
-        675
-      ],
       "width": 104,
       "height": 92,
-      "area": 191
+      "content": [
+        0,
+        4,
+        97,
+        86
+      ]
     },
     {
       "file": "ruins_34.png",
-      "bbox": [
-        428,
-        592,
-        515,
-        679
-      ],
       "width": 88,
       "height": 88,
-      "area": 169
+      "content": [
+        3,
+        4,
+        82,
+        79
+      ]
     },
     {
       "file": "ruins_35.png",
-      "bbox": [
-        516,
-        592,
-        599,
-        683
-      ],
       "width": 84,
       "height": 92,
-      "area": 221
-    },
-    {
-      "file": "ruins_36.png",
-      "bbox": [
-        616,
-        608,
-        647,
-        671
-      ],
-      "width": 32,
-      "height": 64,
-      "area": 25
-    },
-    {
-      "file": "ruins_37.png",
-      "bbox": [
-        636,
-        604,
-        687,
-        679
-      ],
-      "width": 52,
-      "height": 76,
-      "area": 44
+      "content": [
+        5,
+        1,
+        74,
+        83
+      ]
     },
     {
       "file": "ruins_38.png",
-      "bbox": [
-        1272,
-        612,
-        1435,
-        751
-      ],
       "width": 164,
       "height": 140,
-      "area": 497
+      "content": [
+        0,
+        0,
+        156,
+        138
+      ]
     },
     {
       "file": "ruins_39.png",
-      "bbox": [
-        28,
-        676,
-        135,
-        759
-      ],
       "width": 108,
       "height": 84,
-      "area": 175
+      "content": [
+        0,
+        0,
+        107,
+        75
+      ]
     },
     {
       "file": "ruins_40.png",
-      "bbox": [
-        124,
-        672,
-        339,
-        759
-      ],
       "width": 216,
       "height": 88,
-      "area": 420
+      "content": [
+        0,
+        0,
+        215,
+        79
+      ]
     },
     {
       "file": "ruins_41.png",
-      "bbox": [
-        264,
-        632,
-        355,
-        675
-      ],
       "width": 92,
       "height": 44,
-      "area": 78
+      "content": [
+        4,
+        6,
+        85,
+        43
+      ]
     },
     {
       "file": "ruins_42.png",
-      "bbox": [
-        344,
-        684,
-        415,
-        759
-      ],
       "width": 72,
       "height": 76,
-      "area": 125
+      "content": [
+        0,
+        2,
+        67,
+        67
+      ]
     },
     {
       "file": "ruins_43.png",
-      "bbox": [
-        504,
-        692,
-        591,
-        759
-      ],
       "width": 88,
       "height": 68,
-      "area": 149
+      "content": [
+        5,
+        4,
+        78,
+        59
+      ]
     },
     {
       "file": "ruins_44.png",
-      "bbox": [
-        600,
-        684,
-        691,
-        759
-      ],
       "width": 92,
       "height": 76,
-      "area": 188
+      "content": [
+        3,
+        5,
+        85,
+        68
+      ]
     },
     {
       "file": "ruins_45.png",
-      "bbox": [
-        424,
-        696,
-        499,
-        759
-      ],
       "width": 76,
       "height": 64,
-      "area": 145
-    },
-    {
-      "file": "ruins_46.png",
-      "bbox": [
-        12,
-        764,
-        1015,
-        1015
-      ],
-      "width": 1004,
-      "height": 252,
-      "area": 11238
+      "content": [
+        0,
+        2,
+        69,
+        56
+      ]
     },
     {
       "file": "ruins_47.png",
-      "bbox": [
-        412,
-        772,
-        503,
-        843
-      ],
       "width": 92,
       "height": 72,
-      "area": 168
+      "content": [
+        5,
+        6,
+        91,
+        71
+      ]
     }
   ]
 }
