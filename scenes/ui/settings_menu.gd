@@ -28,14 +28,14 @@ const ACTION_NAMES := {
 	$Center/Panel/VBox/Pages/AudioPage,
 	$Center/Panel/VBox/Pages/ControlsPage,
 ]
-@onready var fullscreen_toggle: CheckButton = $Center/Panel/VBox/Pages/GraphicsPage/FullscreenRow/Toggle
-@onready var vsync_toggle: CheckButton = $Center/Panel/VBox/Pages/GraphicsPage/VSyncRow/Toggle
+@onready var fullscreen_toggle: Button = $Center/Panel/VBox/Pages/GraphicsPage/FullscreenRow/Toggle
+@onready var vsync_toggle: Button = $Center/Panel/VBox/Pages/GraphicsPage/VSyncRow/Toggle
 @onready var master_slider: HSlider = $Center/Panel/VBox/Pages/AudioPage/MasterRow/Slider
 @onready var music_slider: HSlider = $Center/Panel/VBox/Pages/AudioPage/MusicRow/Slider
 @onready var sfx_slider: HSlider = $Center/Panel/VBox/Pages/AudioPage/SfxRow/Slider
 @onready var controls_grid: GridContainer = $Center/Panel/VBox/Pages/ControlsPage/ControlsGrid
-@onready var reset_bindings_button: Button = $Center/Panel/VBox/Pages/ControlsPage/ResetButton
-@onready var back_button: Button = $Center/Panel/VBox/BackButton
+@onready var reset_bindings_button: Button = $Center/Panel/VBox/BottomRow/ResetButton
+@onready var back_button: Button = $Center/Panel/VBox/BottomRow/BackButton
 @onready var save_timer: Timer = $SaveTimer
 
 var _initializing := true
@@ -84,6 +84,7 @@ func _setup_tabs() -> void:
 func _show_page(index: int) -> void:
 	for i in pages.size():
 		pages[i].visible = i == index
+	reset_bindings_button.visible = index == 2  # só na aba Controles
 
 
 func _setup_values() -> void:
@@ -92,6 +93,12 @@ func _setup_values() -> void:
 	sfx_slider.value = GameManager.settings["sfx"]
 	fullscreen_toggle.button_pressed = GameManager.settings["fullscreen"]
 	vsync_toggle.button_pressed = GameManager.settings["vsync"]
+	_update_toggle_text(fullscreen_toggle)
+	_update_toggle_text(vsync_toggle)
+
+
+func _update_toggle_text(button: Button) -> void:
+	button.text = "Ativado" if button.button_pressed else "Desativado"
 
 
 func _fill_controls() -> void:
@@ -182,6 +189,7 @@ func _on_fullscreen_toggled(pressed: bool) -> void:
 	if _initializing:
 		return
 	GameManager.settings["fullscreen"] = pressed
+	_update_toggle_text(fullscreen_toggle)
 	_apply_and_queue_save()
 
 
@@ -189,6 +197,7 @@ func _on_vsync_toggled(pressed: bool) -> void:
 	if _initializing:
 		return
 	GameManager.settings["vsync"] = pressed
+	_update_toggle_text(vsync_toggle)
 	_apply_and_queue_save()
 
 

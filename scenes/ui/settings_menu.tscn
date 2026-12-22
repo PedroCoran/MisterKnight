@@ -81,12 +81,13 @@ button_group = SubResource("ButtonGroup_tabs")
 text = "Controles"
 
 [node name="Pages" type="VBoxContainer" parent="Center/Panel/VBox"]
-custom_minimum_size = Vector2(0, 320)
+custom_minimum_size = Vector2(0, 340)
 layout_mode = 2
 
 [node name="GraphicsPage" type="VBoxContainer" parent="Center/Panel/VBox/Pages"]
 layout_mode = 2
 theme_override_constants/separation = 22
+alignment = 1
 
 [node name="FullscreenRow" type="HBoxContainer" parent="Center/Panel/VBox/Pages/GraphicsPage"]
 layout_mode = 2
@@ -99,10 +100,11 @@ theme_override_font_sizes/font_size = 32
 text = "Tela cheia"
 vertical_alignment = 1
 
-[node name="Toggle" type="CheckButton" parent="Center/Panel/VBox/Pages/GraphicsPage/FullscreenRow"]
+[node name="Toggle" type="Button" parent="Center/Panel/VBox/Pages/GraphicsPage/FullscreenRow"]
+custom_minimum_size = Vector2(220, 54)
 layout_mode = 2
-size_flags_horizontal = 0
-size_flags_vertical = 4
+toggle_mode = true
+text = "Desativado"
 
 [node name="VSyncRow" type="HBoxContainer" parent="Center/Panel/VBox/Pages/GraphicsPage"]
 layout_mode = 2
@@ -115,15 +117,17 @@ theme_override_font_sizes/font_size = 32
 text = "VSync"
 vertical_alignment = 1
 
-[node name="Toggle" type="CheckButton" parent="Center/Panel/VBox/Pages/GraphicsPage/VSyncRow"]
+[node name="Toggle" type="Button" parent="Center/Panel/VBox/Pages/GraphicsPage/VSyncRow"]
+custom_minimum_size = Vector2(220, 54)
 layout_mode = 2
-size_flags_horizontal = 0
-size_flags_vertical = 4
+toggle_mode = true
+text = "Desativado"
 
 [node name="AudioPage" type="VBoxContainer" parent="Center/Panel/VBox/Pages"]
 visible = false
 layout_mode = 2
-theme_override_constants/separation = 22
+theme_override_constants/separation = 34
+alignment = 1
 
 [node name="MasterRow" type="HBoxContainer" parent="Center/Panel/VBox/Pages/AudioPage"]
 layout_mode = 2
@@ -137,7 +141,7 @@ text = "Volume geral"
 vertical_alignment = 1
 
 [node name="Slider" type="HSlider" parent="Center/Panel/VBox/Pages/AudioPage/MasterRow"]
-custom_minimum_size = Vector2(0, 32)
+custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
@@ -156,7 +160,7 @@ text = "Música"
 vertical_alignment = 1
 
 [node name="Slider" type="HSlider" parent="Center/Panel/VBox/Pages/AudioPage/MusicRow"]
-custom_minimum_size = Vector2(0, 32)
+custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
@@ -175,7 +179,7 @@ text = "Efeitos"
 vertical_alignment = 1
 
 [node name="Slider" type="HSlider" parent="Center/Panel/VBox/Pages/AudioPage/SfxRow"]
-custom_minimum_size = Vector2(0, 32)
+custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
@@ -188,26 +192,30 @@ layout_mode = 2
 
 [node name="ControlsGrid" type="GridContainer" parent="Center/Panel/VBox/Pages/ControlsPage"]
 layout_mode = 2
+size_flags_horizontal = 4
 theme_override_constants/h_separation = 48
 theme_override_constants/v_separation = 14
 columns = 2
 
-[node name="ResetButton" type="Button" parent="Center/Panel/VBox/Pages/ControlsPage"]
-custom_minimum_size = Vector2(320, 56)
+[node name="BottomRow" type="HBoxContainer" parent="Center/Panel/VBox"]
 layout_mode = 2
-size_flags_horizontal = 4
-text = "Restaurar padrões"
+theme_override_constants/separation = 16
 alignment = 1
 
-[node name="BackButton" type="Button" parent="Center/Panel/VBox"]
+[node name="BackButton" type="Button" parent="Center/Panel/VBox/BottomRow"]
 custom_minimum_size = Vector2(320, 64)
 layout_mode = 2
-size_flags_horizontal = 4
 text = "Voltar"
+alignment = 1
+
+[node name="ResetButton" type="Button" parent="Center/Panel/VBox/BottomRow"]
+custom_minimum_size = Vector2(320, 64)
+layout_mode = 2
+text = "Restaurar padrões"
 alignment = 1
 
 [node name="SaveTimer" type="Timer" parent="."]
 wait_time = 0.6
 one_shot = true
 
-[connection signal="pressed" from="Center/Panel/VBox/BackButton" to="." method="_on_back_pressed"]
+[connection signal="pressed" from="Center/Panel/VBox/BottomRow/BackButton" to="." method="_on_back_pressed"]

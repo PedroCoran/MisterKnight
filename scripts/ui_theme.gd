@@ -56,13 +56,13 @@ static func build() -> Theme:
 	# --- Slider de volume
 	var track := StyleBoxFlat.new()
 	track.bg_color = Color(SHADOW, 0.9)
-	track.content_margin_top = 6
-	track.content_margin_bottom = 6
+	track.content_margin_top = 10
+	track.content_margin_bottom = 10
 	theme.set_stylebox("slider", "HSlider", track)
 	var filled := StyleBoxFlat.new()
 	filled.bg_color = WARM
-	filled.content_margin_top = 6
-	filled.content_margin_bottom = 6
+	filled.content_margin_top = 10
+	filled.content_margin_bottom = 10
 	theme.set_stylebox("grabber_area", "HSlider", filled)
 	theme.set_stylebox("grabber_area_highlight", "HSlider", filled)
 
