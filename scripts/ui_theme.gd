@@ -11,6 +11,8 @@ extends RefCounted
 
 const TITLE_FONT: Font = preload("res://assets/fonts/silkscreen_bold.ttf")
 const BODY_FONT: Font = preload("res://assets/fonts/pixelify_sans.ttf")
+const SLIDER_GRABBER: Texture2D = preload("res://assets/sprites/ui/slider_grabber.png")
+const SLIDER_GRABBER_HIGHLIGHT: Texture2D = preload("res://assets/sprites/ui/slider_grabber_highlight.png")
 
 const BG := Color("1a1c2c")
 const INK := Color("f4f4f4")
@@ -65,6 +67,10 @@ static func build() -> Theme:
 	filled.content_margin_bottom = 10
 	theme.set_stylebox("grabber_area", "HSlider", filled)
 	theme.set_stylebox("grabber_area_highlight", "HSlider", filled)
+	# bolinha do slider: maior (32 px) e azul
+	theme.set_icon("grabber", "HSlider", SLIDER_GRABBER)
+	theme.set_icon("grabber_highlight", "HSlider", SLIDER_GRABBER_HIGHLIGHT)
+	theme.set_icon("grabber_disabled", "HSlider", SLIDER_GRABBER)
 
 	# --- Campo de texto
 	var field := StyleBoxFlat.new()
