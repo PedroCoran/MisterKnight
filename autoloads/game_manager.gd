@@ -9,7 +9,7 @@ const MAIN_MENU_SCENE := "res://scenes/ui/main_menu.tscn"
 const SAVE_SELECT_SCENE := "res://scenes/ui/save_select.tscn"
 const SETTINGS_SCENE := "res://scenes/ui/settings_menu.tscn"
 const MULTIPLAYER_MENU_SCENE := "res://scenes/ui/multiplayer_menu.tscn"
-const DEFAULT_LEVEL := "res://scenes/levels/level_00.tscn"
+const DEFAULT_LEVEL := "res://scenes/world/room.tscn"
 
 const MAX_SLOTS := 3
 const SAVE_VERSION := 1
@@ -115,10 +115,12 @@ func delete_slot(slot: int) -> void:
 func start_new_game(slot: int) -> void:
 	current_slot = slot
 	_session_started_ms = Time.get_ticks_msec()
+	WorldState.enter(WorldState.START_ROOM)
 	_write_slot(slot, {
 		"version": SAVE_VERSION,
 		"slot": slot,
 		"level": DEFAULT_LEVEL,
+		"room": WorldState.current_room,
 		"saved_at": Time.get_unix_time_from_system(),
 		"playtime": 0.0,
 	})
@@ -131,6 +133,7 @@ func play_slot(slot: int) -> void:
 		return
 	current_slot = slot
 	_session_started_ms = Time.get_ticks_msec()
+	WorldState.enter(String(data.get("room", WorldState.START_ROOM)))
 	SceneLoader.change_to(String(data.get("level", DEFAULT_LEVEL)), 0.4)
 
 
@@ -156,6 +159,7 @@ func save_progress() -> void:
 		data["playtime"] = float(data.get("playtime", 0.0)) + (Time.get_ticks_msec() - _session_started_ms) / 1000.0
 		_session_started_ms = Time.get_ticks_msec()
 	data["saved_at"] = Time.get_unix_time_from_system()
+	data["room"] = WorldState.current_room
 	_write_slot(current_slot, data)
 
 

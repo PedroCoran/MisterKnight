@@ -1,0 +1,621 @@
+{
+  "zones": [
+    "Refúgio",
+    "Bosque dos Sinos",
+    "Minas de Vidro",
+    "Forja Soterrada",
+    "Cidadela Afogada",
+    "Arquivo das Máscaras",
+    "Observatório Partido",
+    "Santuário do Eclipse"
+  ],
+  "rooms": [
+    {
+      "id": "HUB-01",
+      "name": "Refúgio da Lanterna",
+      "short": "Refúgio",
+      "x": 760,
+      "y": 505,
+      "type": "checkpoint",
+      "zone": "Refúgio",
+      "kind": "Checkpoint"
+    },
+    {
+      "id": "HUB-02",
+      "name": "Pátio das Duas Trilhas",
+      "short": "Duas Trilhas",
+      "x": 625,
+      "y": 445,
+      "type": "room",
+      "zone": "Refúgio",
+      "kind": "Sala de ligação"
+    },
+    {
+      "id": "F-01",
+      "name": "Trilha das Raízes",
+      "short": "Raízes",
+      "x": 185,
+      "y": 220,
+      "type": "room",
+      "zone": "Bosque dos Sinos",
+      "kind": "Plataforma / tutorial"
+    },
+    {
+      "id": "F-02",
+      "name": "Clareira dos Sinos",
+      "short": "Clareira",
+      "x": 365,
+      "y": 175,
+      "type": "puzzle",
+      "zone": "Bosque dos Sinos",
+      "kind": "Puzzle P01"
+    },
+    {
+      "id": "F-03",
+      "name": "Passarela Suspensa",
+      "short": "Passarela",
+      "x": 495,
+      "y": 275,
+      "type": "room",
+      "zone": "Bosque dos Sinos",
+      "kind": "Travessia"
+    },
+    {
+      "id": "F-B1",
+      "name": "Campanário Oco",
+      "short": "Guardião do Sino",
+      "x": 315,
+      "y": 315,
+      "type": "boss",
+      "zone": "Bosque dos Sinos",
+      "kind": "Chefe B01"
+    },
+    {
+      "id": "F-S1",
+      "name": "Ninho das Lanternas",
+      "short": "Ninho secreto",
+      "x": 105,
+      "y": 330,
+      "type": "secret",
+      "zone": "Bosque dos Sinos",
+      "kind": "Segredo S01"
+    },
+    {
+      "id": "F-CP",
+      "name": "Raiz do Retorno",
+      "short": "Checkpoint",
+      "x": 510,
+      "y": 360,
+      "type": "checkpoint",
+      "zone": "Bosque dos Sinos",
+      "kind": "Checkpoint"
+    },
+    {
+      "id": "M-01",
+      "name": "Galeria de Quartzo",
+      "short": "Quartzo",
+      "x": 160,
+      "y": 555,
+      "type": "room",
+      "zone": "Minas de Vidro",
+      "kind": "Exploração / combate"
+    },
+    {
+      "id": "M-02",
+      "name": "Câmara dos Contrapesos",
+      "short": "Contrapesos",
+      "x": 345,
+      "y": 520,
+      "type": "puzzle",
+      "zone": "Minas de Vidro",
+      "kind": "Puzzle P02"
+    },
+    {
+      "id": "M-03",
+      "name": "Poço das Lâminas",
+      "short": "Poço",
+      "x": 430,
+      "y": 650,
+      "type": "room",
+      "zone": "Minas de Vidro",
+      "kind": "Travessia de risco"
+    },
+    {
+      "id": "M-B1",
+      "name": "Câmara do Carrasco",
+      "short": "Carrasco de Quartzo",
+      "x": 235,
+      "y": 710,
+      "type": "boss",
+      "zone": "Minas de Vidro",
+      "kind": "Chefe B02"
+    },
+    {
+      "id": "M-S1",
+      "name": "Veio Opalino",
+      "short": "Veio secreto",
+      "x": 85,
+      "y": 690,
+      "type": "secret",
+      "zone": "Minas de Vidro",
+      "kind": "Segredo S02"
+    },
+    {
+      "id": "M-CP",
+      "name": "Elevador Quebrado",
+      "short": "Checkpoint",
+      "x": 465,
+      "y": 460,
+      "type": "checkpoint",
+      "zone": "Minas de Vidro",
+      "kind": "Checkpoint"
+    },
+    {
+      "id": "A-01",
+      "name": "Galeria dos Foles",
+      "short": "Foles",
+      "x": 570,
+      "y": 810,
+      "type": "room",
+      "zone": "Forja Soterrada",
+      "kind": "Combate / ambiente"
+    },
+    {
+      "id": "A-02",
+      "name": "Forno dos Três Foles",
+      "short": "Três Foles",
+      "x": 755,
+      "y": 785,
+      "type": "puzzle",
+      "zone": "Forja Soterrada",
+      "kind": "Puzzle P03"
+    },
+    {
+      "id": "A-B1",
+      "name": "Crisol do Mestre",
+      "short": "Mestre do Crisol",
+      "x": 420,
+      "y": 895,
+      "type": "boss",
+      "zone": "Forja Soterrada",
+      "kind": "Chefe B03"
+    },
+    {
+      "id": "A-S1",
+      "name": "Câmara do Metal Frio",
+      "short": "Segredo da Forja",
+      "x": 700,
+      "y": 965,
+      "type": "secret",
+      "zone": "Forja Soterrada",
+      "kind": "Segredo S03"
+    },
+    {
+      "id": "A-CP",
+      "name": "Plataforma da Chaminé",
+      "short": "Checkpoint",
+      "x": 900,
+      "y": 945,
+      "type": "checkpoint",
+      "zone": "Forja Soterrada",
+      "kind": "Checkpoint"
+    },
+    {
+      "id": "C-01",
+      "name": "Aqueduto Invertido",
+      "short": "Aqueduto",
+      "x": 1060,
+      "y": 500,
+      "type": "room",
+      "zone": "Cidadela Afogada",
+      "kind": "Exploração / água"
+    },
+    {
+      "id": "C-02",
+      "name": "Cisterna das Quatro Comportas",
+      "short": "Quatro Comportas",
+      "x": 1245,
+      "y": 485,
+      "type": "puzzle",
+      "zone": "Cidadela Afogada",
+      "kind": "Puzzle P04"
+    },
+    {
+      "id": "C-03",
+      "name": "Salão da Maré",
+      "short": "Dama das Correntes",
+      "x": 1160,
+      "y": 685,
+      "type": "boss",
+      "zone": "Cidadela Afogada",
+      "kind": "Chefe B04"
+    },
+    {
+      "id": "C-S1",
+      "name": "Sacristia Submersa",
+      "short": "Sacristia secreta",
+      "x": 1395,
+      "y": 425,
+      "type": "secret",
+      "zone": "Cidadela Afogada",
+      "kind": "Segredo S04"
+    },
+    {
+      "id": "C-CP",
+      "name": "Ponte da Vigília",
+      "short": "Checkpoint",
+      "x": 1390,
+      "y": 635,
+      "type": "checkpoint",
+      "zone": "Cidadela Afogada",
+      "kind": "Checkpoint"
+    },
+    {
+      "id": "R-01",
+      "name": "Galeria dos Retratos",
+      "short": "Retratos",
+      "x": 1030,
+      "y": 870,
+      "type": "room",
+      "zone": "Arquivo das Máscaras",
+      "kind": "Exploração / stealth"
+    },
+    {
+      "id": "R-02",
+      "name": "Corredor das Sombras",
+      "short": "Sombras",
+      "x": 1220,
+      "y": 865,
+      "type": "puzzle",
+      "zone": "Arquivo das Máscaras",
+      "kind": "Puzzle P05"
+    },
+    {
+      "id": "R-03",
+      "name": "Galeria dos Ecos",
+      "short": "Ecos",
+      "x": 1380,
+      "y": 940,
+      "type": "puzzle",
+      "zone": "Arquivo das Máscaras",
+      "kind": "Puzzle P06"
+    },
+    {
+      "id": "R-B1",
+      "name": "Tribunal das Máscaras",
+      "short": "Juiz sem Rosto",
+      "x": 1190,
+      "y": 1015,
+      "type": "boss",
+      "zone": "Arquivo das Máscaras",
+      "kind": "Chefe B05"
+    },
+    {
+      "id": "R-S1",
+      "name": "Depósito de Máscaras Vazias",
+      "short": "Depósito secreto",
+      "x": 995,
+      "y": 1000,
+      "type": "secret",
+      "zone": "Arquivo das Máscaras",
+      "kind": "Segredo S05"
+    },
+    {
+      "id": "R-CP",
+      "name": "Arquivo de Registro",
+      "short": "Checkpoint",
+      "x": 1075,
+      "y": 770,
+      "type": "checkpoint",
+      "zone": "Arquivo das Máscaras",
+      "kind": "Checkpoint"
+    },
+    {
+      "id": "O-01",
+      "name": "Ponte do Zênite",
+      "short": "Zênite",
+      "x": 1035,
+      "y": 205,
+      "type": "room",
+      "zone": "Observatório Partido",
+      "kind": "Travessia"
+    },
+    {
+      "id": "O-02",
+      "name": "Planetário dos Sete Selos",
+      "short": "Sete Selos",
+      "x": 1230,
+      "y": 170,
+      "type": "puzzle",
+      "zone": "Observatório Partido",
+      "kind": "Puzzle P07"
+    },
+    {
+      "id": "O-03",
+      "name": "Sala do Meridiano",
+      "short": "Meridiano",
+      "x": 1380,
+      "y": 300,
+      "type": "puzzle",
+      "zone": "Observatório Partido",
+      "kind": "Puzzle P08"
+    },
+    {
+      "id": "O-B1",
+      "name": "Cúpula do Regente",
+      "short": "Regente do Eclipse",
+      "x": 1210,
+      "y": 95,
+      "type": "boss",
+      "zone": "Observatório Partido",
+      "kind": "Chefe B06"
+    },
+    {
+      "id": "O-S1",
+      "name": "Mirante das Constelações",
+      "short": "Mirante secreto",
+      "x": 1430,
+      "y": 175,
+      "type": "secret",
+      "zone": "Observatório Partido",
+      "kind": "Segredo extra"
+    },
+    {
+      "id": "O-CP",
+      "name": "Pêndulo Parado",
+      "short": "Checkpoint",
+      "x": 965,
+      "y": 300,
+      "type": "checkpoint",
+      "zone": "Observatório Partido",
+      "kind": "Checkpoint"
+    },
+    {
+      "id": "E-01",
+      "name": "Portal do Eclipse",
+      "short": "Portal",
+      "x": 755,
+      "y": 970,
+      "type": "gate",
+      "zone": "Santuário do Eclipse",
+      "kind": "Portão final"
+    },
+    {
+      "id": "E-02",
+      "name": "Câmara do Véu",
+      "short": "Núcleo do Véu",
+      "x": 770,
+      "y": 1035,
+      "type": "boss",
+      "zone": "Santuário do Eclipse",
+      "kind": "Confronto final"
+    },
+    {
+      "id": "E-CP",
+      "name": "Altar do Último Retorno",
+      "short": "Último checkpoint",
+      "x": 625,
+      "y": 1030,
+      "type": "checkpoint",
+      "zone": "Santuário do Eclipse",
+      "kind": "Checkpoint"
+    }
+  ],
+  "edges": [
+    {
+      "from": "HUB-01",
+      "to": "HUB-02",
+      "kind": "open"
+    },
+    {
+      "from": "HUB-02",
+      "to": "F-01",
+      "kind": "open"
+    },
+    {
+      "from": "F-01",
+      "to": "F-02",
+      "kind": "open"
+    },
+    {
+      "from": "F-02",
+      "to": "F-03",
+      "kind": "open"
+    },
+    {
+      "from": "F-03",
+      "to": "F-B1",
+      "kind": "locked"
+    },
+    {
+      "from": "F-03",
+      "to": "F-CP",
+      "kind": "open"
+    },
+    {
+      "from": "F-02",
+      "to": "F-S1",
+      "kind": "secret"
+    },
+    {
+      "from": "F-CP",
+      "to": "F-B1",
+      "kind": "open"
+    },
+    {
+      "from": "F-B1",
+      "to": "HUB-01",
+      "kind": "secondary"
+    },
+    {
+      "from": "HUB-02",
+      "to": "M-01",
+      "kind": "open"
+    },
+    {
+      "from": "M-01",
+      "to": "M-02",
+      "kind": "open"
+    },
+    {
+      "from": "M-02",
+      "to": "M-03",
+      "kind": "open"
+    },
+    {
+      "from": "M-03",
+      "to": "M-B1",
+      "kind": "open"
+    },
+    {
+      "from": "M-01",
+      "to": "M-CP",
+      "kind": "secondary"
+    },
+    {
+      "from": "M-02",
+      "to": "M-S1",
+      "kind": "secret"
+    },
+    {
+      "from": "M-B1",
+      "to": "M-CP",
+      "kind": "secondary"
+    },
+    {
+      "from": "M-B1",
+      "to": "A-01",
+      "kind": "locked"
+    },
+    {
+      "from": "A-01",
+      "to": "A-02",
+      "kind": "open"
+    },
+    {
+      "from": "A-02",
+      "to": "A-B1",
+      "kind": "locked"
+    },
+    {
+      "from": "A-02",
+      "to": "A-S1",
+      "kind": "secret"
+    },
+    {
+      "from": "A-B1",
+      "to": "A-CP",
+      "kind": "open"
+    },
+    {
+      "from": "A-CP",
+      "to": "C-01",
+      "kind": "locked"
+    },
+    {
+      "from": "HUB-01",
+      "to": "C-01",
+      "kind": "locked"
+    },
+    {
+      "from": "C-01",
+      "to": "C-02",
+      "kind": "open"
+    },
+    {
+      "from": "C-02",
+      "to": "C-03",
+      "kind": "locked"
+    },
+    {
+      "from": "C-02",
+      "to": "C-S1",
+      "kind": "secret"
+    },
+    {
+      "from": "C-03",
+      "to": "C-CP",
+      "kind": "open"
+    },
+    {
+      "from": "C-CP",
+      "to": "R-01",
+      "kind": "locked"
+    },
+    {
+      "from": "R-01",
+      "to": "R-02",
+      "kind": "open"
+    },
+    {
+      "from": "R-02",
+      "to": "R-03",
+      "kind": "open"
+    },
+    {
+      "from": "R-03",
+      "to": "R-B1",
+      "kind": "locked"
+    },
+    {
+      "from": "R-01",
+      "to": "R-CP",
+      "kind": "secondary"
+    },
+    {
+      "from": "R-02",
+      "to": "R-S1",
+      "kind": "secret"
+    },
+    {
+      "from": "R-B1",
+      "to": "R-CP",
+      "kind": "secondary"
+    },
+    {
+      "from": "R-B1",
+      "to": "O-01",
+      "kind": "locked"
+    },
+    {
+      "from": "O-01",
+      "to": "O-02",
+      "kind": "open"
+    },
+    {
+      "from": "O-02",
+      "to": "O-03",
+      "kind": "open"
+    },
+    {
+      "from": "O-03",
+      "to": "O-B1",
+      "kind": "locked"
+    },
+    {
+      "from": "O-01",
+      "to": "O-CP",
+      "kind": "secondary"
+    },
+    {
+      "from": "O-02",
+      "to": "O-S1",
+      "kind": "secret"
+    },
+    {
+      "from": "O-B1",
+      "to": "E-01",
+      "kind": "locked"
+    },
+    {
+      "from": "E-01",
+      "to": "E-CP",
+      "kind": "open"
+    },
+    {
+      "from": "E-CP",
+      "to": "E-02",
+      "kind": "open"
+    }
+  ]
+}

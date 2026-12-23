@@ -23,6 +23,7 @@ AudioManager="*res://autoloads/audio_manager.gd"
 GameManager="*res://autoloads/game_manager.gd"
 SceneLoader="*res://autoloads/scene_loader.gd"
 Network="*res://autoloads/network_manager.gd"
+WorldState="*res://autoloads/world_state.gd"
 
 [display]
 

@@ -87,9 +87,14 @@ level_00   →  game over (HUD) / pausa (Esc)  →  configurações (overlay), r
 
 - `godot --headless --path . res://tests/smoke_test.tscn` — valida vida/dano do jogador e ida-e-volta de save (sai com código 0 = OK).
 
-## Multiplayer (LAN, 2 jogadores)
+## Mapa do mundo
 
-- `Network` (autoload `autoloads/network_manager.gd`): o host cria a sala ENet (porta 7777, 2 jogadores) e o outro entra por IP. Nicknames ficam em `players` (peer_id → nick), sincronizados pelo host, e o apelido persiste em `settings.cfg`.
+- Fonte de verdade: `data/world_map.json` (extraído do documento de level design `misterknight_mapa_mundo.html`): 8 regiões, 39 salas e 43 conexões, com tipo, posição no mapa e descrições.
+- `WorldState` (autoload `autoloads/world_state.gd`) carrega o mapa, guarda a sala atual e as visitadas, e faz `travel(id)` (atualiza o save e troca para a sala).
+- `scenes/world/room.tscn` + `room.gd`: sala genérica montada por dados (chão, plataformas, portas conforme as conexões, decoração com as peças do atlas, checkpoint que cura e dummy de chefe). O save guarda a sala atual no campo `room`.
+- Ainda não implementado do documento: puzzles, habilidades, NPCs, chefes com mecânicas próprias e a tela de mapa in-game.
+
+## Multiplayer (LAN, 2 jogadores)- `Network` (autoload `autoloads/network_manager.gd`): o host cria a sala ENet (porta 7777, 2 jogadores) e o outro entra por IP. Nicknames ficam em `players` (peer_id → nick), sincronizados pelo host, e o apelido persiste em `settings.cfg`.
 - Fluxo: `main_menu` → "Multijogador" → `multiplayer_menu` (apelido, IP, criar/entrar/iniciar). O host inicia a partida e todos trocam para `level_00`.
 - Na fase, o host spawna um `Player` por peer via `MultiplayerSpawner` (autoridade = dono do player) e o nome escolhido aparece acima da cabeça (`NameLabel`).
 - Cada player é simulado só pelo dono; `MultiplayerSynchronizer` sincroniza posição/anim. O dummy é simulado no host e sincronizado; o dano no player é decidido no host e aplicado no dono por RPC.

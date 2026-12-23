@@ -162,6 +162,15 @@ func is_regenerating() -> bool:
 	return alive and health < MAX_HEALTH and regen_delay_timer <= 0.0
 
 
+## Cura total (checkpoints).
+func heal_full() -> void:
+	if not alive:
+		return
+	health = MAX_HEALTH
+	regen_delay_timer = 0.0
+	health_changed.emit(health, MAX_HEALTH)
+
+
 ## Convenção única de dano do projeto (docs/03): take_damage(amount, source).
 func take_damage(amount: float, source: Node = null) -> void:
 	if not alive:
