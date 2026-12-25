@@ -68,8 +68,8 @@ func load_map() -> void:
 	zones = data.get("zones", [])
 	edges = data.get("edges", [])
 	rooms.clear()
-	for room in data.get("rooms", []):
-		rooms[room.id] = room
+	for r in data.get("rooms", []):
+		rooms[r.id] = r
 
 
 func room(id: String) -> Dictionary:

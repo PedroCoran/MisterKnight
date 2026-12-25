@@ -162,7 +162,7 @@ func play_music(stream: AudioStream, volume_scale: float = 1.0) -> void:
 		player.set_meta("_music_player", true)
 		add_child(player)
 	player.stream = stream
-	player.volume_scale = volume_scale
+	player.volume_db = linear_to_db(clampf(volume_scale, 0.0, 100.0) / 100.0)
 	player.play()
 
 
