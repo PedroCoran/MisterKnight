@@ -1,11 +1,10 @@
 extends Node2D
-## Sala do mundo do mapa. Constrói cenário, geometria, portas, decoração e
-## encontros únicos a partir dos dados de `data/world_map.json` (WorldState).
-## Cada layout (checkpoint, platforming, combat, puzzle, secret, boss, gate)
-## tem um desenho de fase feito à mão — não aleatório.
+## Sala do mundo do mapa. Constrói cenário, geometria, decoração rica,
+## portas e encontros únicos a partir dos dados de `data/world_map.json`.
+## Cada zona tem identidade visual própria: cores, elementos de cenário,
+## iluminação e atmosfera. Cada sala tem layout feito à mão.
 ##
-## O mesmo mapa é usado offline e em LAN: o host constrói o cenário, os
-## clientes veem o fantasma do jogador sincronizado.
+## 12 zonas, 82 salas, 96 conexões. Mapa gigantesco e interligado.
 
 const PLAYER_SCENE := preload("res://scenes/player/player.tscn")
 const DUMMY_SCENE := preload("res://scenes/enemies/dummy.tscn")
@@ -24,12 +23,14 @@ const HEIGHT := 1080.0
 @onready var spawner: MultiplayerSpawner = $PlayerSpawner
 @onready var zone_label: Label = $UI/Labels/ZoneLabel
 @onready var room_label: Label = $UI/Labels/RoomLabel
+@onready var lighting: Node2D = $Lighting
 
 var _info: Dictionary = {}
 var _rng := RandomNumberGenerator.new()
 var _pending_peers: Array[int] = []
 var _pieces: Array[String] = []
 var _map_ui: Control
+var _ambient_color: Color = Color("1a1c2c")
 
 
 func _ready() -> void:
@@ -46,12 +47,13 @@ func _ready() -> void:
 	zone_label.text = str(_info.get("zone", "")).to_upper()
 	zone_label.add_theme_color_override("font_color", WorldState.zone_color(str(_info.get("zone", ""))))
 	room_label.text = str(_info.get("name", ""))
-	$ZoneTint.color = Color(WorldState.zone_color(str(_info.get("zone", ""))), 0.14)
 
-	# Carrega peças de decoração da pasta ruins (cacheia uma vez).
+	# Carrega peças de decoração.
 	_load_pieces()
 
+	# Constrói cenário completo: fundo, iluminação, geometria, decoração, portas, encontros.
 	_build_background()
+	_build_lighting()
 	_build_geometry()
 	_build_decor()
 	_build_doors()
@@ -95,27 +97,116 @@ func _load_pieces() -> void:
 	_pieces.sort()
 
 
-# --------------------------------------------------------------------------- fundo por zona
+# --------------------------------------------------------------------------- fundo por zona (detalhado)
 
 func _build_background() -> void:
 	var zone := str(_info.get("zone", ""))
-	# Cor de fundo diferente por zona (mesma paleta da UI).
-	var bg_color := Color("1a1c2c")
+	# Cor de fundo base por zona (paleta escura com contraste).
+	var bg := Color("1a1c2c")
 	match zone:
-		"Refúgio": bg_color = Color("1a1c2c")
-		"Bosque dos Sinos": bg_color = Color("1c2c24")
-		"Minas de Vidro": bg_color = Color("1c242c")
-		"Forja Soterrada": bg_color = Color("2c1c1a")
-		"Cidadela Afogada": bg_color = Color("1c242c")
-		"Arquivo das Máscaras": bg_color = Color("241c2c")
-		"Observatório Partido": bg_color = Color("1c1c2c")
-		"Santuário do Eclipse": bg_color = Color("2c1a1c")
-		"Catedral dos Espelhos": bg_color = Color("2c1a24")
-		"Jardim das Espiras": bg_color = Color("1c2c24")
-		"Necrópole dos Relógios": bg_color = Color("2c2c24")
-		"Abismo dos Sussurros": bg_color = Color("1a1a2c")
-	$Background.color = bg_color
-	$ZoneTint.color = Color(WorldState.zone_color(zone), 0.16)
+		"Refúgio": bg = Color("1a1c2c")
+		"Bosque dos Sinos": bg = Color("1c2c24")
+		"Minas de Vidro": bg = Color("1c242c")
+		"Forja Soterrada": bg = Color("2c1c1a")
+		"Cidadela Afogada": bg = Color("1c242c")
+		"Arquivo das Máscaras": bg = Color("241c2c")
+		"Observatório Partido": bg = Color("1c1c2c")
+		"Santuário do Eclipse": bg = Color("2c1a1c")
+		"Catedral dos Espelhos": bg = Color("2c1a24")
+		"Jardim das Espiras": bg = Color("1c2c24")
+		"Necrópole dos Relógios": bg = Color("2c2c24")
+		"Abismo dos Sussurros": bg = Color("1a1a2c")
+	$Background.color = bg
+	_ambient_color = bg
+	$ZoneTint.color = Color(WorldState.zone_color(zone), 0.18)
+
+	# Desenha elementos de fundo estáticos por zona (texturas de ruínas como cenário distante).
+	var count := 6
+	match zone:
+		"Refúgio": count = 8
+		"Bosque dos Sinos": count = 10
+		"Minas de Vidro": count = 8
+		"Forja Soterrada": count = 6
+		"Cidadela Afogada": count = 10
+		"Arquivo das Máscaras": count = 12
+		"Observatório Partido": count = 8
+		"Santuário do Eclipse": count = 4
+		"Catedral dos Espelhos": count = 10
+		"Jardim das Espiras": count = 14
+		"Necrópole dos Relógios": count = 8
+		"Abismo dos Sussurros": count = 4
+
+	for i in count:
+		if _pieces.is_empty():
+			break
+		var texture := load("%s%s" % [RUINS_DIR, _pieces[_rng.randi_range(0, _pieces.size() - 1)]])
+		if texture == null:
+			continue
+		var sprite := Sprite2D.new()
+		sprite.texture = texture
+		# Posiciona nas laterais e topo como cenário distante.
+		var sx := _rng.randf_range(-100.0, WIDTH + 100.0)
+		var sy := _rng.randf_range(-200.0, 200.0)
+		sprite.position = Vector2(sx, sy)
+		sprite.scale = Vector2.ONE * _rng.randf_range(0.6, 1.4)
+		sprite.modulate = Color("566c86", _rng.randf_range(0.15, 0.35))
+		sprite.z_index = -2
+		decor.add_child(sprite)
+
+
+# --------------------------------------------------------------------------- iluminação atmosférica
+
+func _build_lighting() -> void:
+	var zone := str(_info.get("zone", ""))
+	# Luz ambiente suave por zona.
+	var light_color := Color("94b0c2", 0.08)
+	match zone:
+		"Refúgio": light_color = Color("ffcd75", 0.10)
+		"Bosque dos Sinos": light_color = Color("9cc6a8", 0.08)
+		"Minas de Vidro": light_color = Color("b0c0d0", 0.06)
+		"Forja Soterrada": light_color = Color("d5ad79", 0.12)
+		"Cidadela Afogada": light_color = Color("91c3dc", 0.08)
+		"Arquivo das Máscaras": light_color = Color("c0a9df", 0.08)
+		"Observatório Partido": light_color = Color("b7b8ec", 0.08)
+		"Santuário do Eclipse": light_color = Color("d99c91", 0.10)
+		"Catedral dos Espelhos": light_color = Color("e8a8d4", 0.10)
+		"Jardim das Espiras": light_color = Color("a8d4a8", 0.08)
+		"Necrópole dos Relógios": light_color = Color("d4c8a8", 0.06)
+		"Abismo dos Sussurros": light_color = Color("6e6e8e", 0.04)
+
+	var glow := ColorRect.new()
+	glow.color = light_color
+	glow.size = Vector2(WIDTH * 1.2, HEIGHT * 1.2)
+	glow.position = Vector2(-WIDTH * 0.1, -HEIGHT * 0.1)
+	glow.z_index = -1
+	lighting.add_child(glow)
+
+	# Luzes pontuais decorativas (ligueiras, cristais, brasas).
+	var light_count := 4
+	match zone:
+		"Refúgio": light_count = 6
+		"Bosque dos Sinos": light_count = 8
+		"Minas de Vidro": light_count = 6
+		"Forja Soterrada": light_count = 10
+		"Cidadela Afogada": light_count = 6
+		"Arquivo das Máscaras": light_count = 4
+		"Observatório Partido": light_count = 12
+		"Santuário do Eclipse": light_count = 2
+		"Catedral dos Espelhos": light_count = 8
+		"Jardim das Espiras": light_count = 10
+		"Necrópole dos Relógios": light_count = 6
+		"Abismo dos Sussurros": light_count = 2
+
+	for i in light_count:
+		var l := ColorRect.new()
+		var lx := _rng.randf_range(50.0, WIDTH - 50.0)
+		var ly := _rng.randf_range(50.0, HEIGHT - 200.0)
+		var lsize := _rng.randf_range(40.0, 120.0)
+		l.color = light_color
+		l.size = Vector2(lsize, lsize)
+		l.position = Vector2(lx, ly)
+		l.z_index = -1
+		lighting.add_child(l)
 
 
 # --------------------------------------------------------------------------- geometria por layout
@@ -137,7 +228,7 @@ func _build_geometry() -> void:
 		"gate": _build_geometry_gate()
 		_: _build_geometry_standard()
 
-	# Paredes invisíveis nas laterais (sempre).
+	# Paredes invisíveis nas laterais.
 	for x in [12.0, WIDTH - 12.0]:
 		var wall := StaticBody2D.new()
 		wall.position = Vector2(x, HEIGHT / 2)
@@ -169,7 +260,6 @@ func _add_platform_body(x: float, y: float, width: float, height: float = 48.0, 
 
 
 func _build_geometry_standard() -> void:
-	# Chão padrão.
 	var floor := StaticBody2D.new()
 	floor.position = Vector2(WIDTH / 2, FLOOR_Y + 36)
 	var floor_shape := CollisionShape2D.new()
@@ -185,8 +275,6 @@ func _build_geometry_standard() -> void:
 	floor_vis.position = Vector2(-WIDTH / 2, -36)
 	floor.add_child(floor_vis)
 	geometry.add_child(floor)
-
-	# Duas plataformas simples.
 	_add_platform_body(520, 820, 400)
 	_add_platform_body(1000, 700, 360)
 
@@ -207,8 +295,6 @@ func _build_geometry_checkpoint() -> void:
 	floor_vis.position = Vector2(-WIDTH / 2, -36)
 	floor.add_child(floor_vis)
 	geometry.add_child(floor)
-
-	# Plataforma elevada ao redor do altar.
 	_add_platform_body(300, 880, 500)
 	_add_platform_body(1120, 860, 500)
 
@@ -229,8 +315,6 @@ func _build_geometry_platforming() -> void:
 	floor_vis.position = Vector2(-WIDTH / 2, -36)
 	floor.add_child(floor_vis)
 	geometry.add_child(floor)
-
-	# Escadaria de plataformas subindo para a direita.
 	var px := 300.0
 	var py := 900.0
 	for i in 6:
@@ -255,8 +339,6 @@ func _build_geometry_traversal() -> void:
 	floor_vis.position = Vector2(-WIDTH / 2, -36)
 	floor.add_child(floor_vis)
 	geometry.add_child(floor)
-
-	# Plataformas suspensas longas (travessia aérea).
 	_add_platform_body(400, 760, 560)
 	_add_platform_body(1080, 620, 480)
 
@@ -277,8 +359,6 @@ func _build_geometry_traversal_risk() -> void:
 	floor_vis.position = Vector2(-WIDTH / 2, -36)
 	floor.add_child(floor_vis)
 	geometry.add_child(floor)
-
-	# Plataformas pequenas e distantes — risco de queda.
 	_add_platform_body(420, 840, 200)
 	_add_platform_body(720, 720, 180)
 	_add_platform_body(1040, 600, 200)
@@ -301,8 +381,6 @@ func _build_geometry_combat() -> void:
 	floor_vis.position = Vector2(-WIDTH / 2, -36)
 	floor.add_child(floor_vis)
 	geometry.add_child(floor)
-
-	# Duas plataformas baixas para manobras de combate.
 	_add_platform_body(500, 900, 420)
 	_add_platform_body(1000, 880, 420)
 
@@ -323,8 +401,6 @@ func _build_geometry_combat_env() -> void:
 	floor_vis.position = Vector2(-WIDTH / 2, -36)
 	floor.add_child(floor_vis)
 	geometry.add_child(floor)
-
-	# Plataformas em níveis diferentes com perigo ambiental.
 	_add_platform_body(380, 860, 360)
 	_add_platform_body(820, 740, 400)
 	_add_platform_body(1260, 820, 340)
@@ -346,8 +422,6 @@ func _build_geometry_water() -> void:
 	floor_vis.position = Vector2(-WIDTH / 2, -36)
 	floor.add_child(floor_vis)
 	geometry.add_child(floor)
-
-	# Plataformas sobre a água (nível mais alto).
 	_add_platform_body(450, 780, 400)
 	_add_platform_body(950, 700, 400)
 	_add_platform_body(1450, 780, 360)
@@ -369,8 +443,6 @@ func _build_geometry_stealth() -> void:
 	floor_vis.position = Vector2(-WIDTH / 2, -36)
 	floor.add_child(floor_vis)
 	geometry.add_child(floor)
-
-	# Plataformas baixas cobertas por decoração alta (escondites).
 	_add_platform_body(400, 880, 300)
 	_add_platform_body(900, 860, 300)
 	_add_platform_body(1400, 880, 300)
@@ -392,8 +464,6 @@ func _build_geometry_puzzle() -> void:
 	floor_vis.position = Vector2(-WIDTH / 2, -36)
 	floor.add_child(floor_vis)
 	geometry.add_child(floor)
-
-	# Plataformas dispostas para puzzle (simetria ou sequência).
 	_add_platform_body(480, 840, 280)
 	_add_platform_body(860, 760, 280)
 	_add_platform_body(1240, 840, 280)
@@ -416,8 +486,6 @@ func _build_geometry_secret() -> void:
 	floor_vis.position = Vector2(-WIDTH / 2, -36)
 	floor.add_child(floor_vis)
 	geometry.add_child(floor)
-
-	# Uma única plataforma central com o segredo no topo.
 	_add_platform_body(800, 820, 320)
 	_add_platform_body(800, 620, 200)
 
@@ -438,8 +506,6 @@ func _build_geometry_boss() -> void:
 	floor_vis.position = Vector2(-WIDTH / 2, -36)
 	floor.add_child(floor_vis)
 	geometry.add_child(floor)
-
-	# Arena de chefe: chão largo, duas plataformas laterais baixas.
 	_add_platform_body(300, 920, 400)
 	_add_platform_body(1220, 920, 400)
 
@@ -460,12 +526,10 @@ func _build_geometry_gate() -> void:
 	floor_vis.position = Vector2(-WIDTH / 2, -36)
 	floor.add_child(floor_vis)
 	geometry.add_child(floor)
-
-	# Plataforma ao redor do portal central.
 	_add_platform_body(640, 900, 640)
 
 
-# --------------------------------------------------------------------------- decoração por zona
+# --------------------------------------------------------------------------- decoração temática por zona
 
 func _build_decor() -> void:
 	var zone := str(_info.get("zone", ""))
@@ -492,13 +556,11 @@ func _build_decor() -> void:
 			continue
 		var sprite := Sprite2D.new()
 		sprite.texture = texture
-		# Posiciona fora do chão para não bloquear o jogador.
 		var sx := _rng.randf_range(60.0, WIDTH - 60.0)
-		var sy := FLOOR_Y - _rng.randf_range(0.0, 60.0)
+		var sy := FLOOR_Y - _rng.randf_range(0.0, 80.0)
 		sprite.position = Vector2(sx, sy)
 		sprite.scale = Vector2.ONE * _rng.randf_range(0.3, 0.9)
 		sprite.scale.x *= -1.0 if _rng.randf() < 0.5 else 1.0
-		# Modulação por zona.
 		var mod := Color("566c86")
 		match zone:
 			"Forja Soterrada": mod = Color("d5ad79")
@@ -578,7 +640,6 @@ func _add_door(connection: Dictionary, side: String, index: int) -> void:
 	label.add_theme_font_size_override("font_size", 24)
 	door.add_child(label)
 
-	# Se a porta leva a um chefe, avisa na cor.
 	if boss:
 		label.text = "CHEFE: %s" % target_name
 		label.add_theme_color_override("font_color", Color("b13e53"))
@@ -589,11 +650,10 @@ func _add_door(connection: Dictionary, side: String, index: int) -> void:
 
 func _on_door_entered(body: Node2D, target: String) -> void:
 	if body is Player and body.is_multiplayer_authority():
-		# Verifica se a rota está trancada.
 		for edge in WorldState.edges:
 			if edge.from == WorldState.current_room and edge.to == target:
 				if WorldState.is_connection_locked(edge):
-					return  # não deixa passar
+					return
 				break
 		WorldState.travel(target)
 
@@ -647,10 +707,8 @@ func _build_enemy_encounter(enemy_id: String) -> void:
 	var scene_path := "res://scenes/enemies/%s.tscn" % enemy_id
 	var scene := load(scene_path)
 	if scene == null:
-		# Fallback: dummy genérico.
 		scene = DUMMY_SCENE
 	var enemy := scene.instantiate()
-	# Posiciona conforme o layout.
 	var layout := str(_info.get("layout", "standard"))
 	match layout:
 		"combat": enemy.position = Vector2(1400, FLOOR_Y)
@@ -661,7 +719,6 @@ func _build_enemy_encounter(enemy_id: String) -> void:
 		"traversal": enemy.position = Vector2(1200, FLOOR_Y)
 		"traversal_risk": enemy.position = Vector2(1300, FLOOR_Y)
 		_: enemy.position = Vector2(1350, FLOOR_Y)
-	# Chefes ficam maiores.
 	if _info.get("type", "") == "boss":
 		enemy.scale = Vector2(1.5, 1.5)
 	add_child(enemy)
@@ -679,7 +736,6 @@ func _build_boss_encounter() -> void:
 		boss.scale = Vector2(1.8, 1.8)
 		add_child(boss)
 	else:
-		# Sem chefe definido: dummy reforçado.
 		var dummy := DUMMY_SCENE.instantiate()
 		dummy.position = Vector2(1450, FLOOR_Y)
 		dummy.scale = Vector2(1.6, 1.6)
@@ -688,7 +744,6 @@ func _build_boss_encounter() -> void:
 
 
 func _build_gate_encounter() -> void:
-	# Portal visual no centro da sala (só abre com todos os chefes mortos).
 	var portal := ColorRect.new()
 	portal.color = Color("b7b8ec")
 	portal.size = Vector2(60, 200)
