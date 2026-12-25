@@ -98,7 +98,7 @@ func is_connection_locked(edge: Dictionary) -> bool:
 	# Uma rota locked se destina a uma zona nova: só libera depois de derrotar
 	# o chefe da zona anterior. Verificamos se há algum chefe não derrotado
 	# nas salas entre a atual e o destino.
-	target_room := room(edge.to)
+	var target_room: Dictionary = room(edge.to)
 	if target_room.has("boss") and target_room.boss:
 		return not bosses_defeated.has(target_room.boss)
 	return true  # por segurança, trancado se não souber
@@ -108,7 +108,7 @@ func is_connection_locked(edge: Dictionary) -> bool:
 func remaining_bosses() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	for boss_id in BOSS_ROOMS.keys():
-		var boss_room := BOSS_ROOMS[boss_id]
+		var boss_room: String = BOSS_ROOMS[boss_id]
 		if not bosses_defeated.has(boss_id):
 			result.append({"boss": boss_id, "room": boss_room, "room_data": room(boss_room)})
 	return result
