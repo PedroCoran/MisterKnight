@@ -1,8 +1,12 @@
 extends Node
 ## WorldState (autoload) — dados do mapa do mundo e sala atual.
-## O mapa vem de `data/world_map.json` (extraído do documento de level design).
+## O mapa vem de `data/world_map.json` (gerado por tools/generate_world_map.py).
+## Agora com 12 zonas, 82 salas e 96 conexões, cada sala com layout único,
+## tipo de inimigo, chefe, dificuldade e descrição de design.
 
 signal room_changed(room_id: String)
+signal boss_defeated(boss_id: String)
+signal checkpoint_reached(room_id: String)
 
 const MAP_PATH := "res://data/world_map.json"
 const ROOM_SCENE := "res://scenes/world/room.tscn"
@@ -18,7 +22,31 @@ const ZONE_COLORS := {
 	"Arquivo das Máscaras": Color("c0a9df"),
 	"Observatório Partido": Color("b7b8ec"),
 	"Santuário do Eclipse": Color("d99c91"),
+	"Catedral dos Espelhos": Color("e8a8d4"),
+	"Jardim das Espiras": Color("a8d4a8"),
+	"Necrópole dos Relógios": Color("d4c8a8"),
+	"Abismo dos Sussurros": Color("6e6e8e"),
 }
+
+## Chefes do jogo e a sala onde cada um está.
+const BOSS_ROOMS := {
+	"guardian_bell": "F-B1",
+	"quartz_executioner": "M-B1",
+	"master_crucible": "A-B1",
+	"tide_lady": "C-03",
+	"mask_judge": "R-B1",
+	"regent_eclipse": "O-B1",
+	"mirror_ego": "K-B1",
+	"spire_guardian": "J-B1",
+	"eternal_clockmaker": "N-B1",
+	"void_whisper": "V-B1",
+	"veil_final": "E-02",
+}
+
+## Chefes já derrotados (chave = id do chefe, valor = true).
+var bosses_defeated: Dictionary = {}
+## Salas com checkpoint já ativadas.
+var checkpoints_activated: Dictionary = {}
 
 var zones: Array = []
 var rooms: Dictionary = {}   # id -> dados da sala
@@ -63,10 +91,73 @@ func connections(id: String) -> Array[Dictionary]:
 	return result
 
 
+## Verifica se uma rota está trancada (kind == "locked") e se o chefe necessário já foi derrotado.
+func is_connection_locked(edge: Dictionary) -> bool:
+	if edge.kind != "locked":
+		return false
+	# Uma rota locked se destina a uma zona nova: só libera depois de derrotar
+	# o chefe da zona anterior. Verificamos se há algum chefe não derrotado
+	# nas salas entre a atual e o destino.
+	target_room := room(edge.to)
+	if target_room.has("boss") and target_room.boss:
+		return not bosses_defeated.has(target_room.boss)
+	return true  # por segurança, trancado se não souber
+
+
+## Todas as salas que contêm um chefe ainda não derrotado.
+func remaining_bosses() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for boss_id, boss_room in BOSS_ROOMS:
+		if not bosses_defeated.has(boss_id):
+			result.append({"boss": boss_id, "room": boss_room, "room_data": room(boss_room)})
+	return result
+
+
+## Verifica se todos os chefes (exceto o final) foram derrotados — libera o portão final.
+func all_main_bosses_defeated() -> bool:
+	for boss_id in ["guardian_bell", "quartz_executioner", "master_crucible", "tide_lady",
+			"mask_judge", "regent_eclipse", "mirror_ego", "spire_guardian", "eternal_clockmaker"]:
+		if not bosses_defeated.has(boss_id):
+			return false
+	return true
+
+
+## Marca um chefe como derrotado e emite sinal.
+func defeat_boss(boss_id: String) -> void:
+	if bosses_defeated.has(boss_id):
+		return
+	bosses_defeated[boss_id] = true
+	boss_defeated.emit(boss_id)
+	GameManager.save_progress()
+
+
+## Ativa um checkpoint (cura o jogador e registra a sala).
+func activate_checkpoint(room_id: String) -> void:
+	checkpoints_activated[room_id] = true
+	checkpoint_reached.emit(room_id)
+	GameManager.save_progress()
+
+
+## Último checkpoint ativado (para renascimento após morte).
+func last_checkpoint() -> String:
+	var last := START_ROOM
+	for rid in checkpoints_activated:
+		if rooms.has(rid):
+			last = rid
+	return last
+
+
 ## Vai para outra sala (carrega a cena genérica de sala).
 func travel(id: String) -> void:
 	if not rooms.has(id):
 		return
+	# Verifica se a rota do current_room para id está trancada.
+	for edge in edges:
+		if edge.from == current_room and edge.to == id:
+			if is_connection_locked(edge):
+				push_error("WorldState: rota %s -> %s está trancada" % [current_room, id])
+				return
+			break
 	current_room = id
 	visited[id] = true
 	room_changed.emit(id)

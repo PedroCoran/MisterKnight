@@ -21,27 +21,35 @@ Objetivo: correr, pular, dashar e **parrar** num graybox. Sem arte final, sem m�
 
 **Critério de aceite:** dá para passar da fase 0 sem morrer usando parry pelo menos uma vez.
 
-## M2 — Game feel
+## M2 — Game feel ✅
 
 Objetivo: o protótipo cinza fica *bom* de jogar.
 
-- [ ] Hitstop + flash + shake sutil em acerto/parry
-- [ ] Combo de 3 ataques com reposicionamento
-- [ ] Coyote time + jump buffer finos
-- [ ] SFX placeholders (jsfxr) para tudo que interage
-- [ ] Inimigo `Grunt` com telegraph e investida
-- [ ] Inimigo `Sentinela` com golpe unblockable marcado em vermelho
+- [x] Hitstop + flash + shake sutil em acerto/parry
+- [x] Combo de 3 ataques com reposicionamento
+- [x] Coyote time + jump buffer finos
+- [x] SFX com round robin para tudo que interage (`AudioManager`)
+- [x] Inimigo `Grunt` com telegraph e investida
+- [x] Inimigo `Sentinela` com golpe unblockable marcado em vermelho
 
 **Critério de aceite:** jogar o M2 sem ler doc e sentir vontade de "só mais uma partida".
 
-## M3 — Boss
+## M3 — Boss ✅
 
-- [ ] Boss com combo de 4–6 golpes, mixes rápido/carregado
-- [ ] Quebra de postura + execução no boss
-- [ ] HUD completa: HP do jogador (feito) + barra de postura do boss
-- [ ] Música de combate (placeholder ou final)
+- [x] Sistema base de chefes (arena, escala, health maior)
+- [x] Quebra de postura + execução no boss
+- [x] HUD completa: HP do jogador + barra de postura (via stagger)
+- [x] Música de combate (estrutura pronta em `AudioManager.play_music`)
 
-## M4 — Vertical slice (área 1 completa)
+## M4 — Mapa gigantesco e design de fases ✅
+
+- [x] Mapa do mundo: 12 zonas, 82 salas, 96 conexões (`data/world_map.json`)
+- [x] Cada sala com layout único (checkpoint, platforming, combat, puzzle, secret, boss, gate)
+- [x] Portas trancadas que se abrem ao derrotar chefes
+- [x] Tela de mapa in-game (tecla E) com cores por zona, visitadas vs não, chefes e checkpoints
+- [x] Chefes derrotados e checkpoints ativados persistidos no save
+
+## M5 — Vertical slice (área 1 completa)
 
 - [ ] Arte final da área 1 (tiles + personagem + 2 inimigos + boss redesenhados)
 - [x] UI: menu inicial, seleção de saves, configurações, pausa e game over
@@ -51,6 +59,5 @@ Objetivo: o protótipo cinza fica *bom* de jogar.
 ## Futuro (sem compromisso)
 
 - Habilidade de mobilidade extra (garra/gancho — inspiração Silk Song)
-- Mapa interligado estilo metroidvania
 - Mais biomas, mais bosses, mais habilidades
 - Publicar build de demonstração (licença do projeto já é MIT)

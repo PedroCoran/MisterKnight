@@ -1,11 +1,36 @@
 extends Node
-## AudioManager — SFX com pool de players (autoload).
-## M1: sem assets de áudio ainda; a interface já está pronta para uso.
-## Também garante os buses Music/SFX usados pelas configurações de volume.
+## AudioManager — SFX com pool de players + PADRÃO ROUND ROBIN (autoload).
+##
+## ROUND ROBIN: todo tipo de SFX (ex.: "parry", "attack", "hurt") pode ter
+## várias variantes (parry_01, parry_02, parry_03 ...). O AudioManager mantém
+## um índice por tipo e avança a cada chamada, tocando uma variante diferente
+## a cada vez. Isso evita o efeito "metralhadora" de o mesmo som se repetir
+## idêntico em sequência (golpes rápidos, passos, parries).
+##
+## Uso:
+##   AudioManager.play_sfx("parry")           -> toca parry_01, depois parry_02, depois parry_03, volta ao 01...
+##   AudioManager.play_sfx("parry", force=2)  -> força a variante 2 (índice baseado em 1)
+##   AudioManager.play_sfx_random("parry")    -> variante aleatória (ignora o round robin)
+##
+## M2: assets de áudio em assets/audio/sfx/ (nome padrão: <tipo>_NN.wav, ex.: parry_01.wav).
+## Os .import devem ser commitados junto com os assets.
 
-const SFX_POOL_SIZE := 8
+const SFX_POOL_SIZE := 12
+
+## Diretório base dos SFX.
+const SFX_DIR := "res://assets/audio/sfx/"
+## Extensão dos arquivos de áudio.
+const SFX_EXT := ".wav"
+## Número máximo de variantes por tipo (busca _01 .. _NN até não encontrar mais).
+const MAX_VARIANTS := 8
 
 var _pool: Array[AudioStreamPlayer] = []
+## Índice atual de round robin por tipo de SFX (ex.: {"parry": 0, "attack": 1}).
+var _rr_index: Dictionary = {}
+## Cache de streams já carregados por tipo (ex.: {"parry": [stream01, stream02, ...]}).
+var _streams_cache: Dictionary = {}
+
+signal sfx_played(type: String, variant: int)
 
 
 func _ready() -> void:
@@ -17,7 +42,7 @@ func _ready() -> void:
 		_pool.append(player)
 
 
-## Cria os buses Music/SFX se não existirem (idempotente; o layout padrão só tem Master).
+## Cria os buses Music/SFX se não existirem (idempotente).
 func ensure_buses() -> void:
 	for bus_name in ["Music", "SFX"]:
 		if AudioServer.get_bus_index(bus_name) >= 0:
@@ -28,14 +53,145 @@ func ensure_buses() -> void:
 		AudioServer.set_bus_send(index, "Master")
 
 
-func play_sfx(stream: AudioStream) -> void:
+## Retorna a lista de streams de um tipo de SFX, carregando do disco na primeira vez.
+func _variants(type: String) -> Array[AudioStream]:
+	if _streams_cache.has(type):
+		return _streams_cache[type]
+
+	var variants: Array[AudioStream] = []
+	for n in range(1, MAX_VARIANTS + 1):
+		var path := "%s%s_%02d%s" % [SFX_DIR, type, n, SFX_EXT]
+		if not FileAccess.file_exists(path):
+			break
+		var stream: AudioStream = load(path)
+		if stream != null:
+			variants.append(stream)
+
+	# Se não encontrou nenhuma variante, tenta o arquivo sem número (<type>.wav) como fallback.
+	if variants.is_empty():
+		var fallback := "%s%s%s" % [SFX_DIR, type, SFX_EXT]
+		if FileAccess.file_exists(fallback):
+			var stream := load(fallback)
+			if stream != null:
+				variants.append(stream)
+
+	_streams_cache[type] = variants
+	return variants
+
+
+## Toca um SFX usando round robin. Avança o índice do tipo para a próxima variante.
+## Se `force` for informado (1-based), toca aquela variante específica e define o índice.
+func play_sfx(type: String, force: int = -1, volume_scale: float = 1.0, pitch_scale: float = 1.0) -> void:
+	var variants := _variants(type)
+	if variants.is_empty():
+		push_warning("AudioManager: sem variantes de SFX para '%s' em %s" % [type, SFX_DIR])
+		return
+
+	var idx: int
+	if force > 0:
+		idx = clamp(force - 1, 0, variants.size() - 1)
+		_rr_index[type] = idx  # define o índice para a próxima chamada normal continuar daqui
+	else:
+		var current := _rr_index.get(type, 0)
+		idx = clamp(current, 0, variants.size() - 1)
+		# avança para a próxima (round robin)
+		_rr_index[type] = (idx + 1) % variants.size()
+
+	_play_stream(variants[idx], volume_scale, pitch_scale)
+	sfx_played.emit(type, idx + 1)
+
+
+## Toca uma variante aleatória do tipo (ignora o round robin).
+func play_sfx_random(type: String, volume_scale: float = 1.0, pitch_scale: float = 1.0) -> void:
+	var variants := _variants(type)
+	if variants.is_empty():
+		push_warning("AudioManager: sem variantes de SFX para '%s'" % type)
+		return
+	var idx := randi_range(0, variants.size() - 1)
+	_play_stream(variants[idx], volume_scale, pitch_scale)
+	sfx_played.emit(type, idx + 1)
+
+
+## Toca um stream direto (usado internamente e por outros sistemas).
+func play_stream(stream: AudioStream, volume_scale: float = 1.0, pitch_scale: float = 1.0) -> void:
 	if stream == null:
 		return
+	_play_stream(stream, volume_scale, pitch_scale)
+
+
+func _play_stream(stream: AudioStream, volume_scale: float, pitch_scale: float) -> void:
 	for player in _pool:
 		if not player.playing:
 			player.stream = stream
+			player.volume_scale = volume_scale
+			player.pitch_scale = pitch_scale
 			player.play()
 			return
-	# Pool cheio: reaproveita o primeiro (SFX mais antigos são os menos importantes)
-	_pool[0].stream = stream
-	_pool[0].play()
+	# Pool cheio: reaproveita o player mais antigo (menos importante).
+	var player := _pool[0]
+	player.stream = stream
+	player.volume_scale = volume_scale
+	player.pitch_scale = pitch_scale
+	player.play()
+
+
+## Reinicia o índice de round robin de um tipo (ou de todos, se omitido).
+func reset_rr(type: String = "") -> void:
+	if type == "":
+		_rr_index.clear()
+	elif _rr_index.has(type):
+		_rr_index.erase(type)
+
+
+## Toca música no bus Music (loopável).
+func play_music(stream: AudioStream, volume_scale: float = 1.0) -> void:
+	var index := AudioServer.get_bus_index("Music")
+	if index < 0:
+		ensure_buses()
+		index = AudioServer.get_bus_index("Music")
+	# Para música antiga e toca a nova no bus Music.
+	var player: AudioStreamPlayer
+	# Procura um player dedicado de música já existente; senão cria.
+	for child in get_children():
+		if child is AudioStreamPlayer and child.bus == "Music" and child.has_meta("_music_player"):
+			player = child
+			break
+	if player == null:
+		player = AudioStreamPlayer.new()
+		player.bus = "Music"
+		player.set_meta("_music_player", true)
+		add_child(player)
+	player.stream = stream
+	player.volume_scale = volume_scale
+	player.play()
+
+
+func stop_music() -> void:
+	for child in get_children():
+		if child is AudioStreamPlayer and child.has_meta("_music_player"):
+			player.stop()
+
+
+## Aplica o volume salvo do bus SFX (chamado pelo GameManager).
+func set_sfx_volume(value: float) -> void:
+	_set_bus_volume("SFX", value)
+
+
+func set_music_volume(value: float) -> void:
+	_set_bus_volume("Music", value)
+
+
+func _set_bus_volume(bus_name: String, value: float) -> void:
+	var index := AudioServer.get_bus_index(bus_name)
+	if index < 0:
+		return
+	if value <= 0.0:
+		AudioServer.set_bus_mute(index, true)
+	else:
+		AudioServer.set_bus_mute(index, false)
+		AudioServer.set_bus_volume_db(index, linear_to_db(clampf(value, 0.0, 100.0) / 100.0))
+
+
+## Quantas variantes estão carregadas para um tipo (útil para UI/depuracao).
+func variant_count(type: String) -> int:
+	return _variants(type).size()

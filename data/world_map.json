@@ -7,18 +7,29 @@
     "Cidadela Afogada",
     "Arquivo das Máscaras",
     "Observatório Partido",
-    "Santuário do Eclipse"
+    "Santuário do Eclipse",
+    "Catedral dos Espelhos",
+    "Jardim das Espiras",
+    "Necrópole dos Relógios",
+    "Abismo dos Sussurros"
   ],
   "rooms": [
     {
       "id": "HUB-01",
       "name": "Refúgio da Lanterna",
-      "short": "Refúgio",
+      "short": "Lanterna",
       "x": 760,
       "y": 505,
       "type": "checkpoint",
       "zone": "Refúgio",
-      "kind": "Checkpoint"
+      "kind": "Checkpoint",
+      "difficulty": 0,
+      "has_enemy": false,
+      "has_checkpoint": true,
+      "layout": "checkpoint",
+      "enemy": null,
+      "boss": null,
+      "description": "Início da jornada. Lanterna acesa, vigias descansam."
     },
     {
       "id": "HUB-02",
@@ -28,377 +39,1374 @@
       "y": 445,
       "type": "room",
       "zone": "Refúgio",
-      "kind": "Sala de ligação"
+      "kind": "Travessia",
+      "difficulty": 2,
+      "has_enemy": false,
+      "has_checkpoint": false,
+      "layout": "traversal",
+      "enemy": null,
+      "boss": null,
+      "description": "Dois caminhos se abrem: floresta ou minas."
     },
     {
-      "id": "F-01",
+      "id": "HUB-03",
+      "name": "Jardim das Lâmpadas",
+      "short": "Lâmpadas",
+      "x": 490,
+      "y": 380,
+      "type": "checkpoint",
+      "zone": "Refúgio",
+      "kind": "Checkpoint",
+      "difficulty": 0,
+      "has_enemy": false,
+      "has_checkpoint": true,
+      "layout": "checkpoint",
+      "enemy": null,
+      "boss": null,
+      "description": "Lâmpadas antigas ainda queimam sem óleo visível."
+    },
+    {
+      "id": "HUB-04",
+      "name": "Cripta dos Fundadores",
+      "short": "Fundadores",
+      "x": 360,
+      "y": 320,
+      "type": "secret",
+      "zone": "Refúgio",
+      "kind": "Segredo S01",
+      "difficulty": 2,
+      "has_enemy": false,
+      "has_checkpoint": false,
+      "layout": "secret",
+      "enemy": null,
+      "boss": null,
+      "description": "Estátuas de cavaleiros esquecidos guardam a entrada."
+    },
+    {
+      "id": "HUB-05",
+      "name": "Escadaria do Eco",
+      "short": "Eco",
+      "x": 700,
+      "y": 330,
+      "type": "room",
+      "zone": "Refúgio",
+      "kind": "Plataforma / tutorial",
+      "difficulty": 1,
+      "has_enemy": false,
+      "has_checkpoint": false,
+      "layout": "platforming",
+      "enemy": null,
+      "boss": null,
+      "description": "Degraus de pedra ecoam cada passo. Primeiro pulo."
+    },
+    {
+      "id": "B-06",
       "name": "Trilha das Raízes",
       "short": "Raízes",
       "x": 185,
       "y": 220,
       "type": "room",
       "zone": "Bosque dos Sinos",
-      "kind": "Plataforma / tutorial"
+      "kind": "Plataforma / tutorial",
+      "difficulty": 1,
+      "has_enemy": false,
+      "has_checkpoint": false,
+      "layout": "platforming",
+      "enemy": null,
+      "boss": null,
+      "description": "Raízes gigantes formam plataformas naturais."
     },
     {
-      "id": "F-02",
+      "id": "B-07",
       "name": "Clareira dos Sinos",
       "short": "Clareira",
       "x": 365,
       "y": 175,
       "type": "puzzle",
       "zone": "Bosque dos Sinos",
-      "kind": "Puzzle P01"
+      "kind": "Puzzle P01",
+      "difficulty": 2,
+      "has_enemy": false,
+      "has_checkpoint": false,
+      "layout": "puzzle",
+      "enemy": null,
+      "boss": null,
+      "description": "Sinos de vento tocam sozinhos quando o vento passa."
     },
     {
-      "id": "F-03",
+      "id": "B-08",
       "name": "Passarela Suspensa",
       "short": "Passarela",
       "x": 495,
       "y": 275,
       "type": "room",
       "zone": "Bosque dos Sinos",
-      "kind": "Travessia"
+      "kind": "Travessia",
+      "difficulty": 2,
+      "has_enemy": false,
+      "has_checkpoint": false,
+      "layout": "traversal",
+      "enemy": null,
+      "boss": null,
+      "description": "Ponte de corda sobre um desfiladeiro de neblina."
     },
     {
-      "id": "F-B1",
+      "id": "B-09",
       "name": "Campanário Oco",
       "short": "Guardião do Sino",
       "x": 315,
       "y": 315,
       "type": "boss",
       "zone": "Bosque dos Sinos",
-      "kind": "Chefe B01"
+      "kind": "Chefe B01",
+      "difficulty": 6,
+      "has_enemy": true,
+      "has_checkpoint": false,
+      "layout": "boss",
+      "enemy": null,
+      "boss": "guardian_bell",
+      "description": "O sino não toca há séculos. Algo guarda o campanário."
     },
     {
-      "id": "F-S1",
+      "id": "B-10",
       "name": "Ninho das Lanternas",
       "short": "Ninho secreto",
       "x": 105,
       "y": 330,
       "type": "secret",
       "zone": "Bosque dos Sinos",
-      "kind": "Segredo S01"
+      "kind": "Segredo S01",
+      "difficulty": 2,
+      "has_enemy": false,
+      "has_checkpoint": false,
+      "layout": "secret",
+      "enemy": null,
+      "boss": null,
+      "description": "Lanterna pendurada em cada galho. Luz que não apaga."
     },
     {
-      "id": "F-CP",
+      "id": "B-11",
       "name": "Raiz do Retorno",
       "short": "Checkpoint",
       "x": 510,
       "y": 360,
       "type": "checkpoint",
       "zone": "Bosque dos Sinos",
-      "kind": "Checkpoint"
+      "kind": "Checkpoint",
+      "difficulty": 0,
+      "has_enemy": false,
+      "has_checkpoint": true,
+      "layout": "checkpoint",
+      "enemy": null,
+      "boss": null,
+      "description": "Uma raiz enorme curva para cima como um braço de pedra."
     },
     {
-      "id": "M-01",
+      "id": "B-12",
+      "name": "Bosque Sombrio",
+      "short": "Sombrio",
+      "x": 255,
+      "y": 145,
+      "type": "room",
+      "zone": "Bosque dos Sinos",
+      "kind": "Exploração / combate",
+      "difficulty": 3,
+      "has_enemy": true,
+      "has_checkpoint": false,
+      "layout": "combat",
+      "enemy": "sentinela",
+      "boss": null,
+      "description": "Árvores retorcidas. Grunts espreitam entre os troncos."
+    },
+    {
+      "id": "B-13",
+      "name": "Ponte dos Sinos",
+      "short": "Ponte dos Sinos",
+      "x": 410,
+      "y": 210,
+      "type": "room",
+      "zone": "Bosque dos Sinos",
+      "kind": "Travessia",
+      "difficulty": 2,
+      "has_enemy": false,
+      "has_checkpoint": false,
+      "layout": "traversal",
+      "enemy": null,
+      "boss": null,
+      "description": "Sinos antigos pendem da ponte. Cada passo faz um tocar."
+    },
+    {
+      "id": "M-14",
       "name": "Galeria de Quartzo",
       "short": "Quartzo",
       "x": 160,
       "y": 555,
       "type": "room",
       "zone": "Minas de Vidro",
-      "kind": "Exploração / combate"
+      "kind": "Exploração / combate",
+      "difficulty": 3,
+      "has_enemy": true,
+      "has_checkpoint": false,
+      "layout": "combat",
+      "enemy": "grunt",
+      "boss": null,
+      "description": "Paredes de quartzo translúcido refletem o cavaleiro."
     },
     {
-      "id": "M-02",
+      "id": "M-15",
       "name": "Câmara dos Contrapesos",
       "short": "Contrapesos",
       "x": 345,
       "y": 520,
       "type": "puzzle",
       "zone": "Minas de Vidro",
-      "kind": "Puzzle P02"
+      "kind": "Puzzle P02",
+      "difficulty": 3,
+      "has_enemy": false,
+      "has_checkpoint": false,
+      "layout": "puzzle",
+      "enemy": null,
+      "boss": null,
+      "description": "Pedras gigantes equilibradas em alavancas de ferro."
     },
     {
-      "id": "M-03",
+      "id": "M-16",
       "name": "Poço das Lâminas",
       "short": "Poço",
       "x": 430,
       "y": 650,
       "type": "room",
       "zone": "Minas de Vidro",
-      "kind": "Travessia de risco"
+      "kind": "Travessia de risco",
+      "difficulty": 3,
+      "has_enemy": false,
+      "has_checkpoint": false,
+      "layout": "traversal_risk",
+      "enemy": null,
+      "boss": null,
+      "description": "Lâminas de vidro pendem do teto. Não encoste."
     },
     {
-      "id": "M-B1",
+      "id": "M-17",
       "name": "Câmara do Carrasco",
       "short": "Carrasco de Quartzo",
       "x": 235,
       "y": 710,
       "type": "boss",
       "zone": "Minas de Vidro",
-      "kind": "Chefe B02"
+      "kind": "Chefe B02",
+      "difficulty": 7,
+      "has_enemy": true,
+      "has_checkpoint": false,
+      "layout": "boss",
+      "enemy": null,
+      "boss": "quartz_executioner",
+      "description": "O carrasco usa uma lâmina de quartzo que reflete golpes."
     },
     {
-      "id": "M-S1",
+      "id": "M-18",
       "name": "Veio Opalino",
       "short": "Veio secreto",
       "x": 85,
       "y": 690,
       "type": "secret",
       "zone": "Minas de Vidro",
-      "kind": "Segredo S02"
+      "kind": "Segredo S02",
+      "difficulty": 3,
+      "has_enemy": false,
+      "has_checkpoint": false,
+      "layout": "secret",
+      "enemy": null,
+      "boss": null,
+      "description": "Opala brilha sozinha no escuro. Pedra que guarda memórias."
     },
     {
-      "id": "M-CP",
+      "id": "M-19",
       "name": "Elevador Quebrado",
       "short": "Checkpoint",
       "x": 465,
       "y": 460,
       "type": "checkpoint",
       "zone": "Minas de Vidro",
-      "kind": "Checkpoint"
+      "kind": "Checkpoint",
+      "difficulty": 0,
+      "has_enemy": false,
+      "has_checkpoint": true,
+      "layout": "checkpoint",
+      "enemy": null,
+      "boss": null,
+      "description": "Elevador de ferro preso no meio do poço. Ainda funciona."
     },
     {
-      "id": "A-01",
+      "id": "M-20",
+      "name": "Catedral de Cristal",
+      "short": "Cristal",
+      "x": 520,
+      "y": 590,
+      "type": "room",
+      "zone": "Minas de Vidro",
+      "kind": "Exploração / combate",
+      "difficulty": 3,
+      "has_enemy": true,
+      "has_checkpoint": false,
+      "layout": "combat",
+      "enemy": "grunt",
+      "boss": null,
+      "description": "Cristais gigantes formam uma câmara sagrada de luz."
+    },
+    {
+      "id": "M-21",
+      "name": "Galeria dos Espelhos",
+      "short": "Espelhos",
+      "x": 280,
+      "y": 480,
+      "type": "puzzle",
+      "zone": "Minas de Vidro",
+      "kind": "Puzzle P03",
+      "difficulty": 3,
+      "has_enemy": false,
+      "has_checkpoint": false,
+      "layout": "puzzle",
+      "enemy": null,
+      "boss": null,
+      "description": "Espelhos de vidro mostram versões distorcidas do jogador."
+    },
+    {
+      "id": "F-22",
       "name": "Galeria dos Foles",
       "short": "Foles",
       "x": 570,
       "y": 810,
       "type": "room",
       "zone": "Forja Soterrada",
-      "kind": "Combate / ambiente"
+      "kind": "Combate / ambiente",
+      "difficulty": 3,
+      "has_enemy": true,
+      "has_checkpoint": false,
+      "layout": "combat_env",
+      "enemy": "sentinela",
+      "boss": null,
+      "description": "Foles antigos sopram ar quente constantemente."
     },
     {
-      "id": "A-02",
+      "id": "F-23",
       "name": "Forno dos Três Foles",
       "short": "Três Foles",
       "x": 755,
       "y": 785,
       "type": "puzzle",
       "zone": "Forja Soterrada",
-      "kind": "Puzzle P03"
+      "kind": "Puzzle P03",
+      "difficulty": 3,
+      "has_enemy": false,
+      "has_checkpoint": false,
+      "layout": "puzzle",
+      "enemy": null,
+      "boss": null,
+      "description": "Três fornos devem ser acesos na ordem certa."
     },
     {
-      "id": "A-B1",
+      "id": "F-24",
       "name": "Crisol do Mestre",
       "short": "Mestre do Crisol",
       "x": 420,
       "y": 895,
       "type": "boss",
       "zone": "Forja Soterrada",
-      "kind": "Chefe B03"
+      "kind": "Chefe B03",
+      "difficulty": 7,
+      "has_enemy": true,
+      "has_checkpoint": false,
+      "layout": "boss",
+      "enemy": null,
+      "boss": "master_crucible",
+      "description": "O mestre controla metal derramado com a mente."
     },
     {
-      "id": "A-S1",
+      "id": "F-25",
       "name": "Câmara do Metal Frio",
       "short": "Segredo da Forja",
       "x": 700,
       "y": 965,
       "type": "secret",
       "zone": "Forja Soterrada",
-      "kind": "Segredo S03"
+      "kind": "Segredo S03",
+      "difficulty": 3,
+      "has_enemy": false,
+      "has_checkpoint": false,
+      "layout": "secret",
+      "enemy": null,
+      "boss": null,
+      "description": "Metal que não esquenta nunca, mesmo ao lado do forno."
     },
     {
-      "id": "A-CP",
+      "id": "F-26",
       "name": "Plataforma da Chaminé",
       "short": "Checkpoint",
       "x": 900,
       "y": 945,
       "type": "checkpoint",
       "zone": "Forja Soterrada",
-      "kind": "Checkpoint"
+      "kind": "Checkpoint",
+      "difficulty": 0,
+      "has_enemy": false,
+      "has_checkpoint": true,
+      "layout": "checkpoint",
+      "enemy": null,
+      "boss": null,
+      "description": "Chaminé alta que leva ao céu. Fumaça ainda sobe."
     },
     {
-      "id": "C-01",
+      "id": "F-27",
+      "name": "Fornalha do Abismo",
+      "short": "Abismo",
+      "x": 640,
+      "y": 850,
+      "type": "room",
+      "zone": "Forja Soterrada",
+      "kind": "Combate / ambiente",
+      "difficulty": 3,
+      "has_enemy": true,
+      "has_checkpoint": false,
+      "layout": "combat_env",
+      "enemy": "sentinela",
+      "boss": null,
+      "description": "Lava visível abaixo da plataforma de pedra."
+    },
+    {
+      "id": "F-28",
+      "name": "Galeria das Engrenagens",
+      "short": "Engrenagens",
+      "x": 800,
+      "y": 730,
+      "type": "puzzle",
+      "zone": "Forja Soterrada",
+      "kind": "Puzzle P04",
+      "difficulty": 4,
+      "has_enemy": false,
+      "has_checkpoint": false,
+      "layout": "puzzle",
+      "enemy": null,
+      "boss": null,
+      "description": "Engrenagens de ferro giram sozinhas. Sincronize-as."
+    },
+    {
+      "id": "C-29",
       "name": "Aqueduto Invertido",
       "short": "Aqueduto",
       "x": 1060,
       "y": 500,
       "type": "room",
       "zone": "Cidadela Afogada",
-      "kind": "Exploração / água"
+      "kind": "Exploração / água",
+      "difficulty": 3,
+      "has_enemy": true,
+      "has_checkpoint": false,
+      "layout": "water",
+      "enemy": "drowned_guard",
+      "boss": null,
+      "description": "Água sobe pelas paredes. Nade contra a corrente."
     },
     {
-      "id": "C-02",
+      "id": "C-30",
       "name": "Cisterna das Quatro Comportas",
       "short": "Quatro Comportas",
       "x": 1245,
       "y": 485,
       "type": "puzzle",
       "zone": "Cidadela Afogada",
-      "kind": "Puzzle P04"
+      "kind": "Puzzle P04",
+      "difficulty": 4,
+      "has_enemy": false,
+      "has_checkpoint": false,
+      "layout": "puzzle",
+      "enemy": null,
+      "boss": null,
+      "description": "Quatro comportas controlam o nível da água."
     },
     {
-      "id": "C-03",
+      "id": "C-31",
       "name": "Salão da Maré",
       "short": "Dama das Correntes",
       "x": 1160,
       "y": 685,
       "type": "boss",
       "zone": "Cidadela Afogada",
-      "kind": "Chefe B04"
+      "kind": "Chefe B04",
+      "difficulty": 7,
+      "has_enemy": true,
+      "has_checkpoint": false,
+      "layout": "boss",
+      "enemy": null,
+      "boss": "tide_lady",
+      "description": "A sobe e desce. A Dama das Correntes comanda as marés."
     },
     {
-      "id": "C-S1",
+      "id": "C-32",
       "name": "Sacristia Submersa",
       "short": "Sacristia secreta",
       "x": 1395,
       "y": 425,
       "type": "secret",
       "zone": "Cidadela Afogada",
-      "kind": "Segredo S04"
+      "kind": "Segredo S04",
+      "difficulty": 4,
+      "has_enemy": false,
+      "has_checkpoint": false,
+      "layout": "secret",
+      "enemy": null,
+      "boss": null,
+      "description": "Estátuas de pedra sob a água. O altar ainda acende velas."
     },
     {
-      "id": "C-CP",
+      "id": "C-33",
       "name": "Ponte da Vigília",
       "short": "Checkpoint",
       "x": 1390,
       "y": 635,
       "type": "checkpoint",
       "zone": "Cidadela Afogada",
-      "kind": "Checkpoint"
+      "kind": "Checkpoint",
+      "difficulty": 0,
+      "has_enemy": false,
+      "has_checkpoint": true,
+      "layout": "checkpoint",
+      "enemy": null,
+      "boss": null,
+      "description": "Ponte de pedra sobre águas agitadas. Guarda o caminho adiante."
     },
     {
-      "id": "R-01",
+      "id": "C-34",
+      "name": "Salão dos Corais",
+      "short": "Corais",
+      "x": 1130,
+      "y": 560,
+      "type": "room",
+      "zone": "Cidadela Afogada",
+      "kind": "Exploração / água",
+      "difficulty": 3,
+      "has_enemy": true,
+      "has_checkpoint": false,
+      "layout": "water",
+      "enemy": "water_wraith",
+      "boss": null,
+      "description": "Corais crescem nas ruínas da cidadela. Peixes de pedra nadam."
+    },
+    {
+      "id": "C-35",
+      "name": "Galeria das Marés",
+      "short": "Marés",
+      "x": 1300,
+      "y": 450,
+      "type": "room",
+      "zone": "Cidadela Afogada",
+      "kind": "Travessia",
+      "difficulty": 2,
+      "has_enemy": false,
+      "has_checkpoint": false,
+      "layout": "traversal",
+      "enemy": null,
+      "boss": null,
+      "description": "A maré sobe e desce. Plataformas aparecem e desaparecem."
+    },
+    {
+      "id": "A-36",
       "name": "Galeria dos Retratos",
       "short": "Retratos",
       "x": 1030,
       "y": 870,
       "type": "room",
       "zone": "Arquivo das Máscaras",
-      "kind": "Exploração / stealth"
+      "kind": "Exploração / stealth",
+      "difficulty": 3,
+      "has_enemy": true,
+      "has_checkpoint": false,
+      "layout": "stealth",
+      "enemy": "shadow_mimic",
+      "boss": null,
+      "description": "Retratos observam. Não seja visto pelos olhos pintados."
     },
     {
-      "id": "R-02",
+      "id": "A-37",
       "name": "Corredor das Sombras",
       "short": "Sombras",
       "x": 1220,
       "y": 865,
       "type": "puzzle",
       "zone": "Arquivo das Máscaras",
-      "kind": "Puzzle P05"
+      "kind": "Puzzle P05",
+      "difficulty": 4,
+      "has_enemy": false,
+      "has_checkpoint": false,
+      "layout": "puzzle",
+      "enemy": null,
+      "boss": null,
+      "description": "Sombras se movem sozinhas. Entre na luz para avançar."
     },
     {
-      "id": "R-03",
+      "id": "A-38",
       "name": "Galeria dos Ecos",
       "short": "Ecos",
       "x": 1380,
       "y": 940,
       "type": "puzzle",
       "zone": "Arquivo das Máscaras",
-      "kind": "Puzzle P06"
+      "kind": "Puzzle P06",
+      "difficulty": 4,
+      "has_enemy": false,
+      "has_checkpoint": false,
+      "layout": "puzzle",
+      "enemy": null,
+      "boss": null,
+      "description": "Cada passo gera um eco. Alguns ecos voltam como inimigos."
     },
     {
-      "id": "R-B1",
+      "id": "A-39",
       "name": "Tribunal das Máscaras",
       "short": "Juiz sem Rosto",
       "x": 1190,
       "y": 1015,
       "type": "boss",
       "zone": "Arquivo das Máscaras",
-      "kind": "Chefe B05"
+      "kind": "Chefe B05",
+      "difficulty": 8,
+      "has_enemy": true,
+      "has_checkpoint": false,
+      "layout": "boss",
+      "enemy": null,
+      "boss": "mask_judge",
+      "description": "O Juiz usa máscaras que mudam seu ataque. Leia a máscara."
     },
     {
-      "id": "R-S1",
+      "id": "A-40",
       "name": "Depósito de Máscaras Vazias",
       "short": "Depósito secreto",
       "x": 995,
       "y": 1000,
       "type": "secret",
       "zone": "Arquivo das Máscaras",
-      "kind": "Segredo S05"
+      "kind": "Segredo S05",
+      "difficulty": 4,
+      "has_enemy": false,
+      "has_checkpoint": false,
+      "layout": "secret",
+      "enemy": null,
+      "boss": null,
+      "description": "Máscaras sem rosto. Algumas ainda quentes."
     },
     {
-      "id": "R-CP",
+      "id": "A-41",
       "name": "Arquivo de Registro",
       "short": "Checkpoint",
       "x": 1075,
       "y": 770,
       "type": "checkpoint",
       "zone": "Arquivo das Máscaras",
-      "kind": "Checkpoint"
+      "kind": "Checkpoint",
+      "difficulty": 0,
+      "has_enemy": false,
+      "has_checkpoint": true,
+      "layout": "checkpoint",
+      "enemy": null,
+      "boss": null,
+      "description": "Livros antigos contam a história que ninguém lembra."
     },
     {
-      "id": "O-01",
+      "id": "A-42",
+      "name": "Salão dos Espelhos Quebrados",
+      "short": "Espelhos",
+      "x": 1150,
+      "y": 900,
+      "type": "room",
+      "zone": "Arquivo das Máscaras",
+      "kind": "Exploração / stealth",
+      "difficulty": 3,
+      "has_enemy": true,
+      "has_checkpoint": false,
+      "layout": "stealth",
+      "enemy": "mask_stalker",
+      "boss": null,
+      "description": "Espelhos quebrados mostram fragmentos de outros lugares."
+    },
+    {
+      "id": "A-43",
+      "name": "Galeria dos Silêncios",
+      "short": "Silêncios",
+      "x": 1280,
+      "y": 830,
+      "type": "room",
+      "zone": "Arquivo das Máscaras",
+      "kind": "Exploração / stealth",
+      "difficulty": 3,
+      "has_enemy": true,
+      "has_checkpoint": false,
+      "layout": "stealth",
+      "enemy": "mask_stalker",
+      "boss": null,
+      "description": "Som não existe aqui. O próprio silêncio te ataca."
+    },
+    {
+      "id": "O-44",
       "name": "Ponte do Zênite",
       "short": "Zênite",
       "x": 1035,
       "y": 205,
       "type": "room",
       "zone": "Observatório Partido",
-      "kind": "Travessia"
+      "kind": "Travessia",
+      "difficulty": 2,
+      "has_enemy": false,
+      "has_checkpoint": false,
+      "layout": "traversal",
+      "enemy": null,
+      "boss": null,
+      "description": "Ponte alta acima das nuvens. O céu é mais perto aqui."
     },
     {
-      "id": "O-02",
+      "id": "O-45",
       "name": "Planetário dos Sete Selos",
       "short": "Sete Selos",
       "x": 1230,
       "y": 170,
       "type": "puzzle",
       "zone": "Observatório Partido",
-      "kind": "Puzzle P07"
+      "kind": "Puzzle P07",
+      "difficulty": 4,
+      "has_enemy": false,
+      "has_checkpoint": false,
+      "layout": "puzzle",
+      "enemy": null,
+      "boss": null,
+      "description": "Sete selos celestiais devem ser alinhados com as estrelas."
     },
     {
-      "id": "O-03",
+      "id": "O-46",
       "name": "Sala do Meridiano",
       "short": "Meridiano",
       "x": 1380,
       "y": 300,
       "type": "puzzle",
       "zone": "Observatório Partido",
-      "kind": "Puzzle P08"
+      "kind": "Puzzle P08",
+      "difficulty": 4,
+      "has_enemy": false,
+      "has_checkpoint": false,
+      "layout": "puzzle",
+      "enemy": null,
+      "boss": null,
+      "description": "O meridiano marca o meio do mundo. Pêndulo no centro."
     },
     {
-      "id": "O-B1",
+      "id": "O-47",
       "name": "Cúpula do Regente",
       "short": "Regente do Eclipse",
       "x": 1210,
       "y": 95,
       "type": "boss",
       "zone": "Observatório Partido",
-      "kind": "Chefe B06"
+      "kind": "Chefe B06",
+      "difficulty": 8,
+      "has_enemy": true,
+      "has_checkpoint": false,
+      "layout": "boss",
+      "enemy": null,
+      "boss": "regent_eclipse",
+      "description": "O Regente controla a luz das estrelas. A cúpula se abre para o vazio."
     },
     {
-      "id": "O-S1",
+      "id": "O-48",
       "name": "Mirante das Constelações",
       "short": "Mirante secreto",
       "x": 1430,
       "y": 175,
       "type": "secret",
       "zone": "Observatório Partido",
-      "kind": "Segredo extra"
+      "kind": "Segredo extra",
+      "difficulty": 5,
+      "has_enemy": false,
+      "has_checkpoint": false,
+      "layout": "secret",
+      "enemy": null,
+      "boss": null,
+      "description": "Telescópio aponta para uma estrela que não existe no céu real."
     },
     {
-      "id": "O-CP",
+      "id": "O-49",
       "name": "Pêndulo Parado",
       "short": "Checkpoint",
       "x": 965,
       "y": 300,
       "type": "checkpoint",
       "zone": "Observatório Partido",
-      "kind": "Checkpoint"
+      "kind": "Checkpoint",
+      "difficulty": 0,
+      "has_enemy": false,
+      "has_checkpoint": true,
+      "layout": "checkpoint",
+      "enemy": null,
+      "boss": null,
+      "description": "Pêndulo de bronze para no centro da sala. O tempo parou."
     },
     {
-      "id": "E-01",
+      "id": "O-50",
+      "name": "Galeria dos Astros",
+      "short": "Astros",
+      "x": 1120,
+      "y": 240,
+      "type": "room",
+      "zone": "Observatório Partido",
+      "kind": "Exploração / combate",
+      "difficulty": 3,
+      "has_enemy": true,
+      "has_checkpoint": false,
+      "layout": "combat",
+      "enemy": "sentinela",
+      "boss": null,
+      "description": "Estrelas pintadas no teto caem como pedras quando tocadas."
+    },
+    {
+      "id": "O-51",
+      "name": "Torre do Eclipse Parcial",
+      "short": "Eclipse Parcial",
+      "x": 1300,
+      "y": 120,
+      "type": "room",
+      "zone": "Observatório Partido",
+      "kind": "Travessia",
+      "difficulty": 2,
+      "has_enemy": false,
+      "has_checkpoint": false,
+      "layout": "traversal",
+      "enemy": null,
+      "boss": null,
+      "description": "A sombra da lua cobre metade da torre. Suba para a luz."
+    },
+    {
+      "id": "S-52",
       "name": "Portal do Eclipse",
       "short": "Portal",
       "x": 755,
       "y": 970,
       "type": "gate",
       "zone": "Santuário do Eclipse",
-      "kind": "Portão final"
+      "kind": "Portão final",
+      "difficulty": 5,
+      "has_enemy": false,
+      "has_checkpoint": false,
+      "layout": "gate",
+      "enemy": null,
+      "boss": null,
+      "description": "O portal só abre após todos os chefes serem derrotados."
     },
     {
-      "id": "E-02",
+      "id": "S-53",
       "name": "Câmara do Véu",
       "short": "Núcleo do Véu",
       "x": 770,
       "y": 1035,
       "type": "boss",
       "zone": "Santuário do Eclipse",
-      "kind": "Confronto final"
+      "kind": "Confronto final",
+      "difficulty": 10,
+      "has_enemy": true,
+      "has_checkpoint": false,
+      "layout": "boss",
+      "enemy": null,
+      "boss": "veil_final",
+      "description": "O véu entre mundos está rasgado. O confronto final acontece aqui."
     },
     {
-      "id": "E-CP",
+      "id": "S-54",
       "name": "Altar do Último Retorno",
       "short": "Último checkpoint",
       "x": 625,
       "y": 1030,
       "type": "checkpoint",
       "zone": "Santuário do Eclipse",
-      "kind": "Checkpoint"
+      "kind": "Checkpoint",
+      "difficulty": 0,
+      "has_enemy": false,
+      "has_checkpoint": true,
+      "layout": "checkpoint",
+      "enemy": null,
+      "boss": null,
+      "description": "Altar de pedra negra. Último descanso antes do véu."
+    },
+    {
+      "id": "S-55",
+      "name": "Salão das Sombras",
+      "short": "Sombras",
+      "x": 690,
+      "y": 990,
+      "type": "room",
+      "zone": "Santuário do Eclipse",
+      "kind": "Exploração / combate",
+      "difficulty": 3,
+      "has_enemy": true,
+      "has_checkpoint": false,
+      "layout": "combat",
+      "enemy": "eclipse_knight",
+      "boss": null,
+      "description": "Sombras têm vida própria. Elas imitam seus movimentos."
+    },
+    {
+      "id": "S-56",
+      "name": "Catedral do Vazio",
+      "short": "Vazio",
+      "x": 560,
+      "y": 1060,
+      "type": "room",
+      "zone": "Santuário do Eclipse",
+      "kind": "Travessia",
+      "difficulty": 2,
+      "has_enemy": false,
+      "has_checkpoint": false,
+      "layout": "traversal",
+      "enemy": null,
+      "boss": null,
+      "description": "O chão é vazio. Plataformas flutuam no nada absoluto."
+    },
+    {
+      "id": "C-57",
+      "name": "Salão dos Refletos",
+      "short": "Refletos",
+      "x": 1520,
+      "y": 500,
+      "type": "puzzle",
+      "zone": "Catedral dos Espelhos",
+      "kind": "Puzzle P05",
+      "difficulty": 4,
+      "has_enemy": false,
+      "has_checkpoint": false,
+      "layout": "puzzle",
+      "enemy": null,
+      "boss": null,
+      "description": "Espelhos refletem a sala. Encontre o reflexo verdadeiro."
+    },
+    {
+      "id": "C-58",
+      "name": "Câmara da Simetria",
+      "short": "Simetria",
+      "x": 1650,
+      "y": 480,
+      "type": "puzzle",
+      "zone": "Catedral dos Espelhos",
+      "kind": "Puzzle P06",
+      "difficulty": 4,
+      "has_enemy": false,
+      "has_checkpoint": false,
+      "layout": "puzzle",
+      "enemy": null,
+      "boss": null,
+      "description": "Tudo é simétrico. Quebre a simetria para avançar."
+    },
+    {
+      "id": "C-59",
+      "name": "Espelho do Ego",
+      "short": "Espelho do Ego",
+      "x": 1580,
+      "y": 420,
+      "type": "boss",
+      "zone": "Catedral dos Espelhos",
+      "kind": "Chefe B07",
+      "difficulty": 8,
+      "has_enemy": true,
+      "has_checkpoint": false,
+      "layout": "boss",
+      "enemy": null,
+      "boss": "mirror_ego",
+      "description": "O chefe é seu reflexo. Ele copia cada movimento seu."
+    },
+    {
+      "id": "C-60",
+      "name": "Quarto dos Espelhos",
+      "short": "Espelhos",
+      "x": 1720,
+      "y": 460,
+      "type": "secret",
+      "zone": "Catedral dos Espelhos",
+      "kind": "Segredo S04",
+      "difficulty": 4,
+      "has_enemy": false,
+      "has_checkpoint": false,
+      "layout": "secret",
+      "enemy": null,
+      "boss": null,
+      "description": "Espelhos infinitos. Você vê a si mesmo repetido para sempre."
+    },
+    {
+      "id": "C-61",
+      "name": "Altar da Reflexão",
+      "short": "Checkpoint",
+      "x": 1490,
+      "y": 540,
+      "type": "checkpoint",
+      "zone": "Catedral dos Espelhos",
+      "kind": "Checkpoint",
+      "difficulty": 0,
+      "has_enemy": false,
+      "has_checkpoint": true,
+      "layout": "checkpoint",
+      "enemy": null,
+      "boss": null,
+      "description": "Espelho d'água no altar. Reflete não o corpo, mas a alma."
+    },
+    {
+      "id": "C-62",
+      "name": "Galeria das Ilusões",
+      "short": "Ilusões",
+      "x": 1600,
+      "y": 460,
+      "type": "room",
+      "zone": "Catedral dos Espelhos",
+      "kind": "Exploração / combate",
+      "difficulty": 3,
+      "has_enemy": true,
+      "has_checkpoint": false,
+      "layout": "combat",
+      "enemy": "reflection_knight",
+      "boss": null,
+      "description": "Ilusões de espelho atacam. Acerte o real."
+    },
+    {
+      "id": "J-63",
+      "name": "Terraço das Flores",
+      "short": "Flores",
+      "x": 140,
+      "y": 180,
+      "type": "room",
+      "zone": "Jardim das Espiras",
+      "kind": "Plataforma / tutorial",
+      "difficulty": 1,
+      "has_enemy": false,
+      "has_checkpoint": false,
+      "layout": "platforming",
+      "enemy": null,
+      "boss": null,
+      "description": "Flores de pedra em terraços suspensos. Primeiro pulo vertical."
+    },
+    {
+      "id": "J-64",
+      "name": "Jardim Vertical",
+      "short": "Vertical",
+      "x": 320,
+      "y": 150,
+      "type": "room",
+      "zone": "Jardim das Espiras",
+      "kind": "Travessia",
+      "difficulty": 2,
+      "has_enemy": false,
+      "has_checkpoint": false,
+      "layout": "traversal",
+      "enemy": null,
+      "boss": null,
+      "description": "Suba pelas espiras do jardim. O vento empurra para os lados."
+    },
+    {
+      "id": "J-65",
+      "name": "Guardião das Espiras",
+      "short": "Guardião das Espiras",
+      "x": 250,
+      "y": 220,
+      "type": "boss",
+      "zone": "Jardim das Espiras",
+      "kind": "Chefe B08",
+      "difficulty": 8,
+      "has_enemy": true,
+      "has_checkpoint": false,
+      "layout": "boss",
+      "enemy": null,
+      "boss": "spire_guardian",
+      "description": "O guardião vive no topo da espiral mais alta."
+    },
+    {
+      "id": "J-66",
+      "name": "Estufa Secreta",
+      "short": "Estufa",
+      "x": 60,
+      "y": 200,
+      "type": "secret",
+      "zone": "Jardim das Espiras",
+      "kind": "Segredo S02",
+      "difficulty": 3,
+      "has_enemy": false,
+      "has_checkpoint": false,
+      "layout": "secret",
+      "enemy": null,
+      "boss": null,
+      "description": "Plantas que florescem na escuridão. Luz que vem de dentro."
+    },
+    {
+      "id": "J-67",
+      "name": "Mirante do Jardim",
+      "short": "Checkpoint",
+      "x": 380,
+      "y": 110,
+      "type": "checkpoint",
+      "zone": "Jardim das Espiras",
+      "kind": "Checkpoint",
+      "difficulty": 0,
+      "has_enemy": false,
+      "has_checkpoint": true,
+      "layout": "checkpoint",
+      "enemy": null,
+      "boss": null,
+      "description": "Mirante com vista para todo o jardim em espiral."
+    },
+    {
+      "id": "J-68",
+      "name": "Salão do Néctar",
+      "short": "Néctar",
+      "x": 300,
+      "y": 90,
+      "type": "room",
+      "zone": "Jardim das Espiras",
+      "kind": "Exploração / combate",
+      "difficulty": 3,
+      "has_enemy": true,
+      "has_checkpoint": false,
+      "layout": "combat",
+      "enemy": "grunt",
+      "boss": null,
+      "description": "Néctar dourado escorre das paredes. Atrai insetos de pedra."
+    },
+    {
+      "id": "J-69",
+      "name": "Torre das Flores",
+      "short": "Torre",
+      "x": 220,
+      "y": 60,
+      "type": "room",
+      "zone": "Jardim das Espiras",
+      "kind": "Travessia",
+      "difficulty": 2,
+      "has_enemy": false,
+      "has_checkpoint": false,
+      "layout": "traversal",
+      "enemy": null,
+      "boss": null,
+      "description": "Torre coberta de flores. Suba até o topo onde o céu é mais azul."
+    },
+    {
+      "id": "N-70",
+      "name": "Salão dos Engrenagens",
+      "short": "Engrenagens",
+      "x": 1520,
+      "y": 820,
+      "type": "room",
+      "zone": "Necrópole dos Relógios",
+      "kind": "Exploração / combate",
+      "difficulty": 3,
+      "has_enemy": true,
+      "has_checkpoint": false,
+      "layout": "combat",
+      "enemy": "pendulum_knight",
+      "boss": null,
+      "description": "Engrenagens do tamanho de casas giram lentamente."
+    },
+    {
+      "id": "N-71",
+      "name": "Câmara do Relógio",
+      "short": "Relógio",
+      "x": 1650,
+      "y": 790,
+      "type": "puzzle",
+      "zone": "Necrópole dos Relógios",
+      "kind": "Puzzle P07",
+      "difficulty": 4,
+      "has_enemy": false,
+      "has_checkpoint": false,
+      "layout": "puzzle",
+      "enemy": null,
+      "boss": null,
+      "description": "O relógio marca horas que não existem. Alinhe os ponteiros."
+    },
+    {
+      "id": "N-72",
+      "name": "O Reloeiro Eterno",
+      "short": "Reloeiro Eterno",
+      "x": 1580,
+      "y": 730,
+      "type": "boss",
+      "zone": "Necrópole dos Relógios",
+      "kind": "Chefe B09",
+      "difficulty": 9,
+      "has_enemy": true,
+      "has_checkpoint": false,
+      "layout": "boss",
+      "enemy": null,
+      "boss": "eternal_clockmaker",
+      "description": "O Reloeiro controla o tempo. A batalha acontece em câmera lenta."
+    },
+    {
+      "id": "N-73",
+      "name": "Oficina do Tempo",
+      "short": "Oficina",
+      "x": 1720,
+      "y": 770,
+      "type": "secret",
+      "zone": "Necrópole dos Relógios",
+      "kind": "Segredo S05",
+      "difficulty": 4,
+      "has_enemy": false,
+      "has_checkpoint": false,
+      "layout": "secret",
+      "enemy": null,
+      "boss": null,
+      "description": "Ferramentas de relojoaria flutuam no ar. O tempo para perto delas."
+    },
+    {
+      "id": "N-74",
+      "name": "Altar do Segundo",
+      "short": "Checkpoint",
+      "x": 1490,
+      "y": 850,
+      "type": "checkpoint",
+      "zone": "Necrópole dos Relógios",
+      "kind": "Checkpoint",
+      "difficulty": 0,
+      "has_enemy": false,
+      "has_checkpoint": true,
+      "layout": "checkpoint",
+      "enemy": null,
+      "boss": null,
+      "description": "Um segundo de silêncio. O único lugar onde os relógios param."
+    },
+    {
+      "id": "N-75",
+      "name": "Galeria dos Ponteiros",
+      "short": "Ponteiros",
+      "x": 1600,
+      "y": 750,
+      "type": "room",
+      "zone": "Necrópole dos Relógios",
+      "kind": "Exploração / combate",
+      "difficulty": 3,
+      "has_enemy": true,
+      "has_checkpoint": false,
+      "layout": "combat",
+      "enemy": "sentinela",
+      "boss": null,
+      "description": "Ponteiros de relógio gigantes apontam para todas as direções."
+    },
+    {
+      "id": "N-76",
+      "name": "Salão do Relógio do Juízo",
+      "short": "Juízo",
+      "x": 1500,
+      "y": 700,
+      "type": "room",
+      "zone": "Necrópole dos Relógios",
+      "kind": "Travessia",
+      "difficulty": 2,
+      "has_enemy": false,
+      "has_checkpoint": false,
+      "layout": "traversal",
+      "enemy": null,
+      "boss": null,
+      "description": "O relógio do juízo marca a hora final. Não deixe chegar a zero."
+    },
+    {
+      "id": "A-77",
+      "name": "Portal do Vazio",
+      "short": "Vazio",
+      "x": 755,
+      "y": 1100,
+      "type": "gate",
+      "zone": "Abismo dos Sussurros",
+      "kind": "Portão final",
+      "difficulty": 5,
+      "has_enemy": false,
+      "has_checkpoint": false,
+      "layout": "gate",
+      "enemy": null,
+      "boss": null,
+      "description": "Portal para o nada. Só os mais fortes cruzam."
+    },
+    {
+      "id": "A-78",
+      "name": "Câmara dos Sussurros",
+      "short": "Sussurros",
+      "x": 770,
+      "y": 1140,
+      "type": "room",
+      "zone": "Abismo dos Sussurros",
+      "kind": "Exploração / combate",
+      "difficulty": 3,
+      "has_enemy": true,
+      "has_checkpoint": false,
+      "layout": "combat",
+      "enemy": "void_echo",
+      "boss": null,
+      "description": "Sussurros sem fonte ecoam nas paredes de obsidiana."
+    },
+    {
+      "id": "A-79",
+      "name": "O Abismo Falante",
+      "short": "Abismo Falante",
+      "x": 800,
+      "y": 1080,
+      "type": "boss",
+      "zone": "Abismo dos Sussurros",
+      "kind": "Chefe B09",
+      "difficulty": 9,
+      "has_enemy": true,
+      "has_checkpoint": false,
+      "layout": "boss",
+      "enemy": null,
+      "boss": "void_whisper",
+      "description": "O Abismo fala. Ouça o que ele diz antes de lutar."
+    },
+    {
+      "id": "A-80",
+      "name": "Templo do Silêncio",
+      "short": "Silêncio",
+      "x": 650,
+      "y": 1160,
+      "type": "secret",
+      "zone": "Abismo dos Sussurros",
+      "kind": "Segredo extra",
+      "difficulty": 5,
+      "has_enemy": false,
+      "has_checkpoint": false,
+      "layout": "secret",
+      "enemy": null,
+      "boss": null,
+      "description": "Nenhum som entra aqui. Nem o seu coração bate."
+    },
+    {
+      "id": "A-81",
+      "name": "Beira do Abismo",
+      "short": "Checkpoint",
+      "x": 625,
+      "y": 1100,
+      "type": "checkpoint",
+      "zone": "Abismo dos Sussurros",
+      "kind": "Checkpoint",
+      "difficulty": 0,
+      "has_enemy": false,
+      "has_checkpoint": true,
+      "layout": "checkpoint",
+      "enemy": null,
+      "boss": null,
+      "description": "A beira do abismo. Um passo e você cai no nada."
+    },
+    {
+      "id": "A-82",
+      "name": "Salão do Vazio",
+      "short": "Vazio",
+      "x": 700,
+      "y": 1120,
+      "type": "room",
+      "zone": "Abismo dos Sussurros",
+      "kind": "Travessia",
+      "difficulty": 2,
+      "has_enemy": false,
+      "has_checkpoint": false,
+      "layout": "traversal",
+      "enemy": null,
+      "boss": null,
+      "description": "Plataformas flutuam no vazio absoluto. Não há para onde olhar além delas."
     }
   ],
   "edges": [
@@ -409,213 +1417,478 @@
     },
     {
       "from": "HUB-02",
-      "to": "F-01",
+      "to": "HUB-03",
       "kind": "open"
     },
     {
-      "from": "F-01",
-      "to": "F-02",
-      "kind": "open"
-    },
-    {
-      "from": "F-02",
-      "to": "F-03",
-      "kind": "open"
-    },
-    {
-      "from": "F-03",
-      "to": "F-B1",
-      "kind": "locked"
-    },
-    {
-      "from": "F-03",
-      "to": "F-CP",
-      "kind": "open"
-    },
-    {
-      "from": "F-02",
-      "to": "F-S1",
+      "from": "HUB-03",
+      "to": "HUB-04",
       "kind": "secret"
     },
     {
-      "from": "F-CP",
-      "to": "F-B1",
+      "from": "HUB-02",
+      "to": "HUB-05",
       "kind": "open"
     },
     {
-      "from": "F-B1",
+      "from": "HUB-02",
+      "to": "B-06",
+      "kind": "open"
+    },
+    {
+      "from": "B-06",
+      "to": "B-07",
+      "kind": "open"
+    },
+    {
+      "from": "B-07",
+      "to": "B-08",
+      "kind": "open"
+    },
+    {
+      "from": "B-08",
+      "to": "B-09",
+      "kind": "locked"
+    },
+    {
+      "from": "B-08",
+      "to": "B-11",
+      "kind": "open"
+    },
+    {
+      "from": "B-07",
+      "to": "B-10",
+      "kind": "secret"
+    },
+    {
+      "from": "B-11",
+      "to": "B-09",
+      "kind": "open"
+    },
+    {
+      "from": "B-09",
       "to": "HUB-01",
       "kind": "secondary"
     },
     {
+      "from": "B-06",
+      "to": "B-12",
+      "kind": "open"
+    },
+    {
+      "from": "B-12",
+      "to": "B-13",
+      "kind": "open"
+    },
+    {
+      "from": "B-13",
+      "to": "B-11",
+      "kind": "open"
+    },
+    {
       "from": "HUB-02",
-      "to": "M-01",
+      "to": "M-14",
       "kind": "open"
     },
     {
-      "from": "M-01",
-      "to": "M-02",
+      "from": "M-14",
+      "to": "M-15",
       "kind": "open"
     },
     {
-      "from": "M-02",
-      "to": "M-03",
+      "from": "M-15",
+      "to": "M-16",
       "kind": "open"
     },
     {
-      "from": "M-03",
-      "to": "M-B1",
+      "from": "M-16",
+      "to": "M-17",
       "kind": "open"
     },
     {
-      "from": "M-01",
-      "to": "M-CP",
+      "from": "M-14",
+      "to": "M-19",
       "kind": "secondary"
     },
     {
-      "from": "M-02",
-      "to": "M-S1",
+      "from": "M-15",
+      "to": "M-18",
       "kind": "secret"
     },
     {
-      "from": "M-B1",
-      "to": "M-CP",
+      "from": "M-17",
+      "to": "M-19",
       "kind": "secondary"
     },
     {
-      "from": "M-B1",
-      "to": "A-01",
-      "kind": "locked"
-    },
-    {
-      "from": "A-01",
-      "to": "A-02",
+      "from": "M-14",
+      "to": "M-20",
       "kind": "open"
     },
     {
-      "from": "A-02",
-      "to": "A-B1",
+      "from": "M-20",
+      "to": "M-21",
+      "kind": "open"
+    },
+    {
+      "from": "M-21",
+      "to": "M-19",
+      "kind": "open"
+    },
+    {
+      "from": "M-17",
+      "to": "F-22",
       "kind": "locked"
     },
     {
-      "from": "A-02",
-      "to": "A-S1",
+      "from": "F-22",
+      "to": "F-23",
+      "kind": "open"
+    },
+    {
+      "from": "F-23",
+      "to": "F-24",
+      "kind": "locked"
+    },
+    {
+      "from": "F-23",
+      "to": "F-25",
       "kind": "secret"
     },
     {
-      "from": "A-B1",
-      "to": "A-CP",
+      "from": "F-24",
+      "to": "F-26",
       "kind": "open"
     },
     {
-      "from": "A-CP",
-      "to": "C-01",
+      "from": "F-22",
+      "to": "F-27",
+      "kind": "open"
+    },
+    {
+      "from": "F-27",
+      "to": "F-28",
+      "kind": "open"
+    },
+    {
+      "from": "F-28",
+      "to": "F-26",
+      "kind": "open"
+    },
+    {
+      "from": "F-26",
+      "to": "C-29",
       "kind": "locked"
     },
     {
       "from": "HUB-01",
-      "to": "C-01",
+      "to": "C-29",
       "kind": "locked"
     },
     {
-      "from": "C-01",
-      "to": "C-02",
+      "from": "C-29",
+      "to": "C-30",
       "kind": "open"
     },
     {
-      "from": "C-02",
-      "to": "C-03",
+      "from": "C-30",
+      "to": "C-31",
       "kind": "locked"
     },
     {
-      "from": "C-02",
-      "to": "C-S1",
+      "from": "C-30",
+      "to": "C-32",
       "kind": "secret"
     },
     {
-      "from": "C-03",
-      "to": "C-CP",
+      "from": "C-31",
+      "to": "C-33",
       "kind": "open"
     },
     {
-      "from": "C-CP",
-      "to": "R-01",
+      "from": "C-29",
+      "to": "C-34",
+      "kind": "open"
+    },
+    {
+      "from": "C-34",
+      "to": "C-35",
+      "kind": "open"
+    },
+    {
+      "from": "C-35",
+      "to": "C-33",
+      "kind": "open"
+    },
+    {
+      "from": "C-33",
+      "to": "A-36",
       "kind": "locked"
     },
     {
-      "from": "R-01",
-      "to": "R-02",
+      "from": "A-36",
+      "to": "A-37",
       "kind": "open"
     },
     {
-      "from": "R-02",
-      "to": "R-03",
+      "from": "A-37",
+      "to": "A-38",
       "kind": "open"
     },
     {
-      "from": "R-03",
-      "to": "R-B1",
+      "from": "A-38",
+      "to": "A-39",
       "kind": "locked"
     },
     {
-      "from": "R-01",
-      "to": "R-CP",
+      "from": "A-36",
+      "to": "A-41",
       "kind": "secondary"
     },
     {
-      "from": "R-02",
-      "to": "R-S1",
+      "from": "A-37",
+      "to": "A-40",
       "kind": "secret"
     },
     {
-      "from": "R-B1",
-      "to": "R-CP",
+      "from": "A-39",
+      "to": "A-41",
       "kind": "secondary"
     },
     {
-      "from": "R-B1",
-      "to": "O-01",
-      "kind": "locked"
-    },
-    {
-      "from": "O-01",
-      "to": "O-02",
+      "from": "A-36",
+      "to": "A-42",
       "kind": "open"
     },
     {
-      "from": "O-02",
-      "to": "O-03",
+      "from": "A-42",
+      "to": "A-43",
       "kind": "open"
     },
     {
-      "from": "O-03",
-      "to": "O-B1",
+      "from": "A-43",
+      "to": "A-41",
+      "kind": "open"
+    },
+    {
+      "from": "A-39",
+      "to": "O-44",
       "kind": "locked"
     },
     {
-      "from": "O-01",
-      "to": "O-CP",
+      "from": "O-44",
+      "to": "O-45",
+      "kind": "open"
+    },
+    {
+      "from": "O-45",
+      "to": "O-46",
+      "kind": "open"
+    },
+    {
+      "from": "O-46",
+      "to": "O-47",
+      "kind": "locked"
+    },
+    {
+      "from": "O-44",
+      "to": "O-49",
       "kind": "secondary"
     },
     {
-      "from": "O-02",
-      "to": "O-S1",
+      "from": "O-45",
+      "to": "O-48",
       "kind": "secret"
     },
     {
-      "from": "O-B1",
-      "to": "E-01",
+      "from": "O-44",
+      "to": "O-50",
+      "kind": "open"
+    },
+    {
+      "from": "O-50",
+      "to": "O-51",
+      "kind": "open"
+    },
+    {
+      "from": "O-51",
+      "to": "O-49",
+      "kind": "open"
+    },
+    {
+      "from": "O-47",
+      "to": "S-52",
       "kind": "locked"
     },
     {
-      "from": "E-01",
-      "to": "E-CP",
+      "from": "S-52",
+      "to": "S-54",
       "kind": "open"
     },
     {
-      "from": "E-CP",
-      "to": "E-02",
+      "from": "S-54",
+      "to": "S-53",
       "kind": "open"
+    },
+    {
+      "from": "S-52",
+      "to": "S-55",
+      "kind": "open"
+    },
+    {
+      "from": "S-55",
+      "to": "S-56",
+      "kind": "open"
+    },
+    {
+      "from": "S-56",
+      "to": "S-54",
+      "kind": "open"
+    },
+    {
+      "from": "A-41",
+      "to": "C-57",
+      "kind": "locked"
+    },
+    {
+      "from": "C-57",
+      "to": "C-58",
+      "kind": "open"
+    },
+    {
+      "from": "C-58",
+      "to": "C-59",
+      "kind": "locked"
+    },
+    {
+      "from": "C-58",
+      "to": "C-60",
+      "kind": "secret"
+    },
+    {
+      "from": "C-59",
+      "to": "C-61",
+      "kind": "open"
+    },
+    {
+      "from": "C-57",
+      "to": "C-62",
+      "kind": "open"
+    },
+    {
+      "from": "C-62",
+      "to": "C-61",
+      "kind": "open"
+    },
+    {
+      "from": "C-61",
+      "to": "J-63",
+      "kind": "locked"
+    },
+    {
+      "from": "J-63",
+      "to": "J-64",
+      "kind": "open"
+    },
+    {
+      "from": "J-64",
+      "to": "J-65",
+      "kind": "locked"
+    },
+    {
+      "from": "J-64",
+      "to": "J-66",
+      "kind": "secret"
+    },
+    {
+      "from": "J-65",
+      "to": "J-67",
+      "kind": "open"
+    },
+    {
+      "from": "J-63",
+      "to": "J-68",
+      "kind": "open"
+    },
+    {
+      "from": "J-68",
+      "to": "J-69",
+      "kind": "open"
+    },
+    {
+      "from": "J-69",
+      "to": "J-67",
+      "kind": "open"
+    },
+    {
+      "from": "J-67",
+      "to": "N-70",
+      "kind": "locked"
+    },
+    {
+      "from": "N-70",
+      "to": "N-71",
+      "kind": "open"
+    },
+    {
+      "from": "N-71",
+      "to": "N-72",
+      "kind": "locked"
+    },
+    {
+      "from": "N-71",
+      "to": "N-73",
+      "kind": "secret"
+    },
+    {
+      "from": "N-72",
+      "to": "N-74",
+      "kind": "open"
+    },
+    {
+      "from": "N-70",
+      "to": "N-75",
+      "kind": "open"
+    },
+    {
+      "from": "N-75",
+      "to": "N-76",
+      "kind": "open"
+    },
+    {
+      "from": "N-76",
+      "to": "N-74",
+      "kind": "open"
+    },
+    {
+      "from": "N-74",
+      "to": "A-77",
+      "kind": "locked"
+    },
+    {
+      "from": "A-77",
+      "to": "A-81",
+      "kind": "open"
+    },
+    {
+      "from": "A-81",
+      "to": "A-78",
+      "kind": "open"
+    },
+    {
+      "from": "A-78",
+      "to": "A-82",
+      "kind": "open"
+    },
+    {
+      "from": "A-82",
+      "to": "A-79",
+      "kind": "locked"
+    },
+    {
+      "from": "A-77",
+      "to": "A-80",
+      "kind": "secret"
     }
   ]
 }

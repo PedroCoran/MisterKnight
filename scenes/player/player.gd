@@ -41,6 +41,16 @@ signal health_changed(current: float, maximum: float)
 signal damaged(amount: float)
 signal died
 
+# SFX (round robin via AudioManager — variantes em assets/audio/sfx/<tipo>_NN.wav).
+const SFX_JUMP := "player_jump"
+const SFX_DASH := "player_dash"
+const SFX_ATTACK_SWING := "player_attack_swing"
+const SFX_ATTACK_HIT := "player_attack_hit"
+const SFX_HURT := "player_hurt"
+const SFX_PARRY := "player_parry"
+const SFX_PARRY_PERFECT := "player_parry_perfect"
+const SFX_DEATH := "player_death"
+
 @onready var state_machine: StateMachine = $StateMachine
 @onready var visual: AnimatedSprite2D = $Visual
 @onready var name_label: Label = $NameLabel
@@ -188,6 +198,10 @@ func take_damage(amount: float, source: Node = null) -> void:
 	health_changed.emit(health, MAX_HEALTH)
 	damaged.emit(amount)
 	_flash_damage()
+	if is_multiplayer_authority():
+		AudioManager.play_sfx(SFX_HURT)
+		HitStop.stop(0.08)
+		ScreenShake.shake(0.15, 8.0)
 
 	if health <= 0.0:
 		_die()
@@ -231,6 +245,8 @@ func _die() -> void:
 	velocity.x = 0.0
 	visual.modulate.a = 1.0
 	died.emit()
+	if is_multiplayer_authority():
+		AudioManager.play_sfx(SFX_DEATH)
 	state_machine.transition(&"dead")
 
 
@@ -249,6 +265,8 @@ func try_jump() -> bool:
 		jump_consumed = true
 		velocity.y = JUMP_VELOCITY
 		is_dashing = false
+		if is_multiplayer_authority():
+			AudioManager.play_sfx(SFX_JUMP)
 		return true
 	return false
 
@@ -298,6 +316,10 @@ func _parry_success(source: Node) -> void:
 	# faísca + recoil da arte de parry; segura o estado para mostrar
 	play_anim(&"parry_hit")
 	parry_timer = maxf(parry_timer, PARRY_TOTAL - 0.17)
+	if is_multiplayer_authority():
+		AudioManager.play_sfx(SFX_PARRY_PERFECT if perfect else SFX_PARRY)
+		HitStop.stop(0.10 if perfect else 0.06)
+		ScreenShake.shake(0.12, 6.0 if perfect else 4.0)
 
 
 ## Durante a janela ativa do golpe, aplica dano uma vez por alvo.
@@ -314,6 +336,10 @@ func _process_attack_hitbox() -> void:
 		if target.has_method("is_staggered") and target.is_staggered():
 			multiplier = 2.0  # punição no stagger (docs/02)
 		target.take_damage(ATTACK_DAMAGE * multiplier, self)
+		if is_multiplayer_authority():
+			AudioManager.play_sfx(SFX_ATTACK_HIT)
+			HitStop.stop(0.05)
+			ScreenShake.shake(0.08, 3.0)
 
 
 # ---------------------------------------------------------------- estados
@@ -436,6 +462,8 @@ class DashState extends GameState:
 		p.dash_cooldown = p.DASH_COOLDOWN
 		p.velocity = Vector2(p.facing * p.DASH_SPEED, 0.0)
 		p.play_anim(&"dash")
+		if p.is_multiplayer_authority():
+			AudioManager.play_sfx(SFX_DASH)
 
 	func physics_update(delta: float) -> void:
 		var p := body() as Player
@@ -461,6 +489,8 @@ class AttackState extends GameState:
 		p.sword_drawn = true
 		p.attack_hitbox.monitoring = false
 		p.play_anim(&"attack")
+		if p.is_multiplayer_authority():
+			AudioManager.play_sfx(SFX_ATTACK_SWING)
 
 	func physics_update(delta: float) -> void:
 		var p := body() as Player

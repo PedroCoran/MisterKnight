@@ -28,6 +28,12 @@ expand_mode = 1
 stretch_mode = 6
 script = ExtResource("5")
 
+[node name="Camera2D" type="Camera2D" parent="."]
+current = true
+position = Vector2(960, 540)
+groups = ["camera"]
+zoom = Vector2(1, 1)
+
 [node name="ZoneTint" type="ColorRect" parent="."]
 offset_right = 1920.0
 offset_bottom = 1080.0

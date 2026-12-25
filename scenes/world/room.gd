@@ -1,12 +1,18 @@
 extends Node2D
-## Sala genérica do mapa do mundo. Constrói chão, plataformas, portas,
-## decoração com as peças do atlas e encontros a partir dos dados de
-## `data/world_map.json` (WorldState.current_room).
+## Sala do mundo do mapa. Constrói cenário, geometria, portas, decoração e
+## encontros únicos a partir dos dados de `data/world_map.json` (WorldState).
+## Cada layout (checkpoint, platforming, combat, puzzle, secret, boss, gate)
+## tem um desenho de fase feito à mão — não aleatório.
+##
+## O mesmo mapa é usado offline e em LAN: o host constrói o cenário, os
+## clientes veem o fantasma do jogador sincronizado.
 
 const PLAYER_SCENE := preload("res://scenes/player/player.tscn")
 const DUMMY_SCENE := preload("res://scenes/enemies/dummy.tscn")
+const WORLD_MAP_SCENE := preload("res://scenes/ui/world_map.tscn")
 const PLATFORM_TEXTURE := preload("res://assets/tilesets/platform.png")
-const SPAWN_POINTS := [Vector2(300, 1008), Vector2(520, 1008)]
+const RUINS_DIR := "res://assets/sprites/environment/ruins/"
+const SPAWN_POINTS := [Vector2(300, 1008), Vector2(520, 1008), Vector2(800, 1008), Vector2(1100, 1008)]
 const FLOOR_Y := 1008.0
 const WIDTH := 1920.0
 const HEIGHT := 1080.0
@@ -22,6 +28,8 @@ const HEIGHT := 1080.0
 var _info: Dictionary = {}
 var _rng := RandomNumberGenerator.new()
 var _pending_peers: Array[int] = []
+var _pieces: Array[String] = []
+var _map_ui: Control
 
 
 func _ready() -> void:
@@ -40,34 +48,91 @@ func _ready() -> void:
 	room_label.text = str(_info.get("name", ""))
 	$ZoneTint.color = Color(WorldState.zone_color(str(_info.get("zone", ""))), 0.14)
 
+	# Carrega peças de decoração da pasta ruins (cacheia uma vez).
+	_load_pieces()
+
+	_build_background()
 	_build_geometry()
 	_build_decor()
 	_build_doors()
 	_build_encounters()
 	_spawn_players()
 
+	# Tela de mapa (aberto com E durante o gameplay).
+	_map_ui = WORLD_MAP_SCENE.instantiate()
+	add_child(_map_ui)
+	_map_ui.visible = false
 
-# ---------------------------------------------------------------- cenário
+
+func _unhandled_input(event: InputEvent) -> void:
+	if _map_ui == null or not is_instance_valid(_map_ui):
+		return
+	if _map_ui.visible:
+		if event.is_action_pressed("pause") or event.is_action_pressed("interact"):
+			_map_ui.visible = false
+			get_viewport().set_input_as_handled()
+		return
+	if event.is_action_pressed("interact"):
+		_map_ui.visible = true
+		get_viewport().set_input_as_handled()
+
+
+# --------------------------------------------------------------------------- carregamento de peças
+
+func _load_pieces() -> void:
+	_pieces.clear()
+	var dir := DirAccess.open(RUINS_DIR)
+	if dir == null:
+		return
+	for name in dir.get_files():
+		if name.begins_with("ruins_") and name.ends_with(".png"):
+			_pieces.append(name)
+	_pieces.sort()
+
+
+# --------------------------------------------------------------------------- fundo por zona
+
+func _build_background() -> void:
+	var zone := str(_info.get("zone", ""))
+	# Cor de fundo diferente por zona (mesma paleta da UI).
+	var bg_color := Color("1a1c2c")
+	match zone:
+		"Refúgio": bg_color = Color("1a1c2c")
+		"Bosque dos Sinos": bg_color = Color("1c2c24")
+		"Minas de Vidro": bg_color = Color("1c242c")
+		"Forja Soterrada": bg_color = Color("2c1c1a")
+		"Cidadela Afogada": bg_color = Color("1c242c")
+		"Arquivo das Máscaras": bg_color = Color("241c2c")
+		"Observatório Partido": bg_color = Color("1c1c2c")
+		"Santuário do Eclipse": bg_color = Color("2c1a1c")
+		"Catedral dos Espelhos": bg_color = Color("2c1a24")
+		"Jardim das Espiras": bg_color = Color("1c2c24")
+		"Necrópole dos Relógios": bg_color = Color("2c2c24")
+		"Abismo dos Sussurros": bg_color = Color("1a1a2c")
+	$Background.color = bg_color
+	$ZoneTint.color = Color(WorldState.zone_color(zone), 0.16)
+
+
+# --------------------------------------------------------------------------- geometria por layout
 
 func _build_geometry() -> void:
-	# chão
-	var floor_body := StaticBody2D.new()
-	floor_body.position = Vector2(WIDTH / 2, FLOOR_Y + 36)
-	var floor_shape := CollisionShape2D.new()
-	var floor_rect := RectangleShape2D.new()
-	floor_rect.size = Vector2(WIDTH, 72)
-	floor_shape.shape = floor_rect
-	floor_body.add_child(floor_shape)
-	var floor_visual := TextureRect.new()
-	floor_visual.texture = PLATFORM_TEXTURE
-	floor_visual.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	floor_visual.stretch_mode = TextureRect.STRETCH_TILE
-	floor_visual.size = Vector2(WIDTH, 72)
-	floor_visual.position = Vector2(-WIDTH / 2, -36)
-	floor_body.add_child(floor_visual)
-	geometry.add_child(floor_body)
+	var layout := str(_info.get("layout", "standard"))
+	match layout:
+		"checkpoint": _build_geometry_checkpoint()
+		"platforming": _build_geometry_platforming()
+		"traversal": _build_geometry_traversal()
+		"traversal_risk": _build_geometry_traversal_risk()
+		"combat": _build_geometry_combat()
+		"combat_env": _build_geometry_combat_env()
+		"water": _build_geometry_water()
+		"stealth": _build_geometry_stealth()
+		"puzzle": _build_geometry_puzzle()
+		"secret": _build_geometry_secret()
+		"boss": _build_geometry_boss()
+		"gate": _build_geometry_gate()
+		_: _build_geometry_standard()
 
-	# paredes invisíveis nas laterais
+	# Paredes invisíveis nas laterais (sempre).
 	for x in [12.0, WIDTH - 12.0]:
 		var wall := StaticBody2D.new()
 		wall.position = Vector2(x, HEIGHT / 2)
@@ -78,57 +143,370 @@ func _build_geometry() -> void:
 		wall.add_child(wall_shape)
 		geometry.add_child(wall)
 
-	# plataformas flutuantes
-	var count := _rng.randi_range(2, 3)
-	for i in count:
-		var width := _rng.randf_range(360.0, 560.0)
-		var x := _rng.randf_range(420.0, WIDTH - 420.0)
-		var y := FLOOR_Y - 220.0 - i * 200.0 - _rng.randf_range(0.0, 60.0)
-		_add_platform(x, y, width)
 
-
-func _add_platform(x: float, y: float, width: float) -> void:
+func _add_platform_body(x: float, y: float, width: float, height: float = 48.0, texture: Texture2D = null) -> StaticBody2D:
 	var body := StaticBody2D.new()
 	body.position = Vector2(x, y)
 	var shape := CollisionShape2D.new()
 	var rect := RectangleShape2D.new()
-	rect.size = Vector2(width, 48)
+	rect.size = Vector2(width, height)
 	shape.shape = rect
 	body.add_child(shape)
 	var visual := TextureRect.new()
-	visual.texture = PLATFORM_TEXTURE
+	visual.texture = texture if texture else PLATFORM_TEXTURE
 	visual.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	visual.stretch_mode = TextureRect.STRETCH_TILE
-	visual.size = Vector2(width, 48)
-	visual.position = Vector2(-width / 2, -24)
+	visual.size = Vector2(width, height)
+	visual.position = Vector2(-width / 2, -height / 2)
 	body.add_child(visual)
 	geometry.add_child(body)
+	return body
 
+
+func _build_geometry_standard() -> void:
+	# Chão padrão.
+	var floor := StaticBody2D.new()
+	floor.position = Vector2(WIDTH / 2, FLOOR_Y + 36)
+	var floor_shape := CollisionShape2D.new()
+	var floor_rect := RectangleShape2D.new()
+	floor_rect.size = Vector2(WIDTH, 72)
+	floor_shape.shape = floor_rect
+	floor.add_child(floor_shape)
+	var floor_vis := TextureRect.new()
+	floor_vis.texture = PLATFORM_TEXTURE
+	floor_vis.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	floor_vis.stretch_mode = TextureRect.STRETCH_TILE
+	floor_vis.size = Vector2(WIDTH, 72)
+	floor_vis.position = Vector2(-WIDTH / 2, -36)
+	floor.add_child(floor_vis)
+	geometry.add_child(floor)
+
+	# Duas plataformas simples.
+	_add_platform_body(520, 820, 400)
+	_add_platform_body(1000, 700, 360)
+
+
+func _build_geometry_checkpoint() -> void:
+	var floor := StaticBody2D.new()
+	floor.position = Vector2(WIDTH / 2, FLOOR_Y + 36)
+	var floor_shape := CollisionShape2D.new()
+	var floor_rect := RectangleShape2D.new()
+	floor_rect.size = Vector2(WIDTH, 72)
+	floor_shape.shape = floor_rect
+	floor.add_child(floor_shape)
+	var floor_vis := TextureRect.new()
+	floor_vis.texture = PLATFORM_TEXTURE
+	floor_vis.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	floor_vis.stretch_mode = TextureRect.STRETCH_TILE
+	floor_vis.size = Vector2(WIDTH, 72)
+	floor_vis.position = Vector2(-WIDTH / 2, -36)
+	floor.add_child(floor_vis)
+	geometry.add_child(floor)
+
+	# Plataforma elevada ao redor do altar.
+	_add_platform_body(300, 880, 500)
+	_add_platform_body(1120, 860, 500)
+
+
+func _build_geometry_platforming() -> void:
+	var floor := StaticBody2D.new()
+	floor.position = Vector2(WIDTH / 2, FLOOR_Y + 36)
+	var floor_shape := CollisionShape2D.new()
+	var floor_rect := RectangleShape2D.new()
+	floor_rect.size = Vector2(WIDTH, 72)
+	floor_shape.shape = floor_rect
+	floor.add_child(floor_shape)
+	var floor_vis := TextureRect.new()
+	floor_vis.texture = PLATFORM_TEXTURE
+	floor_vis.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	floor_vis.stretch_mode = TextureRect.STRETCH_TILE
+	floor_vis.size = Vector2(WIDTH, 72)
+	floor_vis.position = Vector2(-WIDTH / 2, -36)
+	floor.add_child(floor_vis)
+	geometry.add_child(floor)
+
+	# Escadaria de plataformas subindo para a direita.
+	var px := 300.0
+	var py := 900.0
+	for i in 6:
+		_add_platform_body(px, py, 260)
+		px += 320.0
+		py -= 90.0
+
+
+func _build_geometry_traversal() -> void:
+	var floor := StaticBody2D.new()
+	floor.position = Vector2(WIDTH / 2, FLOOR_Y + 36)
+	var floor_shape := CollisionShape2D.new()
+	var floor_rect := RectangleShape2D.new()
+	floor_rect.size = Vector2(WIDTH, 72)
+	floor_shape.shape = floor_rect
+	floor.add_child(floor_shape)
+	var floor_vis := TextureRect.new()
+	floor_vis.texture = PLATFORM_TEXTURE
+	floor_vis.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	floor_vis.stretch_mode = TextureRect.STRETCH_TILE
+	floor_vis.size = Vector2(WIDTH, 72)
+	floor_vis.position = Vector2(-WIDTH / 2, -36)
+	floor.add_child(floor_vis)
+	geometry.add_child(floor)
+
+	# Plataformas suspensas longas (travessia aérea).
+	_add_platform_body(400, 760, 560)
+	_add_platform_body(1080, 620, 480)
+
+
+func _build_geometry_traversal_risk() -> void:
+	var floor := StaticBody2D.new()
+	floor.position = Vector2(WIDTH / 2, FLOOR_Y + 36)
+	var floor_shape := CollisionShape2D.new()
+	var floor_rect := RectangleShape2D.new()
+	floor_rect.size = Vector2(WIDTH, 72)
+	floor_shape.shape = floor_rect
+	floor.add_child(floor_shape)
+	var floor_vis := TextureRect.new()
+	floor_vis.texture = PLATFORM_TEXTURE
+	floor_vis.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	floor_vis.stretch_mode = TextureRect.STRETCH_TILE
+	floor_vis.size = Vector2(WIDTH, 72)
+	floor_vis.position = Vector2(-WIDTH / 2, -36)
+	floor.add_child(floor_vis)
+	geometry.add_child(floor)
+
+	# Plataformas pequenas e distantes — risco de queda.
+	_add_platform_body(420, 840, 200)
+	_add_platform_body(720, 720, 180)
+	_add_platform_body(1040, 600, 200)
+	_add_platform_body(1360, 480, 220)
+
+
+func _build_geometry_combat() -> void:
+	var floor := StaticBody2D.new()
+	floor.position = Vector2(WIDTH / 2, FLOOR_Y + 36)
+	var floor_shape := CollisionShape2D.new()
+	var floor_rect := RectangleShape2D.new()
+	floor_rect.size = Vector2(WIDTH, 72)
+	floor_shape.shape = floor_rect
+	floor.add_child(floor_shape)
+	var floor_vis := TextureRect.new()
+	floor_vis.texture = PLATFORM_TEXTURE
+	floor_vis.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	floor_vis.stretch_mode = TextureRect.STRETCH_TILE
+	floor_vis.size = Vector2(WIDTH, 72)
+	floor_vis.position = Vector2(-WIDTH / 2, -36)
+	floor.add_child(floor_vis)
+	geometry.add_child(floor)
+
+	# Duas plataformas baixas para manobras de combate.
+	_add_platform_body(500, 900, 420)
+	_add_platform_body(1000, 880, 420)
+
+
+func _build_geometry_combat_env() -> void:
+	var floor := StaticBody2D.new()
+	floor.position = Vector2(WIDTH / 2, FLOOR_Y + 36)
+	var floor_shape := CollisionShape2D.new()
+	var floor_rect := RectangleShape2D.new()
+	floor_rect.size = Vector2(WIDTH, 72)
+	floor_shape.shape = floor_rect
+	floor.add_child(floor_shape)
+	var floor_vis := TextureRect.new()
+	floor_vis.texture = PLATFORM_TEXTURE
+	floor_vis.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	floor_vis.stretch_mode = TextureRect.STRETCH_TILE
+	floor_vis.size = Vector2(WIDTH, 72)
+	floor_vis.position = Vector2(-WIDTH / 2, -36)
+	floor.add_child(floor_vis)
+	geometry.add_child(floor)
+
+	# Plataformas em níveis diferentes com perigo ambiental.
+	_add_platform_body(380, 860, 360)
+	_add_platform_body(820, 740, 400)
+	_add_platform_body(1260, 820, 340)
+
+
+func _build_geometry_water() -> void:
+	var floor := StaticBody2D.new()
+	floor.position = Vector2(WIDTH / 2, FLOOR_Y + 36)
+	var floor_shape := CollisionShape2D.new()
+	var floor_rect := RectangleShape2D.new()
+	floor_rect.size = Vector2(WIDTH, 72)
+	floor_shape.shape = floor_rect
+	floor.add_child(floor_shape)
+	var floor_vis := TextureRect.new()
+	floor_vis.texture = PLATFORM_TEXTURE
+	floor_vis.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	floor_vis.stretch_mode = TextureRect.STRETCH_TILE
+	floor_vis.size = Vector2(WIDTH, 72)
+	floor_vis.position = Vector2(-WIDTH / 2, -36)
+	floor.add_child(floor_vis)
+	geometry.add_child(floor)
+
+	# Plataformas sobre a água (nível mais alto).
+	_add_platform_body(450, 780, 400)
+	_add_platform_body(950, 700, 400)
+	_add_platform_body(1450, 780, 360)
+
+
+func _build_geometry_stealth() -> void:
+	var floor := StaticBody2D.new()
+	floor.position = Vector2(WIDTH / 2, FLOOR_Y + 36)
+	var floor_shape := CollisionShape2D.new()
+	var floor_rect := RectangleShape2D.new()
+	floor_rect.size = Vector2(WIDTH, 72)
+	floor_shape.shape = floor_rect
+	floor.add_child(floor_shape)
+	var floor_vis := TextureRect.new()
+	floor_vis.texture = PLATFORM_TEXTURE
+	floor_vis.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	floor_vis.stretch_mode = TextureRect.STRETCH_TILE
+	floor_vis.size = Vector2(WIDTH, 72)
+	floor_vis.position = Vector2(-WIDTH / 2, -36)
+	floor.add_child(floor_vis)
+	geometry.add_child(floor)
+
+	# Plataformas baixas cobertas por decoração alta (escondites).
+	_add_platform_body(400, 880, 300)
+	_add_platform_body(900, 860, 300)
+	_add_platform_body(1400, 880, 300)
+
+
+func _build_geometry_puzzle() -> void:
+	var floor := StaticBody2D.new()
+	floor.position = Vector2(WIDTH / 2, FLOOR_Y + 36)
+	var floor_shape := CollisionShape2D.new()
+	var floor_rect := RectangleShape2D.new()
+	floor_rect.size = Vector2(WIDTH, 72)
+	floor_shape.shape = floor_rect
+	floor.add_child(floor_shape)
+	var floor_vis := TextureRect.new()
+	floor_vis.texture = PLATFORM_TEXTURE
+	floor_vis.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	floor_vis.stretch_mode = TextureRect.STRETCH_TILE
+	floor_vis.size = Vector2(WIDTH, 72)
+	floor_vis.position = Vector2(-WIDTH / 2, -36)
+	floor.add_child(floor_vis)
+	geometry.add_child(floor)
+
+	# Plataformas dispostas para puzzle (simetria ou sequência).
+	_add_platform_body(480, 840, 280)
+	_add_platform_body(860, 760, 280)
+	_add_platform_body(1240, 840, 280)
+	_add_platform_body(1040, 660, 260)
+
+
+func _build_geometry_secret() -> void:
+	var floor := StaticBody2D.new()
+	floor.position = Vector2(WIDTH / 2, FLOOR_Y + 36)
+	var floor_shape := CollisionShape2D.new()
+	var floor_rect := RectangleShape2D.new()
+	floor_rect.size = Vector2(WIDTH, 72)
+	floor_shape.shape = floor_rect
+	floor.add_child(floor_shape)
+	var floor_vis := TextureRect.new()
+	floor_vis.texture = PLATFORM_TEXTURE
+	floor_vis.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	floor_vis.stretch_mode = TextureRect.STRETCH_TILE
+	floor_vis.size = Vector2(WIDTH, 72)
+	floor_vis.position = Vector2(-WIDTH / 2, -36)
+	floor.add_child(floor_vis)
+	geometry.add_child(floor)
+
+	# Uma única plataforma central com o segredo no topo.
+	_add_platform_body(800, 820, 320)
+	_add_platform_body(800, 620, 200)
+
+
+func _build_geometry_boss() -> void:
+	var floor := StaticBody2D.new()
+	floor.position = Vector2(WIDTH / 2, FLOOR_Y + 36)
+	var floor_shape := CollisionShape2D.new()
+	var floor_rect := RectangleShape2D.new()
+	floor_rect.size = Vector2(WIDTH, 72)
+	floor_shape.shape = floor_rect
+	floor.add_child(floor_shape)
+	var floor_vis := TextureRect.new()
+	floor_vis.texture = PLATFORM_TEXTURE
+	floor_vis.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	floor_vis.stretch_mode = TextureRect.STRETCH_TILE
+	floor_vis.size = Vector2(WIDTH, 72)
+	floor_vis.position = Vector2(-WIDTH / 2, -36)
+	floor.add_child(floor_vis)
+	geometry.add_child(floor)
+
+	# Arena de chefe: chão largo, duas plataformas laterais baixas.
+	_add_platform_body(300, 920, 400)
+	_add_platform_body(1220, 920, 400)
+
+
+func _build_geometry_gate() -> void:
+	var floor := StaticBody2D.new()
+	floor.position = Vector2(WIDTH / 2, FLOOR_Y + 36)
+	var floor_shape := CollisionShape2D.new()
+	var floor_rect := RectangleShape2D.new()
+	floor_rect.size = Vector2(WIDTH, 72)
+	floor_shape.shape = floor_rect
+	floor.add_child(floor_shape)
+	var floor_vis := TextureRect.new()
+	floor_vis.texture = PLATFORM_TEXTURE
+	floor_vis.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	floor_vis.stretch_mode = TextureRect.STRETCH_TILE
+	floor_vis.size = Vector2(WIDTH, 72)
+	floor_vis.position = Vector2(-WIDTH / 2, -36)
+	floor.add_child(floor_vis)
+	geometry.add_child(floor)
+
+	# Plataforma ao redor do portal central.
+	_add_platform_body(640, 900, 640)
+
+
+# --------------------------------------------------------------------------- decoração por zona
 
 func _build_decor() -> void:
-	var piece_names: Array[String] = []
-	var dir := DirAccess.open("res://assets/sprites/environment/ruins")
-	if dir != null:
-		for name in dir.get_files():
-			if name.begins_with("ruins_") and name.ends_with(".png"):
-				piece_names.append(name)
-	piece_names.sort()
-	if piece_names.is_empty():
-		return
+	var zone := str(_info.get("zone", ""))
+	var count := 10
+	match zone:
+		"Refúgio": count = 12
+		"Bosque dos Sinos": count = 14
+		"Minas de Vidro": count = 10
+		"Forja Soterrada": count = 8
+		"Cidadela Afogada": count = 12
+		"Arquivo das Máscaras": count = 14
+		"Observatório Partido": count = 10
+		"Santuário do Eclipse": count = 6
+		"Catedral dos Espelhos": count = 12
+		"Jardim das Espiras": count = 16
+		"Necrópole dos Relógios": count = 10
+		"Abismo dos Sussurros": count = 6
 
-	for i in 8:
-		var texture: Texture2D = load("res://assets/sprites/environment/ruins/%s" % piece_names[_rng.randi_range(0, piece_names.size() - 1)])
+	for i in count:
+		var texture: Texture2D = null
+		if not _pieces.is_empty():
+			texture = load("%s%s" % [RUINS_DIR, _pieces[_rng.randi_range(0, _pieces.size() - 1)]])
+		if texture == null:
+			continue
 		var sprite := Sprite2D.new()
 		sprite.texture = texture
-		sprite.position = Vector2(_rng.randf_range(80.0, WIDTH - 80.0), FLOOR_Y - _rng.randf_range(0.0, 30.0))
-		sprite.scale = Vector2.ONE * _rng.randf_range(0.35, 0.9)
+		# Posiciona fora do chão para não bloquear o jogador.
+		var sx := _rng.randf_range(60.0, WIDTH - 60.0)
+		var sy := FLOOR_Y - _rng.randf_range(0.0, 60.0)
+		sprite.position = Vector2(sx, sy)
+		sprite.scale = Vector2.ONE * _rng.randf_range(0.3, 0.9)
 		sprite.scale.x *= -1.0 if _rng.randf() < 0.5 else 1.0
-		sprite.modulate = Color(0.45, 0.5, 0.65, _rng.randf_range(0.5, 0.85))
+		# Modulação por zona.
+		var mod := Color("566c86")
+		match zone:
+			"Forja Soterrada": mod = Color("d5ad79")
+			"Catedral dos Espelhos": mod = Color("e8a8d4")
+			"Jardim das Espiras": mod = Color("a8d4a8")
+			"Necrópole dos Relógios": mod = Color("d4c8a8")
+			"Abismo dos Sussurros": mod = Color("6e6e8e")
+		sprite.modulate = Color(mod, _rng.randf_range(0.5, 0.9))
 		sprite.z_index = -1
 		decor.add_child(sprite)
 
 
-# ---------------------------------------------------------------- portas
+# --------------------------------------------------------------------------- portas
 
 func _build_doors() -> void:
 	var stack := {"left": 0, "right": 0, "up": 0, "down": 0}
@@ -151,6 +529,7 @@ func _add_door(connection: Dictionary, side: String, index: int) -> void:
 	var kind := str(connection.kind)
 	var target := str(connection.id)
 	var target_name := str(connection.room.get("short", target))
+	var boss := connection.room.get("boss", "")
 
 	var door := Area2D.new()
 	door.name = "Door_%s" % target
@@ -172,12 +551,9 @@ func _add_door(connection: Dictionary, side: String, index: int) -> void:
 
 	var color := Color("ffcd75")
 	match kind:
-		"locked":
-			color = Color("b13e53")
-		"secret":
-			color = Color("38b764")
-		"secondary":
-			color = Color("94b0c2")
+		"locked": color = Color("b13e53")
+		"secret": color = Color("38b764")
+		"secondary": color = Color("94b0c2")
 
 	var glow := ColorRect.new()
 	glow.color = Color(color, 0.35)
@@ -197,54 +573,141 @@ func _add_door(connection: Dictionary, side: String, index: int) -> void:
 	label.add_theme_font_size_override("font_size", 24)
 	door.add_child(label)
 
+	# Se a porta leva a um chefe, avisa na cor.
+	if boss:
+		label.text = "CHEFE: %s" % target_name
+		label.add_theme_color_override("font_color", Color("b13e53"))
+
 	door.body_entered.connect(_on_door_entered.bind(target))
 	doors.add_child(door)
 
 
 func _on_door_entered(body: Node2D, target: String) -> void:
 	if body is Player and body.is_multiplayer_authority():
+		# Verifica se a rota está trancada.
+		for edge in WorldState.edges:
+			if edge.from == WorldState.current_room and edge.to == target:
+				if WorldState.is_connection_locked(edge):
+					return  # não deixa passar
+				break
 		WorldState.travel(target)
 
 
 func _on_altar_entered(body: Node2D) -> void:
 	if body is Player and body.is_multiplayer_authority():
 		body.heal_full()
+		WorldState.activate_checkpoint(WorldState.current_room)
 
 
-# ---------------------------------------------------------------- encontros
+# --------------------------------------------------------------------------- encontros por layout
 
 func _build_encounters() -> void:
 	var kind_type := str(_info.get("type", "room"))
-	if kind_type == "checkpoint":
-		var altar := ColorRect.new()
-		altar.color = Color("ffcd75")
-		altar.size = Vector2(18, 140)
-		altar.position = Vector2(240, FLOOR_Y - 140)
-		geometry.add_child(altar)
-		var glow := ColorRect.new()
-		glow.color = Color(1.0, 0.8, 0.45, 0.25)
-		glow.size = Vector2(70, 180)
-		glow.position = Vector2(214, FLOOR_Y - 180)
-		geometry.add_child(glow)
+	var layout := str(_info.get("layout", "standard"))
 
-		var altar_area := Area2D.new()
-		altar_area.position = Vector2(250, FLOOR_Y - 90)
-		var altar_shape := CollisionShape2D.new()
-		var altar_rect := RectangleShape2D.new()
-		altar_rect.size = Vector2(140, 220)
-		altar_shape.shape = altar_rect
-		altar_area.add_child(altar_shape)
-		altar_area.body_entered.connect(_on_altar_entered)
-		geometry.add_child(altar_area)
+	if kind_type == "checkpoint":
+		_build_checkpoint_altar()
 	elif kind_type == "boss":
+		_build_boss_encounter()
+	elif kind_type == "gate":
+		_build_gate_encounter()
+	elif _info.has_enemy and _info.enemy:
+		_build_enemy_encounter(_info.enemy)
+
+
+func _build_checkpoint_altar() -> void:
+	var altar := ColorRect.new()
+	altar.color = Color("ffcd75")
+	altar.size = Vector2(18, 140)
+	altar.position = Vector2(240, FLOOR_Y - 140)
+	geometry.add_child(altar)
+	var glow := ColorRect.new()
+	glow.color = Color(1.0, 0.8, 0.45, 0.25)
+	glow.size = Vector2(70, 180)
+	glow.position = Vector2(214, FLOOR_Y - 180)
+	geometry.add_child(glow)
+
+	var altar_area := Area2D.new()
+	altar_area.position = Vector2(250, FLOOR_Y - 90)
+	var altar_shape := CollisionShape2D.new()
+	var altar_rect := RectangleShape2D.new()
+	altar_rect.size = Vector2(140, 220)
+	altar_shape.shape = altar_rect
+	altar_area.add_child(altar_shape)
+	altar_area.body_entered.connect(_on_altar_entered)
+	geometry.add_child(altar_area)
+
+
+func _build_enemy_encounter(enemy_id: String) -> void:
+	var scene_path := "res://scenes/enemies/%s.tscn" % enemy_id
+	var scene := load(scene_path)
+	if scene == null:
+		# Fallback: dummy genérico.
+		scene = DUMMY_SCENE
+	var enemy := scene.instantiate()
+	# Posiciona conforme o layout.
+	var layout := str(_info.get("layout", "standard"))
+	match layout:
+		"combat": enemy.position = Vector2(1400, FLOOR_Y)
+		"combat_env": enemy.position = Vector2(1300, FLOOR_Y)
+		"water": enemy.position = Vector2(1200, FLOOR_Y)
+		"stealth": enemy.position = Vector2(1100, FLOOR_Y)
+		"platforming": enemy.position = Vector2(1000, FLOOR_Y)
+		"traversal": enemy.position = Vector2(1200, FLOOR_Y)
+		"traversal_risk": enemy.position = Vector2(1300, FLOOR_Y)
+		_: enemy.position = Vector2(1350, FLOOR_Y)
+	# Chefes ficam maiores.
+	if _info.get("type", "") == "boss":
+		enemy.scale = Vector2(1.5, 1.5)
+	add_child(enemy)
+
+
+func _build_boss_encounter() -> void:
+	var boss_id := str(_info.get("boss", ""))
+	if boss_id:
+		var scene_path := "res://scenes/enemies/boss_%s.tscn" % boss_id
+		var scene := load(scene_path)
+		if scene == null:
+			scene = DUMMY_SCENE
+		var boss := scene.instantiate()
+		boss.position = Vector2(1450, FLOOR_Y)
+		boss.scale = Vector2(1.8, 1.8)
+		add_child(boss)
+	else:
+		# Sem chefe definido: dummy reforçado.
 		var dummy := DUMMY_SCENE.instantiate()
 		dummy.position = Vector2(1450, FLOOR_Y)
-		dummy.scale = Vector2(1.3, 1.3)
-		dummy.health = 12.0
+		dummy.scale = Vector2(1.6, 1.6)
+		dummy.health = 16.0
 		add_child(dummy)
 
 
-# ---------------------------------------------------------------- jogadores
+func _build_gate_encounter() -> void:
+	# Portal visual no centro da sala (só abre com todos os chefes mortos).
+	var portal := ColorRect.new()
+	portal.color = Color("b7b8ec")
+	portal.size = Vector2(60, 200)
+	portal.position = Vector2(WIDTH / 2 - 30, FLOOR_Y - 200)
+	geometry.add_child(portal)
+	var glow := ColorRect.new()
+	glow.color = Color(1.0, 0.8, 1.0, 0.3)
+	glow.size = Vector2(100, 240)
+	glow.position = Vector2(WIDTH / 2 - 50, FLOOR_Y - 220)
+	geometry.add_child(glow)
+	if not WorldState.all_main_bosses_defeated():
+		var lock_label := Label.new()
+		lock_label.text = "O PORTÃO AINDA ESTÁ TRANCADO"
+		lock_label.position = Vector2(WIDTH / 2 - 240, FLOOR_Y - 260)
+		lock_label.size = Vector2(480, 40)
+		lock_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		lock_label.add_theme_color_override("font_color", Color("b13e53"))
+		lock_label.add_theme_color_override("font_outline_color", Color("1a1c2c"))
+		lock_label.add_theme_constant_override("outline_size", 8)
+		lock_label.add_theme_font_size_override("font_size", 28)
+		geometry.add_child(lock_label)
+
+
+# --------------------------------------------------------------------------- jogadores
 
 func _spawn_players() -> void:
 	if not Network.is_online():
