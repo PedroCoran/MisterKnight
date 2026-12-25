@@ -1,12 +1,11 @@
-class_name HitStop
 extends Node
 ## HitStop — congela o jogo por uma fração de segundo para dar impacto
 ## em acertos e parries. Usa time_scale da árvore (não pausa, para não
 ## bloquear tweens de feedback visual).
+## Registrado como autoload "HitStop" em project.godot.
 ##
 ## Uso:
 ##   HitStop.stop(0.08)  # congela 80 ms
-##   HitStop.stop(0.06, "parry")  # hitstop maior para parry
 
 var _stop_timer := 0.0
 var _normal_time_scale := 1.0

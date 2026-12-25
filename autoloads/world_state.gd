@@ -107,7 +107,8 @@ func is_connection_locked(edge: Dictionary) -> bool:
 ## Todas as salas que contêm um chefe ainda não derrotado.
 func remaining_bosses() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
-	for boss_id, boss_room in BOSS_ROOMS:
+	for boss_id in BOSS_ROOMS.keys():
+		var boss_room := BOSS_ROOMS[boss_id]
 		if not bosses_defeated.has(boss_id):
 			result.append({"boss": boss_id, "room": boss_room, "room_data": room(boss_room)})
 	return result

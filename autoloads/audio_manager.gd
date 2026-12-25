@@ -92,7 +92,7 @@ func play_sfx(type: String, force: int = -1, volume_scale: float = 1.0, pitch_sc
 		idx = clamp(force - 1, 0, variants.size() - 1)
 		_rr_index[type] = idx  # define o índice para a próxima chamada normal continuar daqui
 	else:
-		var current := _rr_index.get(type, 0)
+		var current: int = _rr_index.get(type, 0)
 		idx = clamp(current, 0, variants.size() - 1)
 		# avança para a próxima (round robin)
 		_rr_index[type] = (idx + 1) % variants.size()
@@ -128,7 +128,7 @@ func _play_stream(stream: AudioStream, volume_scale: float, pitch_scale: float) 
 			player.play()
 			return
 	# Pool cheio: reaproveita o player mais antigo (menos importante).
-	var player := _pool[0]
+	var player: AudioStreamPlayer = _pool[0]
 	player.stream = stream
 	player.volume_scale = volume_scale
 	player.pitch_scale = pitch_scale
@@ -169,6 +169,7 @@ func play_music(stream: AudioStream, volume_scale: float = 1.0) -> void:
 func stop_music() -> void:
 	for child in get_children():
 		if child is AudioStreamPlayer and child.has_meta("_music_player"):
+			var player: AudioStreamPlayer = child
 			player.stop()
 
 

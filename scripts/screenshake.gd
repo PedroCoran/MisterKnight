@@ -1,8 +1,8 @@
-class_name ScreenShake
 extends Node
 ## ScreenShake — treme a câmera em acertos, parries e dano.
 ## Requer uma Camera2D alvo (definida em `target_camera` ou encontrada
 ## automaticamente no grupo "camera").
+## Registrado como autoload "ScreenShake" em project.godot.
 
 var _shake_timer := 0.0
 var _shake_magnitude := 0.0
