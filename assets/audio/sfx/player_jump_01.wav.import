@@ -1,0 +1,12 @@
+[removal]
+importer="wav"
+type="AudioStreamSample"
+uid="9be52c50-b6ba-49b6-b544-4ddf71d80d4b"
+
+[params]
+loop_mode="0"
+loop_offset="0.0"
+pcm_channels="1"
+force_mono="false"
+quality="0"
+save_as_sample="false"

@@ -15,6 +15,10 @@ func _ready() -> void:
 	GameManager.set_mouse_hidden(false)
 	title.modulate.a = 0.0
 	credits.modulate.a = 0.0
+	# Música de abertura / menu (loopável).
+	var music := load("res://assets/audio/music/menu_music.wav")
+	if music:
+		AudioManager.play_music(music, 0.6)
 	_run()
 
 
