@@ -11,11 +11,10 @@ signal died
 signal staggered
 signal parried(perfect: bool)
 
-const MAX_HEALTH := 4.0
-const DAMAGE := 0.5
-const STAGGER_TIME := 1.2
+const DEFAULT_MAX_HEALTH := 4.0
+const DEFAULT_STAGGER_TIME := 1.2
 
-var health := MAX_HEALTH
+var health := DEFAULT_MAX_HEALTH
 var alive := true
 var _staggered := false
 var _stagger_timer := 0.0
@@ -99,7 +98,7 @@ func _apply_parried(perfect: bool) -> void:
 	if not alive:
 		return
 	_staggered = true
-	_stagger_timer = STAGGER_TIME * (1.5 if perfect else 1.0)
+	_stagger_timer = DEFAULT_STAGGER_TIME * (1.5 if perfect else 1.0)
 	_flash(Color(1.0, 0.8, 0.2))
 	staggered.emit()
 	parried.emit(perfect)

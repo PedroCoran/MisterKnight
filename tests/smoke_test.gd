@@ -15,6 +15,7 @@ func _ready() -> void:
 	await _test_parry()
 	await _test_attack()
 	await _test_enemy_strike_damage()
+	_test_world_map_locks()
 	await _test_saves()
 	if _failures.is_empty():
 		print("SMOKE TEST: OK")
@@ -126,6 +127,21 @@ func _test_enemy_strike_damage() -> void:
 
 	level.queue_free()
 	await get_tree().process_frame
+
+
+func _test_world_map_locks() -> void:
+	var original := WorldState.bosses_defeated.duplicate()
+	WorldState.bosses_defeated.clear()
+	var zone_exit := {"from": "F-26", "to": "C-29", "kind": "locked"}
+	_check(WorldState.is_connection_locked(zone_exit, "F-26", "C-29"),
+		"saída de zona deveria exigir o chefe da zona de origem")
+	WorldState.bosses_defeated["master_crucible"] = true
+	_check(not WorldState.is_connection_locked(zone_exit, "F-26", "C-29"),
+		"saída deveria liberar após derrotar o chefe da zona")
+	var boss_entry := {"from": "F-23", "to": "F-24", "kind": "locked"}
+	_check(not WorldState.is_connection_locked(boss_entry, "F-23", "F-24"),
+		"entrada da arena do chefe não deveria ficar permanentemente bloqueada")
+	WorldState.bosses_defeated = original
 
 
 func _test_saves() -> void:

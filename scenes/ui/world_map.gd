@@ -18,7 +18,7 @@ var _room_nodes: Dictionary = {}  # room_id -> Button
 
 
 func _ready() -> void:
-	theme = UiTheme.build()
+	container.theme = UiTheme.build()
 	container.visible = false
 	WorldState.room_changed.connect(_on_room_changed)
 	WorldState.boss_defeated.connect(_on_boss_defeated)
@@ -46,9 +46,12 @@ func _build_map() -> void:
 	var edges := WorldState.edges
 
 	# Calcula limites do mapa para centralizar.
-	var min_x := 1e9, min_y := 1e9, max_x := -1e9, max_y := -1e9
-	for r in rooms:
-		var values = r if r is Dictionary else {}
+	var min_x := 1e9
+	var min_y := 1e9
+	var max_x := -1e9
+	var max_y := -1e9
+	for r in rooms.values():
+		var values: Dictionary = r
 		var rx := float(values.get("x", 0))
 		var ry := float(values.get("y", 0))
 		min_x = min(min_x, rx)
@@ -65,8 +68,8 @@ func _build_map() -> void:
 
 	# Desenha conexões primeiro (fundo).
 	for edge in edges:
-		var from_room := rooms.get(edge.from, {})
-		var to_room := rooms.get(edge.to, {})
+		var from_room: Dictionary = rooms.get(edge.from, {})
+		var to_room: Dictionary = rooms.get(edge.to, {})
 		if from_room.is_empty() or to_room.is_empty():
 			continue
 		var p1 := Vector2(float(from_room.get("x", 0)) + offset_x, float(from_room.get("y", 0)) + offset_y)
@@ -75,7 +78,7 @@ func _build_map() -> void:
 		map_area.add_child(line)
 
 	# Cria botões de sala.
-	for r in rooms:
+	for r in rooms.values():
 		var rid := str(r.get("id", ""))
 		var zone := str(r.get("zone", ""))
 		var kind := str(r.get("kind", ""))
@@ -99,8 +102,8 @@ func _build_map() -> void:
 		# Estilo conforme estado.
 		var visited := WorldState.visited.has(rid)
 		var is_current := rid == WorldState.current_room
-		var is_checkpoint := r.get("has_checkpoint", false)
-		var is_boss := r.get("has_enemy", false) and r.get("boss") != null
+		var is_checkpoint: bool = bool(r.get("has_checkpoint", false))
+		var is_boss: bool = bool(r.get("has_enemy", false)) and r.get("boss") != null
 
 		btn.text = str(r.get("short", rid))
 		if is_boss:
@@ -166,19 +169,21 @@ func _draw_line(p1: Vector2, p2: Vector2, kind: String) -> Node2D:
 
 
 func _center_on(rid: String) -> void:
-	var btn := _room_nodes.get(rid)
+	var btn: Button = _room_nodes.get(rid) as Button
 	if btn:
 		map_area.scroll_horizontal = btn.position.x - map_area.size.x / 2 + 34
 		map_area.scroll_vertical = btn.position.y - map_area.size.y / 2 + 34
 
 
 func _on_room_changed(rid: String) -> void:
-	for id, btn in _room_nodes:
-		var is_current := id == rid
+	for id in _room_nodes:
+		var btn: Button = _room_nodes[id]
+		var room_id := str(id)
+		var is_current: bool = room_id == rid
 		btn.add_theme_stylebox_override("normal", _style_box(
-			WorldState.zone_color(WorldState.room(id).get("zone", "")), is_current))
+			WorldState.zone_color(WorldState.room(room_id).get("zone", "")), is_current))
 		btn.modulate = Color("ffcd75") if is_current else (
-			Color("f4f4f4") if WorldState.visited.has(id) else Color("333c57"))
+			Color("f4f4f4") if WorldState.visited.has(room_id) else Color("333c57"))
 	zone_label.text = "MAPA — %s" % str(WorldState.room(rid).get("zone", ""))
 
 

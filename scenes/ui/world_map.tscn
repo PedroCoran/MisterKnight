@@ -48,7 +48,7 @@ offset_top = 90.0
 offset_right = -60.0
 offset_bottom = -60.0
 
-[node name="MapArea" type="Control" parent="ScrollContainer"]
+[node name="MapArea" type="Control" parent="Container/ScrollContainer"]
 
 [node name="CloseHint" type="Label" parent="Container"]
 anchors_preset = 12

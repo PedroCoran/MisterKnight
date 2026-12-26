@@ -15,4 +15,4 @@ static func attach(root: Node) -> void:
 		button.set_meta("_ui_sound", true)
 		button.mouse_entered.connect(func() -> void:
 			if not button.disabled:
-				AudioManager.play_sfx(HOVER))
+				AudioManager.play_stream(HOVER))

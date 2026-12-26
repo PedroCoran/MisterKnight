@@ -15,6 +15,9 @@ const COOLDOWN := 1.0
 const STAGGER_TIME := 1.2
 const MOVE_SPEED := 200.0
 
+const SFX_TELEGRAPH := "enemy_telegraph"
+const SFX_STRIKE := "enemy_strike"
+
 enum Phase { IDLE, WINDUP, STRIKE, RECOVER, STAGGERED }
 
 @onready var visual: ColorRect = $Visual
@@ -29,7 +32,6 @@ var _unblockable := false  # se true, o golpe não pode ser parryado
 
 
 func _ready() -> void:
-	MAX_HEALTH = 6.0
 	health = MAX_HEALTH
 	_base_color = visual.color
 	visual.color = _base_color

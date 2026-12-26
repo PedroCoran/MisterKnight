@@ -29,7 +29,7 @@ var _info: Dictionary = {}
 var _rng := RandomNumberGenerator.new()
 var _pending_peers: Array[int] = []
 var _pieces: Array[String] = []
-var _map_ui: Control
+var _map_ui: CanvasLayer
 var _ambient_color: Color = Color("1a1c2c")
 
 
@@ -596,7 +596,7 @@ func _add_door(connection: Dictionary, side: String, index: int) -> void:
 	var kind := str(connection.kind)
 	var target := str(connection.id)
 	var target_name := str(connection.room.get("short", target))
-	var boss := connection.room.get("boss", "")
+	var boss: Variant = connection.room.get("boss", "")
 
 	var door := Area2D.new()
 	door.name = "Door_%s" % target
@@ -650,11 +650,6 @@ func _add_door(connection: Dictionary, side: String, index: int) -> void:
 
 func _on_door_entered(body: Node2D, target: String) -> void:
 	if body is Player and body.is_multiplayer_authority():
-		for edge in WorldState.edges:
-			if edge.from == WorldState.current_room and edge.to == target:
-				if WorldState.is_connection_locked(edge):
-					return
-				break
 		WorldState.travel(target)
 
 
@@ -705,10 +700,10 @@ func _build_checkpoint_altar() -> void:
 
 func _build_enemy_encounter(enemy_id: String) -> void:
 	var scene_path := "res://scenes/enemies/%s.tscn" % enemy_id
-	var scene := load(scene_path)
-	if scene == null:
-		scene = DUMMY_SCENE
-	var enemy := scene.instantiate()
+	var scene := _load_encounter_scene(scene_path)
+	var enemy: Node2D = scene.instantiate() as Node2D
+	if enemy == null:
+		return
 	var layout := str(_info.get("layout", "standard"))
 	match layout:
 		"combat": enemy.position = Vector2(1400, FLOOR_Y)
@@ -728,10 +723,10 @@ func _build_boss_encounter() -> void:
 	var boss_id := str(_info.get("boss", ""))
 	if boss_id:
 		var scene_path := "res://scenes/enemies/boss_%s.tscn" % boss_id
-		var scene := load(scene_path)
-		if scene == null:
-			scene = DUMMY_SCENE
-		var boss := scene.instantiate()
+		var scene := _load_encounter_scene(scene_path)
+		var boss: Node2D = scene.instantiate() as Node2D
+		if boss == null:
+			return
 		boss.position = Vector2(1450, FLOOR_Y)
 		boss.scale = Vector2(1.8, 1.8)
 		add_child(boss)
@@ -741,6 +736,17 @@ func _build_boss_encounter() -> void:
 		dummy.scale = Vector2(1.6, 1.6)
 		dummy.health = 16.0
 		add_child(dummy)
+
+
+func _load_encounter_scene(scene_path: String) -> PackedScene:
+	if not ResourceLoader.exists(scene_path, "PackedScene"):
+		push_warning("Room: cena não encontrada (%s); usando Dummy." % scene_path)
+		return DUMMY_SCENE
+	var scene: PackedScene = ResourceLoader.load(scene_path, "PackedScene") as PackedScene
+	if scene == null:
+		push_warning("Room: cena inválida (%s); usando Dummy." % scene_path)
+		return DUMMY_SCENE
+	return scene
 
 
 func _build_gate_encounter() -> void:

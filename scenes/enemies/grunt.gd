@@ -32,7 +32,6 @@ var _base_color := Color(0.694, 0.243, 0.325, 1.0)
 
 
 func _ready() -> void:
-	MAX_HEALTH = 4.0
 	health = MAX_HEALTH
 	_base_color = visual.color
 	visual.color = _base_color

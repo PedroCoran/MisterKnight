@@ -30,17 +30,17 @@ const ZONE_COLORS := {
 
 ## Chefes do jogo e a sala onde cada um está.
 const BOSS_ROOMS := {
-	"guardian_bell": "F-B1",
-	"quartz_executioner": "M-B1",
-	"master_crucible": "A-B1",
-	"tide_lady": "C-03",
-	"mask_judge": "R-B1",
-	"regent_eclipse": "O-B1",
-	"mirror_ego": "K-B1",
-	"spire_guardian": "J-B1",
-	"eternal_clockmaker": "N-B1",
-	"void_whisper": "V-B1",
-	"veil_final": "E-02",
+	"guardian_bell": "B-09",
+	"quartz_executioner": "M-17",
+	"master_crucible": "F-24",
+	"tide_lady": "C-31",
+	"mask_judge": "A-39",
+	"regent_eclipse": "O-47",
+	"mirror_ego": "C-59",
+	"spire_guardian": "J-65",
+	"eternal_clockmaker": "N-72",
+	"void_whisper": "A-79",
+	"veil_final": "S-53",
 }
 
 ## Chefes já derrotados (chave = id do chefe, valor = true).
@@ -91,17 +91,31 @@ func connections(id: String) -> Array[Dictionary]:
 	return result
 
 
-## Verifica se uma rota está trancada (kind == "locked") e se o chefe necessário já foi derrotado.
-func is_connection_locked(edge: Dictionary) -> bool:
+## Verifica se uma rota está trancada e se o chefe necessário já foi derrotado.
+## `from_id`/`to_id` permitem avaliar a mesma aresta nos dois sentidos.
+func is_connection_locked(edge: Dictionary, from_id: String = "", to_id: String = "") -> bool:
 	if edge.kind != "locked":
 		return false
-	# Uma rota locked se destina a uma zona nova: só libera depois de derrotar
-	# o chefe da zona anterior. Verificamos se há algum chefe não derrotado
-	# nas salas entre a atual e o destino.
-	var target_room: Dictionary = room(edge.to)
-	if target_room.has("boss") and target_room.boss:
-		return not bosses_defeated.has(target_room.boss)
-	return true  # por segurança, trancado se não souber
+	var origin_id := from_id if from_id != "" else str(edge.from)
+	var target_id := to_id if to_id != "" else str(edge.to)
+	var origin_room := room(origin_id)
+	var target_room := room(target_id)
+
+	# A arena do chefe deve ser acessível; a trava fica na saída para a
+	# próxima zona, depois que o chefe da zona atual for derrotado.
+	if str(target_room.get("type", "")) == "boss":
+		return false
+	if str(target_room.get("type", "")) == "gate":
+		return not all_main_bosses_defeated()
+	if str(origin_room.get("zone", "")) == str(target_room.get("zone", "")):
+		return false
+
+	for boss_id in BOSS_ROOMS:
+		var boss_room := room(str(BOSS_ROOMS[boss_id]))
+		if str(boss_room.get("zone", "")) == str(origin_room.get("zone", "")):
+			return not bosses_defeated.has(boss_id)
+	# Rotas sem chefe de origem são atalhos globais e só abrem no fim.
+	return not all_main_bosses_defeated()
 
 
 ## Todas as salas que contêm um chefe ainda não derrotado.
@@ -152,18 +166,24 @@ func last_checkpoint() -> String:
 func travel(id: String) -> void:
 	if not rooms.has(id):
 		return
-	# Verifica se a rota do current_room para id está trancada.
-	for edge in edges:
-		if edge.from == current_room and edge.to == id:
-			if is_connection_locked(edge):
-				push_error("WorldState: rota %s -> %s está trancada" % [current_room, id])
-				return
-			break
+	var connection := _connection_between(current_room, id)
+	if connection.is_empty():
+		return
+	if is_connection_locked(connection, current_room, id):
+		push_error("WorldState: rota %s -> %s está trancada" % [current_room, id])
+		return
 	current_room = id
 	visited[id] = true
 	room_changed.emit(id)
 	GameManager.save_progress()
 	SceneLoader.change_to(ROOM_SCENE, 0.3)
+
+
+func _connection_between(from_id: String, to_id: String) -> Dictionary:
+	for edge in edges:
+		if (edge.from == from_id and edge.to == to_id) or (edge.from == to_id and edge.to == from_id):
+			return edge
+	return {}
 
 
 ## Entra numa sala sem trocar de cena (usado ao carregar um save).

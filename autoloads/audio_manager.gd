@@ -120,17 +120,18 @@ func play_stream(stream: AudioStream, volume_scale: float = 1.0, pitch_scale: fl
 
 
 func _play_stream(stream: AudioStream, volume_scale: float, pitch_scale: float) -> void:
+	var volume_db := -80.0 if volume_scale <= 0.0 else linear_to_db(clampf(volume_scale, 0.0, 1.0))
 	for player in _pool:
 		if not player.playing:
 			player.stream = stream
-			player.volume_scale = volume_scale
+			player.volume_db = volume_db
 			player.pitch_scale = pitch_scale
 			player.play()
 			return
 	# Pool cheio: reaproveita o player mais antigo (menos importante).
 	var player: AudioStreamPlayer = _pool[0]
 	player.stream = stream
-	player.volume_scale = volume_scale
+	player.volume_db = volume_db
 	player.pitch_scale = pitch_scale
 	player.play()
 
@@ -162,7 +163,7 @@ func play_music(stream: AudioStream, volume_scale: float = 1.0) -> void:
 		player.set_meta("_music_player", true)
 		add_child(player)
 	player.stream = stream
-	player.volume_db = linear_to_db(clampf(volume_scale, 0.0, 100.0) / 100.0)
+	player.volume_db = -80.0 if volume_scale <= 0.0 else linear_to_db(clampf(volume_scale, 0.0, 1.0))
 	player.play()
 
 
