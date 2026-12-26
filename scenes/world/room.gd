@@ -69,8 +69,8 @@ func _ready() -> void:
 	_build_encounters()
 	_spawn_players()
 
-	# Música de combate / exploração (loopável), com entrada suave (fade 1.5 s).
-	var music := load("res://assets/audio/music/combat_music.wav")
+	# Música de fundo do jogo (loopável), com entrada suave (fade 1.5 s).
+	var music := load("res://assets/audio/music/gravacao.mp3")
 	if music:
 		AudioManager.play_music(music, 0.5, 1.5)
 
