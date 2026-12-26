@@ -54,8 +54,8 @@ func _ready() -> void:
 	zone_label.add_theme_color_override("font_color", WorldState.zone_color(str(_info.get("zone", ""))))
 	room_label.text = str(_info.get("name", ""))
 
-	# Nome da área (zona) no topo, com animação de entrada e saída.
-	_show_area_name(str(_info.get("zone", "")))
+	# Nome da área (sala) no topo, com animação de entrada e saída.
+	_show_area_name(str(_info.get("name", "")))
 
 	# Carrega peças de decoração.
 	_load_pieces()
@@ -80,8 +80,8 @@ func _ready() -> void:
 	_map_ui.visible = false
 
 
-## Mostra o nome da área (zona) centralizado no topo por 1.5 s com animação
-## de entrada e saída fluida. Não reanima se for a mesma área já exibida.
+## Mostra o nome da área (sala) centralizado no topo por 1.5 s com animação
+## de entrada e saída fluida (fade). Não reanima se for a mesma área já exibida.
 func _show_area_name(name: String) -> void:
 	if name == _current_area:
 		return
@@ -90,13 +90,10 @@ func _show_area_name(name: String) -> void:
 		_area_tween.kill()
 	area_label.text = name
 	area_label.modulate.a = 0.0
-	area_label.position = Vector2(0, -60)
 	var t := create_tween()
-	t.tween_property(area_label, "modulate:a", 1.0, 0.35)
-	t.tween_property(area_label, "position:y", 100.0, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	t.tween_interval(1.5)
-	t.tween_property(area_label, "modulate:a", 0.0, 0.35)
-	t.tween_property(area_label, "position:y", -60, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	t.tween_property(area_label, "modulate:a", 1.0, 0.4)  # entrada (fade in)
+	t.tween_interval(1.5)                                 # permanece 1.5 s
+	t.tween_property(area_label, "modulate:a", 0.0, 0.4)  # saída (fade out)
 	_area_tween = t
 
 
