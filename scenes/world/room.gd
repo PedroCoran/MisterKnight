@@ -69,10 +69,10 @@ func _ready() -> void:
 	_build_encounters()
 	_spawn_players()
 
-	# Música de combate / exploração (loopável), com entrada suave.
+	# Música de combate / exploração (loopável), com entrada suave (fade 1.5 s).
 	var music := load("res://assets/audio/music/combat_music.wav")
 	if music:
-		AudioManager.play_music(music, 0.5, fade_in: 1.5)
+		AudioManager.play_music(music, 0.5, 1.5)
 
 	# Tela de mapa (aberto com E durante o gameplay).
 	_map_ui = WORLD_MAP_SCENE.instantiate()

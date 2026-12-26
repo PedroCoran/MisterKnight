@@ -22,10 +22,10 @@ static func attach(root: Node) -> void:
 			continue
 		button.set_meta("_ui_sound", true)
 
-		# Hover: som suave ao entrar com o mouse.
+		# Hover: som suave ao entrar com o mouse (volume 0.6 para não ficar alto).
 		button.mouse_entered.connect(func() -> void:
 			if not button.disabled:
-				AudioManager.play_stream(HOVER, volume_scale: 0.6))
+				AudioManager.play_stream(HOVER, 0.6))
 
 		# Clique: som de confirmação ao pressionar.
 		button.pressed.connect(func() -> void:

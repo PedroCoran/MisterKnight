@@ -181,7 +181,7 @@ func play_music(stream: AudioStream, volume_scale: float = 1.0, fade_in: float =
 		player.set_meta("_music_player", true)
 		add_child(player)
 	player.stream = stream
-	player.loop = true
+	_set_stream_loop(stream)
 	var target_db := -80.0 if volume_scale <= 0.0 else linear_to_db(clampf(volume_scale, 0.0, 1.0))
 	if fade_in > 0.0:
 		player.volume_db = -80.0
@@ -210,6 +210,16 @@ func stop_music(fade_out: float = 1.0) -> void:
 				player.stop()
 				_current_music_stream = null
 			break
+
+
+## Habilita o loop no próprio stream (o AudioStreamPlayer não tem `loop`;
+## quem faz o loop é o stream: WAV usa loop_mode, MP3 usa `loop`).
+func _set_stream_loop(stream: AudioStream) -> void:
+	if stream is AudioStreamWAV:
+		var wav := stream as AudioStreamWAV
+		wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	elif stream is AudioStreamMP3:
+		(stream as AudioStreamMP3).loop = true
 
 
 ## Aplica o volume salvo do bus SFX (chamado pelo GameManager).
