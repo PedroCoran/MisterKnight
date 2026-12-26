@@ -2,6 +2,8 @@ extends Control
 ## Menu principal: logo, fundo procedural e as opções do jogo.
 ## "Continuar" só fica ativo se existir algum save.
 
+const PARKOUR_SCENE := "res://scenes/levels/parkour_sala1.tscn"
+
 @onready var logo_box: VBoxContainer = $LogoBox
 @onready var menu_box: VBoxContainer = $MenuBox
 @onready var continue_button: Button = $MenuBox/ContinueButton
@@ -38,6 +40,10 @@ func _intro() -> void:
 func _on_new_game_pressed() -> void:
 	GameManager.save_select_mode = "new"
 	SceneLoader.change_to(GameManager.SAVE_SELECT_SCENE, 0.3)
+
+
+func _on_parkour_pressed() -> void:
+	SceneLoader.change_to(PARKOUR_SCENE, 0.3)
 
 
 func _on_multiplayer_pressed() -> void:

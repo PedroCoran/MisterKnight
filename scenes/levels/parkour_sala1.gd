@@ -34,6 +34,12 @@ func _ready() -> void:
 	_build_exit()
 	_spawn_player()
 
+	# Música de fundo (fade in). force=true garante a entrada mesmo dentro do
+	# cooldown de troca de música (vindo do menu).
+	var music := load("res://assets/audio/music/gravacao.mp3")
+	if music:
+		AudioManager.play_music(music, 0.5, 1.5, true)
+
 
 func _spawn_player() -> void:
 	var p := PLAYER_SCENE.instantiate()
