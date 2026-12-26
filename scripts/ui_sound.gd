@@ -9,7 +9,7 @@ extends RefCounted
 ## Uso: UiSound.attach(self) no _ready de qualquer tela com botões.
 ## O pool de SFX vem do AudioManager (autoload).
 
-const HOVER := preload("res://assets/audio/ui_hover.wav")
+const HOVER := preload("res://assets/audio/sfx/ui_hover.mp3")
 
 ## Tipo de SFX tocado ao clicar em qualquer botão (2 variantes via round robin).
 const CLICK_SFX := "ui_click"
@@ -25,7 +25,7 @@ static func attach(root: Node) -> void:
 		# Hover: som suave ao entrar com o mouse.
 		button.mouse_entered.connect(func() -> void:
 			if not button.disabled:
-				AudioManager.play_stream(HOVER))
+				AudioManager.play_stream(HOVER, volume_scale: 0.6))
 
 		# Clique: som de confirmação ao pressionar.
 		button.pressed.connect(func() -> void:
