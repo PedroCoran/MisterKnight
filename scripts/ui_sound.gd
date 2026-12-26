@@ -9,7 +9,7 @@ extends RefCounted
 ## Uso: UiSound.attach(self) no _ready de qualquer tela com botões.
 ## O pool de SFX vem do AudioManager (autoload).
 
-const HOVER := preload("res://assets/audio/sfx/ui_hover.mp3")
+const HOVER := preload("res://assets/audio/sfx/litupsubway-ui-close-sfx-513359.mp3")
 
 ## Tipo de SFX tocado ao clicar em qualquer botão (2 variantes via round robin).
 const CLICK_SFX := "ui_click"

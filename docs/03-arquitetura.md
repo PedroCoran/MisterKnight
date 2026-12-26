@@ -81,7 +81,7 @@ level_00   →  game over (HUD) / pausa (Esc)  →  configurações (overlay), r
 
 - `GameManager.save_select_mode` decide o modo da tela de saves ("new" ou "load").
 - Tema dos menus/HUD: `scripts/ui_theme.gd` (`UiTheme.build()`) — paleta de `docs/04` e fontes de `assets/fonts`.
-- Som dos botões: `scripts/ui_sound.gd` (`UiSound.attach(root)` em cada tela) — `ui_hover.wav` no hover e `ui_click.wav` (round robin) ao clicar, via `AudioManager`.
+- Som dos botões: `scripts/ui_sound.gd` (`UiSound.attach(root)` em cada tela) — `litupsubway-ui-close-sfx-513359.mp3` no hover e `ui_click.wav` (round robin) ao clicar, via `AudioManager`.
 - Nome da área (zona): `scenes/world/room.gd` exibe o nome centralizado no topo (`_show_area_name`) com animação de entrada e saída por 1.5 s ao entrar numa sala; não reaplica se for a mesma área.
 - Fundo dos menus: `scripts/menu_background.gd` (procedural, sem asset externo).
 
