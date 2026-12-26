@@ -40,6 +40,8 @@ offset_bottom = 1080.0
 mouse_filter = 2
 color = Color(0.337, 0.423, 0.525, 0.15)
 
+[node name="Lighting" type="Node2D" parent="."]
+
 [node name="Decor" type="Node2D" parent="."]
 
 [node name="Geometry" type="Node2D" parent="."]

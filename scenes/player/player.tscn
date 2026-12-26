@@ -21,11 +21,11 @@ size = Vector2(150, 110)
 script = ExtResource("1")
 
 [node name="Visual" type="AnimatedSprite2D" parent="."]
-scale = Vector2(1.5, 1.5)
+scale = Vector2(1.0, 1.0)
 sprite_frames = ExtResource("3")
 animation = &"idle"
 autoplay = &"idle"
-offset = Vector2(0, -104)
+offset = Vector2(0, -80)
 
 [node name="NameLabel" type="Label" parent="."]
 offset_left = -150.0
