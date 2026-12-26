@@ -23,6 +23,7 @@ const HEIGHT := 1080.0
 @onready var spawner: MultiplayerSpawner = $PlayerSpawner
 @onready var zone_label: Label = $UI/Labels/ZoneLabel
 @onready var room_label: Label = $UI/Labels/RoomLabel
+@onready var area_label: Label = $UI/AreaLabel
 @onready var lighting: Node2D = $Lighting
 
 var _info: Dictionary = {}
@@ -31,6 +32,11 @@ var _pending_peers: Array[int] = []
 var _pieces: Array[String] = []
 var _map_ui: CanvasLayer
 var _ambient_color: Color = Color("1a1c2c")
+
+## Nome da área (zona) exibido atualmente no topo com animação.
+var _current_area: String = ""
+## Tween da animação de entrada/saída do nome da área (para cancelar/reiniciar).
+var _area_tween: Tween = null
 
 
 func _ready() -> void:
@@ -48,6 +54,9 @@ func _ready() -> void:
 	zone_label.add_theme_color_override("font_color", WorldState.zone_color(str(_info.get("zone", ""))))
 	room_label.text = str(_info.get("name", ""))
 
+	# Nome da área (zona) no topo, com animação de entrada e saída.
+	_show_area_name(str(_info.get("zone", "")))
+
 	# Carrega peças de decoração.
 	_load_pieces()
 
@@ -60,15 +69,35 @@ func _ready() -> void:
 	_build_encounters()
 	_spawn_players()
 
-	# Música de combate / exploração (loopável).
+	# Música de combate / exploração (loopável), com entrada suave.
 	var music := load("res://assets/audio/music/combat_music.wav")
 	if music:
-		AudioManager.play_music(music, 0.5)
+		AudioManager.play_music(music, 0.5, fade_in: 1.5)
 
 	# Tela de mapa (aberto com E durante o gameplay).
 	_map_ui = WORLD_MAP_SCENE.instantiate()
 	add_child(_map_ui)
 	_map_ui.visible = false
+
+
+## Mostra o nome da área (zona) centralizado no topo por 1.5 s com animação
+## de entrada e saída fluida. Não reanima se for a mesma área já exibida.
+func _show_area_name(name: String) -> void:
+	if name == _current_area:
+		return
+	_current_area = name
+	if _area_tween != null and is_instance_valid(_area_tween):
+		_area_tween.kill()
+	area_label.text = name
+	area_label.modulate.a = 0.0
+	area_label.position = Vector2(0, -60)
+	var t := create_tween()
+	t.tween_property(area_label, "modulate:a", 1.0, 0.35)
+	t.tween_property(area_label, "position:y", 100.0, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	t.tween_interval(1.5)
+	t.tween_property(area_label, "modulate:a", 0.0, 0.35)
+	t.tween_property(area_label, "position:y", -60, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	_area_tween = t
 
 
 func _unhandled_input(event: InputEvent) -> void:

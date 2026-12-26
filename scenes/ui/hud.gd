@@ -14,7 +14,7 @@ extends CanvasLayer
 const BAR_POSITION := Vector2(48, 40)
 
 # Tamanho interno da barra (largura, altura em pixels)
-const BAR_SIZE := Vector2(910, 114)
+const BAR_SIZE := Vector2(860, 100)
 
 # Cores da barra (R, G, B, A)
 const COLOR_FULL := Color(0.694, 0.243, 0.325, 1)      # vermelho (vida cheia)

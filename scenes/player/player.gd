@@ -106,6 +106,10 @@ func _ready() -> void:
 
 ## Em rede só o dono do player simula; os outros veem um fantoche sincronizado.
 func _setup_multiplayer() -> void:
+	if not multiplayer.has_multiplayer_peer():
+		# Singleplayer: não exibe o nome acima da cabeça do jogador.
+		name_label.visible = false
+		return
 	name_label.text = str(Network.players.get(get_multiplayer_authority(), "Jogador"))
 	if not is_multiplayer_authority():
 		set_physics_process(false)

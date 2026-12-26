@@ -17,6 +17,10 @@ extends Node
 
 const SFX_POOL_SIZE := 12
 
+## Cooldown mínimo (segundos) entre trocas de música, para não ficar
+## repetitivo/chato. Ignorado com force=true.
+const MUSIC_COOLDOWN := 12.0
+
 ## Diretório base dos SFX.
 const SFX_DIR := "res://assets/audio/sfx/"
 ## Extensão dos arquivos de áudio.
@@ -29,6 +33,10 @@ var _pool: Array[AudioStreamPlayer] = []
 var _rr_index: Dictionary = {}
 ## Cache de streams já carregados por tipo (ex.: {"parry": [stream01, stream02, ...]}).
 var _streams_cache: Dictionary = {}
+## Stream de música atualmente tocando (para não reencaminhar o mesmo).
+var _current_music_stream: AudioStream = null
+## Momento (segundos) da última troca de música (controla o MUSIC_COOLDOWN).
+var _last_music_time: float = 0.0
 
 signal sfx_played(type: String, variant: int)
 
@@ -145,14 +153,24 @@ func reset_rr(type: String = "") -> void:
 
 
 ## Toca música no bus Music (loopável).
-func play_music(stream: AudioStream, volume_scale: float = 1.0) -> void:
+## - `fade_in`: segundos de entrada suave (volume sobe do silêncio). 0 = sem fade.
+## - `force`: ignora o MUSIC_COOLDOWN e troca mesmo se já estiver tocando.
+## Respeita o MUSIC_COOLDOWN para não trocar de música o tempo todo.
+func play_music(stream: AudioStream, volume_scale: float = 1.0, fade_in: float = 1.0, force: bool = false) -> void:
+	if stream == null:
+		return
+	if not force and stream == _current_music_stream:
+		return  # já está tocando esta música
+	var now := Time.get_ticks_msec() / 1000.0
+	if not force and _last_music_time > 0.0 and now - _last_music_time < MUSIC_COOLDOWN:
+		return  # cooldown: evita trocas de música muito frequentes
+	_current_music_stream = stream
+	_last_music_time = now
 	var index := AudioServer.get_bus_index("Music")
 	if index < 0:
 		ensure_buses()
 		index = AudioServer.get_bus_index("Music")
-	# Para música antiga e toca a nova no bus Music.
 	var player: AudioStreamPlayer
-	# Procura um player dedicado de música já existente; senão cria.
 	for child in get_children():
 		if child is AudioStreamPlayer and child.bus == "Music" and child.has_meta("_music_player"):
 			player = child
@@ -163,15 +181,35 @@ func play_music(stream: AudioStream, volume_scale: float = 1.0) -> void:
 		player.set_meta("_music_player", true)
 		add_child(player)
 	player.stream = stream
-	player.volume_db = -80.0 if volume_scale <= 0.0 else linear_to_db(clampf(volume_scale, 0.0, 1.0))
-	player.play()
+	player.loop = true
+	var target_db := -80.0 if volume_scale <= 0.0 else linear_to_db(clampf(volume_scale, 0.0, 1.0))
+	if fade_in > 0.0:
+		player.volume_db = -80.0
+		player.play()
+		var t := create_tween()
+		t.tween_property(player, "volume_db", target_db, fade_in).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	else:
+		player.volume_db = target_db
+		player.play()
 
 
-func stop_music() -> void:
+## Para a música com saída suave (fade out).
+## - `fade_out`: segundos de saída suave (volume desce até silenciar e para). 0 = para imediatamente.
+func stop_music(fade_out: float = 1.0) -> void:
 	for child in get_children():
 		if child is AudioStreamPlayer and child.has_meta("_music_player"):
 			var player: AudioStreamPlayer = child
-			player.stop()
+			if not player.playing:
+				continue
+			if fade_out > 0.0:
+				var t := create_tween()
+				t.tween_property(player, "volume_db", -80.0, fade_out)
+				t.tween_callback(func(): player.stop())
+				t.tween_callback(func(): _current_music_stream = null)
+			else:
+				player.stop()
+				_current_music_stream = null
+			break
 
 
 ## Aplica o volume salvo do bus SFX (chamado pelo GameManager).
