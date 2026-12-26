@@ -15,8 +15,8 @@ const HOVER := preload("res://assets/audio/sfx/litupsubway-ui-close-sfx-513359.m
 const CLICK_SFX := "ui_click"
 
 ## Volume dos SFX de UI (0.0 a 1.0). Reduzido para não ficar alto.
-const HOVER_VOLUME := 0.4
-const CLICK_VOLUME := 0.5
+const HOVER_VOLUME := 0.2
+const CLICK_VOLUME := 0.25
 
 
 static func attach(root: Node) -> void:

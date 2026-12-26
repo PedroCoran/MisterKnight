@@ -33,6 +33,9 @@ const ACTION_NAMES := {
 @onready var master_slider: HSlider = $Center/Panel/VBox/Pages/AudioPage/MasterRow/Slider
 @onready var music_slider: HSlider = $Center/Panel/VBox/Pages/AudioPage/MusicRow/Slider
 @onready var sfx_slider: HSlider = $Center/Panel/VBox/Pages/AudioPage/SfxRow/Slider
+@onready var master_value_label: Label = $Center/Panel/VBox/Pages/AudioPage/MasterRow/ValueLabel
+@onready var music_value_label: Label = $Center/Panel/VBox/Pages/AudioPage/MusicRow/ValueLabel
+@onready var sfx_value_label: Label = $Center/Panel/VBox/Pages/AudioPage/SfxRow/ValueLabel
 @onready var controls_grid: GridContainer = $Center/Panel/VBox/Pages/ControlsPage/ControlsGrid
 @onready var reset_bindings_button: Button = $Center/Panel/VBox/BottomRow/ResetButton
 @onready var back_button: Button = $Center/Panel/VBox/BottomRow/BackButton
@@ -95,6 +98,14 @@ func _setup_values() -> void:
 	vsync_toggle.button_pressed = GameManager.settings["vsync"]
 	_update_toggle_text(fullscreen_toggle)
 	_update_toggle_text(vsync_toggle)
+	_update_volume_label(master_value_label, master_slider.value)
+	_update_volume_label(music_value_label, music_slider.value)
+	_update_volume_label(sfx_value_label, sfx_slider.value)
+
+
+## Atualiza o rótulo "X%" ao lado de um slider de volume.
+func _update_volume_label(label: Label, value: float) -> void:
+	label.text = "%d%%" % roundi(value)
 
 
 func _update_toggle_text(button: Button) -> void:
@@ -165,6 +176,7 @@ func _on_reset_bindings_pressed() -> void:
 # ---------------------------------------------------------------- valores
 
 func _on_master_changed(value: float) -> void:
+	_update_volume_label(master_value_label, value)
 	if _initializing:
 		return
 	GameManager.settings["master"] = value
@@ -172,6 +184,7 @@ func _on_master_changed(value: float) -> void:
 
 
 func _on_music_changed(value: float) -> void:
+	_update_volume_label(music_value_label, value)
 	if _initializing:
 		return
 	GameManager.settings["music"] = value
@@ -179,6 +192,7 @@ func _on_music_changed(value: float) -> void:
 
 
 func _on_sfx_changed(value: float) -> void:
+	_update_volume_label(sfx_value_label, value)
 	if _initializing:
 		return
 	GameManager.settings["sfx"] = value
