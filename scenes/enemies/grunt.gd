@@ -51,7 +51,7 @@ func _physics_process(delta: float) -> void:
 				var dir := player.global_position - global_position
 				if dir.length() > 60.0:
 					_facing = 1 if dir.x > 0 else -1
-					visual.flip_h = _facing < 0
+					# visual é ColorRect (não tem flip_h); só sprites viram
 					velocity = Vector2(_facing * MOVE_SPEED, velocity.y)
 					move_and_slide()
 				else:
