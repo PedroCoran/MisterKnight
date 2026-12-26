@@ -1,10 +1,18 @@
 class_name UiSound
 extends RefCounted
-## Som de hover dos botões de UI (assets/audio/ui_hover.wav).
+
+## Áudio dos botões de UI.
+##
+## - Hover: `ui_hover.wav` ao passar o mouse (som suave).
+## - Clique: `ui_click.wav` (round robin entre ui_click_01/ui_click_02) ao pressionar.
+##
 ## Uso: UiSound.attach(self) no _ready de qualquer tela com botões.
 ## O pool de SFX vem do AudioManager (autoload).
 
 const HOVER := preload("res://assets/audio/ui_hover.wav")
+
+## Tipo de SFX tocado ao clicar em qualquer botão (2 variantes via round robin).
+const CLICK_SFX := "ui_click"
 
 
 static func attach(root: Node) -> void:
@@ -13,6 +21,20 @@ static func attach(root: Node) -> void:
 		if button == null or button.has_meta("_ui_sound"):
 			continue
 		button.set_meta("_ui_sound", true)
+
+		# Hover: som suave ao entrar com o mouse.
 		button.mouse_entered.connect(func() -> void:
 			if not button.disabled:
 				AudioManager.play_stream(HOVER))
+
+		# Clique: som de confirmação ao pressionar.
+		button.pressed.connect(func() -> void:
+			if not button.disabled:
+				AudioManager.play_sfx(CLICK_SFX))
+
+		# Botões de alternância (toggle_mode): toca só ao ativar,
+		# para não dobrar o som ao desativar.
+		if button.toggle_mode:
+			button.toggled.connect(func(pressed: bool) -> void:
+				if pressed and not button.disabled:
+					AudioManager.play_sfx(CLICK_SFX))

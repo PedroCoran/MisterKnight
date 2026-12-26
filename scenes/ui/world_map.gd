@@ -125,6 +125,7 @@ func _build_map() -> void:
 
 		btn.pressed.connect(func():
 			if visited:
+				AudioManager.play_sfx("ui_click")
 				_center_on(rid)
 		)
 
