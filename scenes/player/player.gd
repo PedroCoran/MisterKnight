@@ -10,7 +10,7 @@ extends CharacterBody2D
 const SPEED := 900.0
 const ACCEL := 5400.0
 const FRICTION := 6000.0
-const AIR_CONTROL := 3600.0
+const AIR_CONTROL := 5400.0   # Controle aereo responsivo (parkour).
 # Pulo snappy: mesma altura (~200px) de antes, mas ~2.3x mais rápido. Com a
 # gravidade em 4800 o JV precisa ser maior para manter a altura (altura ∝ JV²/g).
 const JUMP_VELOCITY := -1430.0
@@ -500,9 +500,18 @@ class LandState extends GameState:
 		var p := body() as Player
 		p.land_timer -= delta
 		p.apply_gravity(delta)
-		p.velocity.x = move_toward(p.velocity.x, 0.0, p.FRICTION * delta)
+		# Nao mata o momento no pouso (parkour): com direcao segurada, continua
+		# acelerando; solto, aplica fricao. Permite encadear pulo no pouso.
+		var input_x := p.horizontal_input()
+		if input_x != 0.0:
+			p.velocity.x = move_toward(p.velocity.x, input_x * p.SPEED, p.ACCEL * delta)
+			p.set_facing_from_input(input_x)
+		else:
+			p.velocity.x = move_toward(p.velocity.x, 0.0, p.FRICTION * delta)
 		p.move_and_slide()
-		if p.land_timer <= 0.0:
+		if p.jump_buffer_timer > 0.0 and p.try_jump():
+			state_machine.transition(&"jump")
+		elif p.land_timer <= 0.0:
 			state_machine.transition(&"idle")
 
 
