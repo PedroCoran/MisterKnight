@@ -823,7 +823,7 @@ func _build_chest_and_coins() -> void:
 func _build_enemy_encounter(enemy_id: String) -> void:
 	# Salas de dificuldade alta recebem o Sentinela (golpe carregado impossível de parry).
 	var scene: PackedScene
-	if int(_info.get("difficulty", 0)) >= 3:
+	if int(_info.get("difficulty", 0)) >= 2:
 		scene = SENTINELA_SCENE
 	else:
 		var scene_path := "res://scenes/enemies/%s.tscn" % enemy_id
