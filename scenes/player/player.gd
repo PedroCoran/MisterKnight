@@ -367,6 +367,8 @@ func _process_attack_hitbox() -> void:
 			AudioManager.play_sfx(SFX_ATTACK_HIT)
 			HitStop.stop(0.05)
 			ScreenShake.shake(0.08, 3.0)
+			if fx != null:
+				fx.burst(target.global_position, Color("f4f4f4"), 5, 80.0, 0.3, 4.0)
 
 
 # ---------------------------------------------------------------- estados
