@@ -49,6 +49,10 @@ var _area_tween: Tween = null
 var _camera_target: Node2D
 ## Suavização da câmera (maior = mais rápido, menor = mais suave).
 const CAMERA_LERP := 0.15
+## Timer de partículas de ambiente (poeira flutuante para atmosfera).
+var _ambient_timer := 0.0
+## Referência ao nó de partículas (criado em _ready).
+var fx
 
 
 func _ready() -> void:
@@ -82,7 +86,7 @@ func _ready() -> void:
 	_spawn_players()
 
 	# Sistema de particulas para feedback visual (poeira do pulo, moeda, baú).
-	var fx := FX_PARTICLES_SCRIPT.new()
+	fx = FX_PARTICLES_SCRIPT.new()
 	fx.name = "FXParticles"
 	fx.add_to_group("fx_particles")
 	add_child(fx)
@@ -128,6 +132,16 @@ func _process(delta: float) -> void:
 		# Limita a câmera dentro dos limites da sala.
 		var clamped := target_pos.clamp(Vector2(480, 320), Vector2(WIDTH - 480, HEIGHT - 320))
 		camera.global_position = camera.global_position.lerp(clamped, CAMERA_LERP)
+
+	# Partículas de ambiente (poeira flutuante para atmosfera).
+	_ambient_timer -= delta
+	if _ambient_timer <= 0.0 and fx != null:
+		_ambient_timer = _rng.randf_range(1.0, 2.5)
+		var rng := RandomNumberGenerator.new()
+		rng.randomize()
+		var x := rng.randf_range(100.0, WIDTH - 100.0)
+		var y := rng.randf_range(100.0, HEIGHT - 200.0)
+		fx.burst(Vector2(x, y), Color("566c86", 0.4), 2, 20.0, 2.0, 2.0)
 
 
 func _unhandled_input(event: InputEvent) -> void:
