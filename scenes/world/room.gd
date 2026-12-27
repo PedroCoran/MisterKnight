@@ -8,9 +8,13 @@ extends Node2D
 
 const PLAYER_SCENE := preload("res://scenes/player/player.tscn")
 const DUMMY_SCENE := preload("res://scenes/enemies/dummy.tscn")
+const GRUNT_SCENE := preload("res://scenes/enemies/grunt.tscn")
 const WORLD_MAP_SCENE := preload("res://scenes/ui/world_map.tscn")
 const PLATFORM_TEXTURE := preload("res://assets/tilesets/platform.png")
+const RUIN_ATLAS := preload("res://assets/sprites/environment/ruins/gothic_ruins_atlas.png")
 const RUINS_DIR := "res://assets/sprites/environment/ruins/"
+const COIN_SCRIPT := preload("res://scripts/coin.gd")
+const CHEST_SCRIPT := preload("res://scripts/chest.gd")
 const SPAWN_POINTS := [Vector2(300, 1008), Vector2(520, 1008), Vector2(800, 1008), Vector2(1100, 1008)]
 const FLOOR_Y := 1008.0
 const WIDTH := 1920.0
@@ -275,13 +279,27 @@ func _add_platform_body(x: float, y: float, width: float, height: float = 48.0, 
 	shape.shape = rect
 	body.add_child(shape)
 	var visual := TextureRect.new()
-	visual.texture = texture if texture else PLATFORM_TEXTURE
+	# Usa textura gótica de ruínas por padrão (cenário gótico ao invés de plataforma genérica).
+	visual.texture = texture if texture else RUIN_ATLAS
 	visual.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	visual.stretch_mode = TextureRect.STRETCH_TILE
 	visual.size = Vector2(width, height)
 	visual.position = Vector2(-width / 2, -height / 2)
 	body.add_child(visual)
 	geometry.add_child(body)
+	return body
+
+
+## Plataforma gótica com decoração visual de ruínas (pedra, pilares, detalhamento).
+func _add_gothic_platform(x: float, y: float, width: float, height: float = 48.0) -> StaticBody2D:
+	var body := _add_platform_body(x, y, width, height, RUIN_ATLAS)
+	# Adiciona um elemento de decoração gótica sobre a plataforma (pilar/estalactite).
+	var dec := Sprite2D.new()
+	dec.texture = RUIN_ATLAS
+	dec.position = Vector2(0, -height / 2 - 24)
+	dec.scale = Vector2.ONE * 0.6
+	dec.z_index = 1
+	body.add_child(dec)
 	return body
 
 
@@ -693,10 +711,13 @@ func _build_encounters() -> void:
 
 	if kind_type == "checkpoint":
 		_build_checkpoint_altar()
+		_build_chest_and_coins()
 	elif kind_type == "boss":
 		_build_boss_encounter()
 	elif kind_type == "gate":
 		_build_gate_encounter()
+	elif kind_type == "secret":
+		_build_chest_and_coins()
 	elif _info.has_enemy and _info.enemy:
 		_build_enemy_encounter(_info.enemy)
 
@@ -722,6 +743,23 @@ func _build_checkpoint_altar() -> void:
 	altar_area.add_child(altar_shape)
 	altar_area.body_entered.connect(_on_altar_entered)
 	geometry.add_child(altar_area)
+
+
+## Baú gótico com moedas ao redor (recompensa visual em salas de checkpoint/secret).
+func _build_chest_and_coins() -> void:
+	var chest := CHEST_SCRIPT.new()
+	chest.coins_to_spawn = 6
+	chest.position = Vector2(200.0, FLOOR_Y - 70.0)
+	chest.scale = Vector2(0.6, 0.6)
+	geometry.add_child(chest)
+
+	# Moedas flutuantes acima do baú (decoração + colecionáveis).
+	var coin_y := FLOOR_Y - 180.0
+	for i in 5:
+		var coin := COIN_SCRIPT.new()
+		coin.position = Vector2(120.0 + i * 40.0, coin_y + sin(i) * 20.0)
+		coin.scale = Vector2.ONE * 0.4
+		geometry.add_child(coin)
 
 
 func _build_enemy_encounter(enemy_id: String) -> void:
