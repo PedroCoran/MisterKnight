@@ -438,6 +438,8 @@ func _build_geometry_traversal() -> void:
 	geometry.add_child(floor)
 	_add_platform_body(400, 760, 560)
 	_add_platform_body(1080, 620, 480)
+	_add_platform_body(740, 520, 300)   # plataforma intermediária alta
+	_add_platform_body(1320, 700, 260)  # plataforma à direita
 
 
 func _build_geometry_traversal_risk() -> void:
