@@ -526,6 +526,8 @@ func _build_geometry_water() -> void:
 	_add_platform_body(450, 780, 400)
 	_add_platform_body(950, 700, 400)
 	_add_platform_body(1450, 780, 360)
+	_add_platform_body(1100, 620, 260)   # plataforma intermediária
+	_add_platform_body(700, 700, 240)    # plataforma à esquerda
 
 
 func _build_geometry_stealth() -> void:
