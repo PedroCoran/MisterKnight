@@ -35,6 +35,11 @@ func _on_body_entered(body: Node2D) -> void:
 		var fx := get_tree().get_first_node_in_group("fx_particles")
 		if fx != null:
 			fx.burst(global_position, Color("ffcd75"), 6, 100.0, 0.5, 6.0)
+		# Avisa o HUD para incrementar o contador de moedas.
+		var huds := get_tree().get_nodes_in_group("hud")
+		for hud in huds:
+			if hud.has_method("add_coins"):
+				hud.add_coins(1)
 		queue_free()
 
 
