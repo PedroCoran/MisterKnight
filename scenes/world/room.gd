@@ -482,6 +482,8 @@ func _build_geometry_combat() -> void:
 	geometry.add_child(floor)
 	_add_platform_body(500, 900, 420)
 	_add_platform_body(1000, 880, 420)
+	_add_platform_body(750, 780, 300)   # plataforma intermediária
+	_add_platform_body(1250, 720, 260)  # plataforma à direita
 
 
 func _build_geometry_combat_env() -> void:
