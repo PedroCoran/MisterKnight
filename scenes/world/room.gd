@@ -593,6 +593,8 @@ func _build_geometry_secret() -> void:
 	geometry.add_child(floor)
 	_add_platform_body(800, 820, 320)
 	_add_platform_body(800, 620, 200)
+	_add_platform_body(500, 720, 240)   # plataforma à esquerda
+	_add_platform_body(1100, 720, 240)  # plataforma à direita
 
 
 func _build_geometry_boss() -> void:
