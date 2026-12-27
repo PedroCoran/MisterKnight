@@ -9,6 +9,7 @@ extends Node2D
 const PLAYER_SCENE := preload("res://scenes/player/player.tscn")
 const DUMMY_SCENE := preload("res://scenes/enemies/dummy.tscn")
 const GRUNT_SCENE := preload("res://scenes/enemies/grunt.tscn")
+const SENTINELA_SCENE := preload("res://scenes/enemies/sentinela.tscn")
 const WORLD_MAP_SCENE := preload("res://scenes/ui/world_map.tscn")
 const PLATFORM_TEXTURE := preload("res://assets/tilesets/platform.png")
 const RUIN_ATLAS := preload("res://assets/sprites/environment/ruins/gothic_ruins_atlas.png")
@@ -777,8 +778,13 @@ func _build_chest_and_coins() -> void:
 
 
 func _build_enemy_encounter(enemy_id: String) -> void:
-	var scene_path := "res://scenes/enemies/%s.tscn" % enemy_id
-	var scene := _load_encounter_scene(scene_path)
+	# Salas de dificuldade alta recebem o Sentinela (golpe carregado impossível de parry).
+	var scene: PackedScene
+	if int(_info.get("difficulty", 0)) >= 3:
+		scene = SENTINELA_SCENE
+	else:
+		var scene_path := "res://scenes/enemies/%s.tscn" % enemy_id
+		scene = _load_encounter_scene(scene_path)
 	var enemy: Node2D = scene.instantiate() as Node2D
 	if enemy == null:
 		return
