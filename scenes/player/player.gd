@@ -509,6 +509,9 @@ class DashState extends GameState:
 		p.play_anim(&"dash")
 		if p.is_multiplayer_authority():
 			AudioManager.play_sfx(SFX_DASH)
+			if p.fx != null:
+				var offset := Vector2(-p.facing * 60.0, 0.0)
+				p.fx.burst(p.global_position + offset, Color("94b0c2"), 8, 120.0, 0.3, 6.0)
 
 	func physics_update(delta: float) -> void:
 		var p := body() as Player
