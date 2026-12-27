@@ -167,9 +167,12 @@ func play_slot(slot: int) -> void:
 	coins = int(data.get("coins", 0))
 	enemies_killed = int(data.get("enemies_killed", 0))
 	score = int(data.get("score", 0))
-	opened_chests = data.get("opened_chests", [])
-	if opened_chests == null:
-		opened_chests = []
+	# O JSON devolve um Array genérico; convert para Array[String] (evita
+	# erro de tipo ao atribuir a opened_chests: Array[String]).
+	var raw_chests: Array = data.get("opened_chests", [])
+	opened_chests.clear()
+	for raw_id in raw_chests:
+		opened_chests.append(str(raw_id))
 	WorldState.enter(String(data.get("room", WorldState.START_ROOM)))
 	SceneLoader.change_to(String(data.get("level", DEFAULT_LEVEL)), 0.4)
 

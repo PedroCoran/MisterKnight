@@ -13,8 +13,10 @@ extends CanvasLayer
 # Posição da barra na tela (x, y em pixels)
 const BAR_POSITION := Vector2(48, 40)
 
-# Tamanho interno da barra (largura, altura em pixels)
-const BAR_SIZE := Vector2(860, 100)
+# Tamanho interno da barra (largura, altura em pixels).
+# Deve bater com a área interna real do FillClip (922x126 menos borda de 6px = 910x114),
+# senão a barra vermelha não enche até o fim.
+const BAR_SIZE := Vector2(910, 114)
 
 # Cores da barra (R, G, B, A)
 const COLOR_FULL := Color(0.694, 0.243, 0.325, 1)      # vermelho (vida cheia)

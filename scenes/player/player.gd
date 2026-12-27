@@ -112,7 +112,9 @@ func _ready() -> void:
 ## Em rede só o dono do player simula; os outros veem um fantoche sincronizado.
 ## A nametag acima da cabeça só aparece em multiplayer (escondida por padrão).
 func _setup_multiplayer() -> void:
-	if not multiplayer.has_multiplayer_peer():
+	# Usa Network.is_online() (não has_multiplayer_peer): o Godot cria um
+	# OfflineMultiplayerPeer até no singleplayer, que daria falso-positivo.
+	if not Network.is_online():
 		# Singleplayer: não exibe o nome acima da cabeça do jogador.
 		name_label.visible = false
 		return
