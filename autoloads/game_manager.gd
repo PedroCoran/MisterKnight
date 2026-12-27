@@ -26,6 +26,27 @@ const REBINDABLE_ACTIONS := [
 var current_slot := 0
 ## Total de moedas coletadas na sessão (persistido no save).
 var coins := 0
+## IDs de baus ja abertos (para nao reaparecerem ao voltar na sala).
+var opened_chests: Array[String] = []
+
+## Gera um ID unico para um baú com base na sala e posicao.
+func chest_id(room_id: String, position: Vector2) -> String:
+	return "%s:%d:%d" % [room_id, int(position.x), int(position.y)]
+
+## Verifica se um baú ja foi aberto.
+func is_chest_opened(room_id: String, position: Vector2) -> bool:
+	return opened_chests.has(chest_id(room_id, position))
+
+## Marca um baú como aberto.
+func mark_chest_opened(room_id: String, position: Vector2) -> void:
+	var id := chest_id(room_id, position)
+	if not opened_chests.has(id):
+		opened_chests.append(id)
+
+## Marca um baú como aberto usando o ID direto.
+func mark_chest_opened_from_id(id: String) -> void:
+	if not opened_chests.has(id):
+		opened_chests.append(id)
 ## Modo da tela de saves: "new" (Novo Jogo) ou "load" (Selecionar Jogo).
 var save_select_mode := "new"
 ## Configurações aplicadas em runtime (0..100 para volumes).
@@ -124,6 +145,7 @@ func start_new_game(slot: int) -> void:
 		"level": DEFAULT_LEVEL,
 		"room": WorldState.current_room,
 		"coins": 0,
+		"opened_chests": [],
 		"saved_at": Time.get_unix_time_from_system(),
 		"playtime": 0.0,
 	})
@@ -137,6 +159,9 @@ func play_slot(slot: int) -> void:
 	current_slot = slot
 	_session_started_ms = Time.get_ticks_msec()
 	coins = int(data.get("coins", 0))
+	opened_chests = data.get("opened_chests", [])
+	if opened_chests == null:
+		opened_chests = []
 	WorldState.enter(String(data.get("room", WorldState.START_ROOM)))
 	SceneLoader.change_to(String(data.get("level", DEFAULT_LEVEL)), 0.4)
 
@@ -165,6 +190,7 @@ func save_progress() -> void:
 	data["saved_at"] = Time.get_unix_time_from_system()
 	data["room"] = WorldState.current_room
 	data["coins"] = coins
+	data["opened_chests"] = opened_chests
 	_write_slot(current_slot, data)
 
 

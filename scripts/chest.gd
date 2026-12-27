@@ -15,6 +15,7 @@ const BAU_TEXTURE := preload("res://assets/sprites/items/bau.png")
 var _opened := false
 var _player_near := false
 var _sprite: Sprite2D
+var chest_id := ""
 
 
 func _ready() -> void:
@@ -61,6 +62,8 @@ func _open() -> void:
 	var fx := get_tree().get_first_node_in_group("fx_particles")
 	if fx != null:
 		fx.burst(global_position, Color("ffcd75"), 12, 140.0, 0.8, 8.0)
+	if chest_id != "":
+		GameManager.mark_chest_opened_from_id(chest_id)
 
 	# Solta moedas por cima do baú (coordenada do nível).
 	var parent := get_parent()

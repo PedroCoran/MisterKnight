@@ -757,10 +757,14 @@ func _build_checkpoint_altar() -> void:
 
 ## Baú gótico com moedas ao redor (recompensa visual em salas de checkpoint/secret).
 func _build_chest_and_coins() -> void:
+	var chest_pos := Vector2(200.0, FLOOR_Y - 70.0)
+	if GameManager.is_chest_opened(WorldState.current_room, chest_pos):
+		return
 	var chest := CHEST_SCRIPT.new()
 	chest.coins_to_spawn = 6
-	chest.position = Vector2(200.0, FLOOR_Y - 70.0)
+	chest.position = chest_pos
 	chest.scale = Vector2(0.6, 0.6)
+	chest.chest_id = GameManager.chest_id(WorldState.current_room, chest_pos)
 	geometry.add_child(chest)
 
 	# Moedas flutuantes acima do baú (decoração + colecionáveis).
