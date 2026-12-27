@@ -35,6 +35,7 @@ func _on_body_entered(body: Node2D) -> void:
 		var fx := get_tree().get_first_node_in_group("fx_particles")
 		if fx != null:
 			fx.burst(global_position, Color("ffcd75"), 6, 100.0, 0.5, 6.0)
+			fx.float_text(global_position, "+1 MOEDA", Color("ffcd75"), 26.0)
 		# Avisa o HUD para incrementar o contador de moedas.
 		var huds := get_tree().get_nodes_in_group("hud")
 		for hud in huds:
@@ -48,8 +49,8 @@ static func _make_coin_texture() -> ImageTexture:
 	var img := Image.create(44, 44, false, Image.FORMAT_RGBA8)
 	img.fill(Color(0, 0, 0, 0))
 	var center := Vector2(22, 22)
-	for y in 44:
-		for x in 44:
+	for y in range(44):
+		for x in range(44):
 			var d := Vector2(x, y).distance_to(center)
 			if d <= 20.0:
 				# borda mais escura, miolo dourado

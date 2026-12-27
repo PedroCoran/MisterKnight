@@ -19,6 +19,49 @@ func burst(position: Vector2, color: Color = Color.WHITE, count: int = 8,
 		add_child(p)
 
 
+## Texto flutuante: sobe e desbota (ex: "+1 MOEDA", dano).
+func float_text(position: Vector2, text: String, color: Color = Color.WHITE,
+                font_size: float = 24.0) -> void:
+	var t := _FloatText.new()
+	t.setup(text, color, font_size)
+	t.position = position
+	add_child(t)
+
+
+## Texto flutuante individual: sobe, desbota e some.
+class _FloatText extends Node2D:
+	var _age := 0.0
+	var _label: Label
+
+
+	func setup(text: String, color: Color, font_size: float) -> void:
+		_label = Label.new()
+		_label.text = text
+		_label.add_theme_color_override("font_color", color)
+		_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 1))
+		_label.add_theme_constant_override("outline_size", 2)
+		_label.add_theme_font_size_override("font_size", int(font_size))
+		add_child(_label)
+		_label.anchor_top = 0.0
+		_label.anchor_bottom = 0.0
+		_label.anchor_left = 0.5
+		_label.anchor_right = 0.5
+		_label.offset_top = -10.0
+		_label.offset_bottom = 10.0
+		_label.offset_left = -100.0
+		_label.offset_right = 100.0
+
+
+	func _physics_process(delta: float) -> void:
+		_age += delta
+		if _age >= 1.0:
+			queue_free()
+			return
+		var t := 1.0 - _age
+		position.y -= 40.0 * delta  # sobe
+		_label.modulate.a = t
+
+
 ## Particula individual: move, encolhe e desbota.
 class _Particle extends Node2D:
 	var velocity := Vector2.ZERO

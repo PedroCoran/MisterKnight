@@ -77,6 +77,7 @@ func _apply_damage(amount: float) -> void:
 		var fx := get_tree().get_first_node_in_group("fx_particles")
 		if fx != null:
 			fx.burst(global_position, Color("f4f4f4"), 12, 160.0, 0.8, 8.0)
+			fx.float_text(global_position + Vector2(0, -20), "+10", Color("f4f4f4"), 24.0)
 		died.emit()
 
 
