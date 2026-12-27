@@ -41,6 +41,7 @@ func set_bar_color(new_color: Color) -> void:
 @onready var enemies_label: Label = $EnemiesLabel
 @onready var score_label: Label = $ScoreLabel
 @onready var playtime_label: Label = $PlaytimeLabel
+@onready var tip_label: Label = $TipLabel
 
 var player: Player
 var _time := 0.0
@@ -53,6 +54,31 @@ func _update_score_label() -> void:
 	var score := coins * 10 + enemies_killed * 50
 	GameManager.score = score
 	score_label.text = "Pontuação: %d" % score
+
+
+## Mostra uma dica de controle na tela por alguns segundos (apenas na primeira sala).
+func _show_tip() -> void:
+	var tips := [
+		"Use as setas / WASD para mover e ESPAÇO para pular.",
+		"Pressione ATAQUE para golpear e PARRY para desviar golpes inimigos.",
+		"Parry perfeito (no último instante) deixa o inimigo vulnerável por mais tempo.",
+		"Colete moedas e derrote inimigos para aumentar sua pontuação.",
+		"Baús contêm moedas valiosas. Aproxime-se e pressione INTERAGIR para abrir.",
+	]
+	tip_label.text = tips[0]
+	tip_label.visible = true
+	var t := create_tween()
+	t.tween_interval(4.0)
+	t.tween_property(tip_label, "modulate:a", 0.0, 1.0)
+	t.tween_callback(func(): tip_label.visible = false)
+
+
+## Atualiza o tempo de jogo no HUD.
+func _update_playtime() -> void:
+	var elapsed := Time.get_ticks_msec() / 1000.0 - _session_start_time
+	var m := int(elapsed / 60.0)
+	var s := int(fmod(elapsed, 60.0))
+	playtime_label.text = "Tempo: %d:%02d" % [m, s]
 
 
 func add_coins(amount: int) -> void:
@@ -78,6 +104,9 @@ func _ready() -> void:
 	_update_score_label()
 	_session_start_time = Time.get_ticks_msec() / 1000.0
 	game_over.visible = false
+	# Mostra dicas só na primeira sala (sem moedas e sem inimigos mortos ainda).
+	if GameManager.coins == 0 and GameManager.enemies_killed == 0:
+		_show_tip()
 	game_over.theme = UiTheme.build()
 	damage_flash.color.a = 0.0
 	UiSound.attach(self)
