@@ -401,9 +401,12 @@ class IdleState extends GameState:
 
 
 class RunState extends GameState:
+	var _step_timer := 0.0
+
 	func enter(_msg: Dictionary = {}) -> void:
 		var p := body() as Player
 		p.play_anim(&"run")
+		_step_timer = 0.0
 
 	func physics_update(delta: float) -> void:
 		var p := body() as Player
@@ -419,6 +422,15 @@ class RunState extends GameState:
 		p.set_facing_from_input(input_x)
 		p.play_anim(&"run" if absf(p.velocity.x) > p.SPEED * 0.6 else &"walk")
 		p.move_and_slide()
+
+		# Partículas de passo (poeira) quando caminha no chão.
+		if p.is_on_floor() and p.fx != null:
+			_step_timer -= delta
+			if _step_timer <= 0.0:
+				_step_timer = 0.25
+				var step_y := p.global_position.y + 45.0
+				p.fx.burst(Vector2(p.global_position.x, step_y), Color("566c86"), 2, 40.0, 0.2, 3.0)
+
 		if not p.is_on_floor():
 			state_machine.transition(&"fall")
 		elif p.jump_buffer_timer > 0.0 and p.try_jump():
