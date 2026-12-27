@@ -41,6 +41,9 @@ signal health_changed(current: float, maximum: float)
 signal damaged(amount: float)
 signal died
 
+# FX de particulas para feedback visual (nó adicionado na cena da sala).
+var fx
+
 # SFX (round robin via AudioManager — variantes em assets/audio/sfx/<tipo>_NN.wav).
 const SFX_JUMP := "player_jump"
 const SFX_DASH := "player_dash"
@@ -90,6 +93,8 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	add_to_group("player")
+	# Sistema de particulas: adicionado na cena da sala (room.tscn).
+	fx = get_tree().get_first_node_in_group("fx_particles")
 	state_machine.add_state(&"idle", IdleState.new())
 	state_machine.add_state(&"run", RunState.new())
 	state_machine.add_state(&"jump", JumpState.new())
@@ -285,6 +290,8 @@ func try_jump() -> bool:
 		is_dashing = false
 		if is_multiplayer_authority():
 			AudioManager.play_sfx(SFX_JUMP)
+			if fx != null:
+				fx.burst(global_position + Vector2(0, 40), Color("94b0c2"), 6, 60.0, 0.4, 4.0)
 		return true
 	return false
 
@@ -459,6 +466,8 @@ class LandState extends GameState:
 		var p := body() as Player
 		p.land_timer = p.LAND_TIME
 		p.play_anim(&"land")
+		if p.is_multiplayer_authority() and p.fx != null:
+			p.fx.burst(p.global_position + Vector2(0, 40), Color("566c86"), 8, 80.0, 0.5, 5.0)
 
 	func physics_update(delta: float) -> void:
 		var p := body() as Player

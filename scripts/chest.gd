@@ -58,6 +58,9 @@ func _on_body_exited(body: Node2D) -> void:
 func _open() -> void:
 	_opened = true
 	AudioManager.play_sfx("ui_confirm")
+	var fx := get_tree().get_first_node_in_group("fx_particles")
+	if fx != null:
+		fx.burst(global_position, Color("ffcd75"), 12, 140.0, 0.8, 8.0)
 
 	# Solta moedas por cima do baú (coordenada do nível).
 	var parent := get_parent()

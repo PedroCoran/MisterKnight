@@ -15,6 +15,7 @@ const RUIN_ATLAS := preload("res://assets/sprites/environment/ruins/gothic_ruins
 const RUINS_DIR := "res://assets/sprites/environment/ruins/"
 const COIN_SCRIPT := preload("res://scripts/coin.gd")
 const CHEST_SCRIPT := preload("res://scripts/chest.gd")
+const FX_PARTICLES_SCRIPT := preload("res://scripts/fx_particles.gd")
 const SPAWN_POINTS := [Vector2(600, 1008), Vector2(820, 1008), Vector2(1040, 1008), Vector2(1260, 1008)]
 const FLOOR_Y := 1008.0
 const WIDTH := 1920.0
@@ -72,6 +73,12 @@ func _ready() -> void:
 	_build_doors()
 	_build_encounters()
 	_spawn_players()
+
+	# Sistema de particulas para feedback visual (poeira do pulo, moeda, baú).
+	var fx := FX_PARTICLES_SCRIPT.new()
+	fx.name = "FXParticles"
+	fx.add_to_group("fx_particles")
+	add_child(fx)
 
 	# Música de fundo do jogo (loopável), com entrada suave (fade 1.5 s).
 	var music := load("res://assets/audio/music/gravacao.mp3")
@@ -694,6 +701,9 @@ func _add_door(connection: Dictionary, side: String, index: int) -> void:
 
 func _on_door_entered(body: Node2D, target: String) -> void:
 	if body is Player and body.is_multiplayer_authority():
+		# Fade out da musica antes de trocar de sala (cria tensao entre areas).
+		AudioManager.stop_music(0.4)
+		await get_tree().create_timer(0.4).timeout
 		WorldState.travel(target)
 
 

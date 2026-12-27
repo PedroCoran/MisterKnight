@@ -32,6 +32,9 @@ func _ready() -> void:
 func _on_body_entered(body: Node2D) -> void:
 	if body is Player:
 		AudioManager.play_sfx("ui_confirm")
+		var fx := get_tree().get_first_node_in_group("fx_particles")
+		if fx != null:
+			fx.burst(global_position, Color("ffcd75"), 6, 100.0, 0.5, 6.0)
 		queue_free()
 
 
