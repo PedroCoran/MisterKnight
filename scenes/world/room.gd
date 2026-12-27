@@ -392,6 +392,8 @@ func _build_geometry_checkpoint() -> void:
 	geometry.add_child(floor)
 	_add_platform_body(300, 880, 500)
 	_add_platform_body(1120, 860, 500)
+	_add_platform_body(700, 720, 300)   # plataforma intermediária
+	_add_platform_body(450, 620, 240)   # plataforma alta à esquerda
 
 
 func _build_geometry_platforming() -> void:
