@@ -633,6 +633,8 @@ func _build_geometry_gate() -> void:
 	floor.add_child(floor_vis)
 	geometry.add_child(floor)
 	_add_platform_body(640, 900, 640)
+	_add_platform_body(300, 720, 260)   # plataforma à esquerda
+	_add_platform_body(1360, 720, 260)  # plataforma à direita
 
 
 # --------------------------------------------------------------------------- decoração temática por zona
