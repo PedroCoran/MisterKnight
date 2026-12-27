@@ -547,6 +547,8 @@ func _build_geometry_stealth() -> void:
 	_add_platform_body(400, 880, 300)
 	_add_platform_body(900, 860, 300)
 	_add_platform_body(1400, 880, 300)
+	_add_platform_body(1100, 720, 260)   # plataforma intermediária
+	_add_platform_body(600, 620, 240)    # plataforma alta
 
 
 func _build_geometry_puzzle() -> void:
