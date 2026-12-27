@@ -39,6 +39,7 @@ func set_bar_color(new_color: Color) -> void:
 @onready var retry_button: Button = $GameOver/Center/VBox/RetryButton
 @onready var coin_label: Label = $CoinLabel
 @onready var enemies_label: Label = $EnemiesLabel
+@onready var score_label: Label = $ScoreLabel
 
 var player: Player
 var _time := 0.0
@@ -46,16 +47,24 @@ var coins := 0
 var enemies_killed := 0
 
 
+func _update_score_label() -> void:
+	var score := coins * 10 + enemies_killed * 50
+	GameManager.score = score
+	score_label.text = "Pontuação: %d" % score
+
+
 func add_coins(amount: int) -> void:
 	coins += amount
 	GameManager.coins = coins
 	coin_label.text = str(coins)
+	_update_score_label()
 
 
 func add_enemy_killed() -> void:
 	enemies_killed += 1
 	GameManager.enemies_killed = enemies_killed
 	enemies_label.text = "Inimigos: %d" % enemies_killed
+	_update_score_label()
 
 
 func _ready() -> void:
@@ -64,6 +73,7 @@ func _ready() -> void:
 	coin_label.text = str(coins)
 	enemies_killed = GameManager.enemies_killed
 	enemies_label.text = "Inimigos: %d" % enemies_killed
+	_update_score_label()
 	game_over.visible = false
 	game_over.theme = UiTheme.build()
 	damage_flash.color.a = 0.0

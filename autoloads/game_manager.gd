@@ -28,6 +28,8 @@ var current_slot := 0
 var coins := 0
 ## Total de inimigos derrotados na sessão (persistido no save).
 var enemies_killed := 0
+## Pontuação total da sessão (moedas + inimigos, persistido no save).
+var score := 0
 ## IDs de baus ja abertos (para nao reaparecerem ao voltar na sala).
 var opened_chests: Array[String] = []
 
@@ -148,6 +150,7 @@ func start_new_game(slot: int) -> void:
 		"room": WorldState.current_room,
 		"coins": 0,
 		"enemies_killed": 0,
+		"score": 0,
 		"opened_chests": [],
 		"saved_at": Time.get_unix_time_from_system(),
 		"playtime": 0.0,
@@ -163,6 +166,7 @@ func play_slot(slot: int) -> void:
 	_session_started_ms = Time.get_ticks_msec()
 	coins = int(data.get("coins", 0))
 	enemies_killed = int(data.get("enemies_killed", 0))
+	score = int(data.get("score", 0))
 	opened_chests = data.get("opened_chests", [])
 	if opened_chests == null:
 		opened_chests = []
@@ -195,6 +199,7 @@ func save_progress() -> void:
 	data["room"] = WorldState.current_room
 	data["coins"] = coins
 	data["enemies_killed"] = enemies_killed
+	data["score"] = score
 	data["opened_chests"] = opened_chests
 	_write_slot(current_slot, data)
 
