@@ -298,6 +298,26 @@ func _build_geometry() -> void:
 		wall.add_child(wall_shape)
 		geometry.add_child(wall)
 
+	# Colunas góticas nas laterais (cenário, não colidem).
+	_build_gothic_pillars()
+
+
+func _build_gothic_pillars() -> void:
+	var pillar_h := 320.0
+	var pillar_w := 60.0
+	var margin_y := 120.0
+	var count := 4
+	var step := (HEIGHT - 2 * margin_y) / (count - 1) if count > 1 else 0.0
+	for side in [-1.0, 1.0]:
+		for i in count:
+			var y := margin_y + i * step
+			var pillar := Sprite2D.new()
+			pillar.texture = RUIN_ATLAS
+			pillar.position = Vector2(side * 80.0, y)
+			pillar.scale = Vector2(pillar_w / 128.0, pillar_h / 128.0)
+			pillar.z_index = -2
+			decor.add_child(pillar)
+
 
 func _add_platform_body(x: float, y: float, width: float, height: float = 48.0, texture: Texture2D = null) -> StaticBody2D:
 	var body := StaticBody2D.new()
