@@ -13,6 +13,7 @@ signal parried(perfect: bool)
 
 const DEFAULT_MAX_HEALTH := 4.0
 const DEFAULT_STAGGER_TIME := 1.2
+const FX_PARTICLES := preload("res://scripts/fx_particles.gd")
 
 var health := DEFAULT_MAX_HEALTH
 var alive := true
@@ -73,6 +74,9 @@ func _apply_damage(amount: float) -> void:
 	if health <= 0.0:
 		alive = false
 		AudioManager.play_sfx("enemy_death")
+		var fx := get_tree().get_first_node_in_group("fx_particles")
+		if fx != null:
+			fx.burst(global_position, Color("f4f4f4"), 12, 160.0, 0.8, 8.0)
 		died.emit()
 
 

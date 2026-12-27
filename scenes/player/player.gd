@@ -225,6 +225,8 @@ func take_damage(amount: float, source: Node = null) -> void:
 		AudioManager.play_sfx(SFX_HURT)
 		HitStop.stop(0.08)
 		ScreenShake.shake(0.15, 8.0)
+		if fx != null:
+			fx.burst(global_position, Color("b13e53"), 10, 140.0, 0.6, 7.0)
 
 	if health <= 0.0:
 		_die()
