@@ -142,8 +142,22 @@ func _physics_process(delta: float) -> void:
 
 	_tick_health(delta)
 
+	# Guarda de animacao: nunca deixa o jogador com animacao de pulo/queda no chao.
+	if alive and is_on_floor():
+		var state := state_machine.current_state
+		var is_action := state is AttackState or state is ParryState or \
+			state is HurtState or state is DashState or state is DeadState
+		if not is_action and (state is JumpState or state is FallState):
+			state_machine.transition(&"land")
+		elif not is_action and state is IdleState:
+			var input_x := horizontal_input()
+			var speed := absf(velocity.x)
+			if speed > 60.0 and input_x != 0.0:
+				state_machine.transition(&"run")
+
 
 func _tick_health(delta: float) -> void:
+
 	if not alive:
 		return
 
