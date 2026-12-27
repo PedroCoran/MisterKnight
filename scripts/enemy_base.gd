@@ -78,6 +78,11 @@ func _apply_damage(amount: float) -> void:
 		if fx != null:
 			fx.burst(global_position, Color("f4f4f4"), 12, 160.0, 0.8, 8.0)
 			fx.float_text(global_position + Vector2(0, -20), "+10", Color("f4f4f4"), 24.0)
+		# Avisa o HUD para incrementar o contador de inimigos derrotados.
+		var huds := get_tree().get_nodes_in_group("hud")
+		for hud in huds:
+			if hud.has_method("add_enemy_killed"):
+				hud.add_enemy_killed()
 		died.emit()
 
 

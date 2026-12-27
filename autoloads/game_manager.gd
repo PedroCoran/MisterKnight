@@ -26,6 +26,8 @@ const REBINDABLE_ACTIONS := [
 var current_slot := 0
 ## Total de moedas coletadas na sessão (persistido no save).
 var coins := 0
+## Total de inimigos derrotados na sessão (persistido no save).
+var enemies_killed := 0
 ## IDs de baus ja abertos (para nao reaparecerem ao voltar na sala).
 var opened_chests: Array[String] = []
 
@@ -145,6 +147,7 @@ func start_new_game(slot: int) -> void:
 		"level": DEFAULT_LEVEL,
 		"room": WorldState.current_room,
 		"coins": 0,
+		"enemies_killed": 0,
 		"opened_chests": [],
 		"saved_at": Time.get_unix_time_from_system(),
 		"playtime": 0.0,
@@ -159,6 +162,7 @@ func play_slot(slot: int) -> void:
 	current_slot = slot
 	_session_started_ms = Time.get_ticks_msec()
 	coins = int(data.get("coins", 0))
+	enemies_killed = int(data.get("enemies_killed", 0))
 	opened_chests = data.get("opened_chests", [])
 	if opened_chests == null:
 		opened_chests = []
@@ -190,6 +194,7 @@ func save_progress() -> void:
 	data["saved_at"] = Time.get_unix_time_from_system()
 	data["room"] = WorldState.current_room
 	data["coins"] = coins
+	data["enemies_killed"] = enemies_killed
 	data["opened_chests"] = opened_chests
 	_write_slot(current_slot, data)
 

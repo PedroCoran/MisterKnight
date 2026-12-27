@@ -38,10 +38,12 @@ func set_bar_color(new_color: Color) -> void:
 @onready var game_over: Control = $GameOver
 @onready var retry_button: Button = $GameOver/Center/VBox/RetryButton
 @onready var coin_label: Label = $CoinLabel
+@onready var enemies_label: Label = $EnemiesLabel
 
 var player: Player
 var _time := 0.0
 var coins := 0
+var enemies_killed := 0
 
 
 func add_coins(amount: int) -> void:
@@ -50,10 +52,18 @@ func add_coins(amount: int) -> void:
 	coin_label.text = str(coins)
 
 
+func add_enemy_killed() -> void:
+	enemies_killed += 1
+	GameManager.enemies_killed = enemies_killed
+	enemies_label.text = "Inimigos: %d" % enemies_killed
+
+
 func _ready() -> void:
 	add_to_group("hud")
 	coins = GameManager.coins
 	coin_label.text = str(coins)
+	enemies_killed = GameManager.enemies_killed
+	enemies_label.text = "Inimigos: %d" % enemies_killed
 	game_over.visible = false
 	game_over.theme = UiTheme.build()
 	damage_flash.color.a = 0.0
