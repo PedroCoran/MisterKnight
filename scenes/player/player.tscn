@@ -28,6 +28,7 @@ autoplay = &"idle"
 offset = Vector2(0, -80)
 
 [node name="NameLabel" type="Label" parent="."]
+visible = false
 offset_left = -150.0
 offset_top = -330.0
 offset_right = 150.0

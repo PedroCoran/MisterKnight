@@ -9,6 +9,11 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/player/parry.png" id="7_p7rlq"]
 [ext_resource type="Texture2D" path="res://assets/sprites/player/run.png" id="8_stxkf"]
 [ext_resource type="Texture2D" path="res://assets/sprites/player/walk.png" id="9_y0b4p"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/keep_parry.png" id="10_keep"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_keep"]
+atlas = ExtResource("10_keep")
+region = Rect2(0, 0, 240, 256)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_ov4ie"]
 atlas = ExtResource("1_s3bsk")
@@ -423,6 +428,14 @@ animations = [{
 "loop": 0,
 "name": &"parry",
 "speed": 30.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_keep")
+}],
+"loop": 1,
+"name": &"block",
+"speed": 6.0
 }, {
 "frames": [{
 "duration": 1.0,

@@ -121,12 +121,6 @@ layout_mode = 2
 text = "Multijogador"
 alignment = 1
 
-[node name="ContinueButton" type="Button" parent="MenuBox"]
-custom_minimum_size = Vector2(500, 70)
-layout_mode = 2
-text = "Continuar"
-alignment = 1
-
 [node name="SelectGameButton" type="Button" parent="MenuBox"]
 custom_minimum_size = Vector2(500, 70)
 layout_mode = 2
@@ -147,8 +141,6 @@ text = "Sair"
 [connection signal="pressed" from="MenuBox/NewGameButton" to="." method="_on_new_game_pressed"]
 
 [connection signal="pressed" from="MenuBox/MultiplayerButton" to="." method="_on_multiplayer_pressed"]
-
-[connection signal="pressed" from="MenuBox/ContinueButton" to="." method="_on_continue_pressed"]
 
 [connection signal="pressed" from="MenuBox/SelectGameButton" to="." method="_on_select_game_pressed"]
 

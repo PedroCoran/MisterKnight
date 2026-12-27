@@ -1,17 +1,14 @@
 extends Control
 ## Menu principal: logo, fundo procedural e as opções do jogo.
-## "Continuar" só fica ativo se existir algum save.
 
 @onready var logo_box: VBoxContainer = $LogoBox
 @onready var menu_box: VBoxContainer = $MenuBox
-@onready var continue_button: Button = $MenuBox/ContinueButton
 @onready var new_game_button: Button = $MenuBox/NewGameButton
 
 
 func _ready() -> void:
 	theme = UiTheme.build()
 	GameManager.set_mouse_hidden(false)
-	continue_button.disabled = not GameManager.has_any_save()
 	new_game_button.grab_focus()
 	UiSound.attach(self)
 	_intro()
@@ -42,10 +39,6 @@ func _on_new_game_pressed() -> void:
 
 func _on_multiplayer_pressed() -> void:
 	SceneLoader.change_to(GameManager.MULTIPLAYER_MENU_SCENE, 0.3)
-
-
-func _on_continue_pressed() -> void:
-	GameManager.continue_game()
 
 
 func _on_select_game_pressed() -> void:

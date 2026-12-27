@@ -11,7 +11,7 @@ const SPEED := 900.0
 const ACCEL := 5400.0
 const FRICTION := 6000.0
 const AIR_CONTROL := 3600.0
-const JUMP_VELOCITY := -660.0
+const JUMP_VELOCITY := -930.0
 const DASH_SPEED := 1320.0
 const DASH_TIME := 0.15
 const DASH_COOLDOWN := 0.45
@@ -23,8 +23,8 @@ const MAX_HEALTH := 3.0
 const HURT_INVULN := 0.7      # i-frames depois de levar dano
 const HURT_STUN := 0.25       # tempo sem controle (knockback)
 const KNOCKBACK := Vector2(520.0, -420.0)
-const REGEN_DELAY := 4.0      # segundos sem dano até começar a regenerar
-const REGEN_RATE := 0.25      # HP por segundo durante a regeneração
+const REGEN_DELAY := 2.5      # segundos sem dano até começar a regenerar
+const REGEN_RATE := 0.6       # HP por segundo durante a regeneração
 
 # Combate (docs/02: parry é o coração do jogo)
 const ATTACK_DAMAGE := 1.0
@@ -110,12 +110,14 @@ func _ready() -> void:
 
 
 ## Em rede só o dono do player simula; os outros veem um fantoche sincronizado.
+## A nametag acima da cabeça só aparece em multiplayer (escondida por padrão).
 func _setup_multiplayer() -> void:
 	if not multiplayer.has_multiplayer_peer():
 		# Singleplayer: não exibe o nome acima da cabeça do jogador.
 		name_label.visible = false
 		return
 	name_label.text = str(Network.players.get(get_multiplayer_authority(), "Jogador"))
+	name_label.visible = true
 	if not is_multiplayer_authority():
 		set_physics_process(false)
 		state_machine.set_physics_process(false)
@@ -568,6 +570,8 @@ class AttackState extends GameState:
 
 class ParryState extends GameState:
 	## Guarda curta: janela de parry no início, recovery no resto.
+	## Segurar o botão mantém a pose de bloqueio em loop (animação "block")
+	## até soltar; ao soltar, sai após o recovery (PARRY_TOTAL).
 	func enter(_msg: Dictionary = {}) -> void:
 		var p := body() as Player
 		p.parry_timer = 0.0
@@ -581,7 +585,10 @@ class ParryState extends GameState:
 		p.apply_gravity(delta)
 		p.velocity.x = move_toward(p.velocity.x, 0.0, p.FRICTION * delta)
 		p.move_and_slide()
-		if p.parry_timer >= p.PARRY_TOTAL:
+		# Segurando o botão de bloqueio: mantém a animação de bloqueio em loop.
+		if Input.is_action_pressed("parry"):
+			p.play_anim(&"block")
+		elif p.parry_timer >= p.PARRY_TOTAL:
 			if p.is_on_floor():
 				state_machine.transition(&"idle")
 			else:
