@@ -40,9 +40,11 @@ func set_bar_color(new_color: Color) -> void:
 @onready var coin_label: Label = $CoinLabel
 @onready var enemies_label: Label = $EnemiesLabel
 @onready var score_label: Label = $ScoreLabel
+@onready var playtime_label: Label = $PlaytimeLabel
 
 var player: Player
 var _time := 0.0
+var _session_start_time := 0.0
 var coins := 0
 var enemies_killed := 0
 
@@ -74,6 +76,7 @@ func _ready() -> void:
 	enemies_killed = GameManager.enemies_killed
 	enemies_label.text = "Inimigos: %d" % enemies_killed
 	_update_score_label()
+	_session_start_time = Time.get_ticks_msec() / 1000.0
 	game_over.visible = false
 	game_over.theme = UiTheme.build()
 	damage_flash.color.a = 0.0
@@ -101,6 +104,10 @@ func _process(delta: float) -> void:
 	if player != null and is_instance_valid(player):
 		_update_bar()
 		regen_clip.modulate.a = 0.55 + 0.3 * sin(_time * 7.0)
+	var elapsed := Time.get_ticks_msec() / 1000.0 - _session_start_time
+	var m := int(elapsed / 60.0)
+	var s := int(fmod(elapsed, 60.0))
+	playtime_label.text = "Tempo: %d:%02d" % [m, s]
 
 
 func _update_bar() -> void:
