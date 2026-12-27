@@ -349,6 +349,9 @@ func _parry_success(source: Node) -> void:
 		AudioManager.play_sfx(SFX_PARRY_PERFECT if perfect else SFX_PARRY)
 		HitStop.stop(0.10 if perfect else 0.06)
 		ScreenShake.shake(0.12, 6.0 if perfect else 4.0)
+		if fx != null:
+			var hit_color := Color("ffcd75") if perfect else Color("f4f4f4")
+			fx.burst(global_position, hit_color, 10, 140.0, 0.5, 7.0)
 
 
 ## Durante a janela ativa do golpe, aplica dano uma vez por alvo.
