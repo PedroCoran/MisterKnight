@@ -667,6 +667,24 @@ func _build_decor() -> void:
 		sprite.z_index = -1
 		decor.add_child(sprite)
 
+	# Estalactites no teto (cenário gótico, sem colisão).
+	_build_stalactites()
+
+
+func _build_stalactites() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	var count := _rng.randi_range(6, 12)
+	for _i in count:
+		var stal := Sprite2D.new()
+		stal.texture = RUIN_ATLAS
+		stal.position = Vector2(_rng.randf_range(40.0, WIDTH - 40.0), _rng.randf_range(20.0, 120.0))
+		stal.scale = Vector2.ONE * _rng.randf_range(0.4, 0.8)
+		stal.scale.y *= -1.0  # inverte para apontar para baixo
+		stal.modulate = Color("566c86", _rng.randf_range(0.6, 0.9))
+		stal.z_index = -2
+		decor.add_child(stal)
+
 
 # --------------------------------------------------------------------------- portas
 
