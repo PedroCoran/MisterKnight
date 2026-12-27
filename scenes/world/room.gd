@@ -370,6 +370,8 @@ func _build_geometry_standard() -> void:
 	geometry.add_child(floor)
 	_add_platform_body(520, 820, 400)
 	_add_platform_body(1000, 700, 360)
+	_add_platform_body(760, 640, 320)   # plataforma intermediária (parkour)
+	_add_platform_body(1240, 560, 260)  # plataforma alta à direita
 
 
 func _build_geometry_checkpoint() -> void:
