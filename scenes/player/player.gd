@@ -272,6 +272,8 @@ func _die() -> void:
 	died.emit()
 	if is_multiplayer_authority():
 		AudioManager.play_sfx(SFX_DEATH)
+		if fx != null:
+			fx.burst(global_position, Color("f4f4f4"), 16, 200.0, 1.0, 8.0)
 	state_machine.transition(&"dead")
 
 
