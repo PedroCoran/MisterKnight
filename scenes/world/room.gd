@@ -735,10 +735,7 @@ func _build_doors() -> void:
 
 
 func _add_door(connection: Dictionary, side: String, index: int) -> void:
-	var kind := str(connection.kind)
 	var target := str(connection.id)
-	var target_name := str(connection.room.get("short", target))
-	var boss: Variant = connection.room.get("boss", "")
 
 	var door := Area2D.new()
 	door.name = "Door_%s" % target
@@ -758,34 +755,8 @@ func _add_door(connection: Dictionary, side: String, index: int) -> void:
 	shape.shape = rect
 	door.add_child(shape)
 
-	var color := Color("ffcd75")
-	match kind:
-		"locked": color = Color("b13e53")
-		"secret": color = Color("38b764")
-		"secondary": color = Color("94b0c2")
-
-	var glow := ColorRect.new()
-	glow.color = Color(color, 0.35)
-	glow.size = Vector2(70, 220)
-	glow.position = Vector2(-35, -110)
-	glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	door.add_child(glow)
-
-	var label := Label.new()
-	label.text = target_name
-	label.position = Vector2(-140, -150)
-	label.size = Vector2(280, 40)
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.add_theme_color_override("font_color", color)
-	label.add_theme_color_override("font_outline_color", Color("1a1c2c"))
-	label.add_theme_constant_override("outline_size", 8)
-	label.add_theme_font_size_override("font_size", 24)
-	door.add_child(label)
-
-	if boss:
-		label.text = "CHEFE: %s" % target_name
-		label.add_theme_color_override("font_color", Color("b13e53"))
-
+	# Porta sem placa visual (sem retangulo colorido nem nome da sala);
+	# continua funcional (Area2D + colisao) e visivel no mapa (tecla E).
 	door.body_entered.connect(_on_door_entered.bind(target))
 	doors.add_child(door)
 
