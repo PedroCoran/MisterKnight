@@ -27,6 +27,7 @@ const HEIGHT := 1080.0
 @onready var doors: Node2D = $Doors
 @onready var players: Node2D = $Players
 @onready var spawner: MultiplayerSpawner = $PlayerSpawner
+@onready var camera: Camera2D = $Camera2D
 @onready var zone_label: Label = $UI/Labels/ZoneLabel
 @onready var room_label: Label = $UI/Labels/RoomLabel
 @onready var area_label: Label = $UI/AreaLabel
@@ -43,6 +44,11 @@ var _ambient_color: Color = Color("1a1c2c")
 var _current_area: String = ""
 ## Tween da animação de entrada/saída do nome da área (para cancelar/reiniciar).
 var _area_tween: Tween = null
+
+## Alvo da câmera (jogador com autoridade) para suave follow.
+var _camera_target: Node2D
+## Suavização da câmera (maior = mais rápido, menor = mais suave).
+const CAMERA_LERP := 0.15
 
 
 func _ready() -> void:
@@ -107,6 +113,21 @@ func _show_area_name(name: String) -> void:
 	t.tween_interval(1.5)                                 # permanece 1.5 s
 	t.tween_property(area_label, "modulate:a", 0.0, 0.4)  # saída (fade out)
 	_area_tween = t
+
+
+## Segue o jogador com suavidade (lerp), sem travar grudado nele.
+func _process(delta: float) -> void:
+	if _camera_target == null:
+		# Procura o jogador com autoridade na sala.
+		for p in players.get_children():
+			if p is Player and p.is_multiplayer_authority():
+				_camera_target = p
+				break
+	if _camera_target != null and is_instance_valid(_camera_target):
+		var target_pos := _camera_target.global_position
+		# Limita a câmera dentro dos limites da sala.
+		var clamped := target_pos.clamp(Vector2(480, 320), Vector2(WIDTH - 480, HEIGHT - 320))
+		camera.global_position = camera.global_position.lerp(clamped, CAMERA_LERP)
 
 
 func _unhandled_input(event: InputEvent) -> void:
