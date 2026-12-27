@@ -24,6 +24,8 @@ const REBINDABLE_ACTIONS := [
 
 ## Slot carregado na sessão atual (0 = nenhum; ex.: rodando a fase direto do editor).
 var current_slot := 0
+## Total de moedas coletadas na sessão (persistido no save).
+var coins := 0
 ## Modo da tela de saves: "new" (Novo Jogo) ou "load" (Selecionar Jogo).
 var save_select_mode := "new"
 ## Configurações aplicadas em runtime (0..100 para volumes).
@@ -121,6 +123,7 @@ func start_new_game(slot: int) -> void:
 		"slot": slot,
 		"level": DEFAULT_LEVEL,
 		"room": WorldState.current_room,
+		"coins": 0,
 		"saved_at": Time.get_unix_time_from_system(),
 		"playtime": 0.0,
 	})
@@ -133,6 +136,7 @@ func play_slot(slot: int) -> void:
 		return
 	current_slot = slot
 	_session_started_ms = Time.get_ticks_msec()
+	coins = int(data.get("coins", 0))
 	WorldState.enter(String(data.get("room", WorldState.START_ROOM)))
 	SceneLoader.change_to(String(data.get("level", DEFAULT_LEVEL)), 0.4)
 
@@ -160,6 +164,7 @@ func save_progress() -> void:
 		_session_started_ms = Time.get_ticks_msec()
 	data["saved_at"] = Time.get_unix_time_from_system()
 	data["room"] = WorldState.current_room
+	data["coins"] = coins
 	_write_slot(current_slot, data)
 
 

@@ -46,11 +46,14 @@ var coins := 0
 
 func add_coins(amount: int) -> void:
 	coins += amount
+	GameManager.coins = coins
 	coin_label.text = str(coins)
 
 
 func _ready() -> void:
 	add_to_group("hud")
+	coins = GameManager.coins
+	coin_label.text = str(coins)
 	game_over.visible = false
 	game_over.theme = UiTheme.build()
 	damage_flash.color.a = 0.0
