@@ -520,6 +520,9 @@ class AttackState extends GameState:
 		p.play_anim(&"attack")
 		if p.is_multiplayer_authority():
 			AudioManager.play_sfx(SFX_ATTACK_SWING)
+			if p.fx != null:
+				var offset := Vector2(p.facing * 70.0, -10.0)
+				p.fx.burst(p.global_position + offset, Color("ffcd75"), 6, 100.0, 0.3, 5.0)
 
 	func physics_update(delta: float) -> void:
 		var p := body() as Player
