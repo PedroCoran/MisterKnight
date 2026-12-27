@@ -613,6 +613,7 @@ func _build_geometry_boss() -> void:
 	geometry.add_child(floor)
 	_add_platform_body(300, 920, 400)
 	_add_platform_body(1220, 920, 400)
+	_add_platform_body(760, 780, 300)   # plataforma intermediária
 
 
 func _build_geometry_gate() -> void:
