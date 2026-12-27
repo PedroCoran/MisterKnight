@@ -6,12 +6,13 @@ extends CharacterBody2D
 ## a vida perdida regenera lentamente (o HUD pinta o trecho em recuperação).
 
 # Valores escalados 3x para a resolução 1920x1080 (tiles de 256x256).
-# Gravidade do projeto: physics/2d/default_gravity = 3800.
+# Gravidade do projeto: physics/2d/default_gravity = 7600 (pesada, queda rápida).
 const SPEED := 900.0
 const ACCEL := 5400.0
 const FRICTION := 6000.0
 const AIR_CONTROL := 3600.0
-const JUMP_VELOCITY := -930.0
+# Pulo baixo: altura ~metade da anterior (altura ∝ JUMP_VELOCITY², então /√2).
+const JUMP_VELOCITY := -650.0
 const DASH_SPEED := 1320.0
 const DASH_TIME := 0.15
 const DASH_COOLDOWN := 0.45
