@@ -17,6 +17,7 @@ const RUINS_DIR := "res://assets/sprites/environment/ruins/"
 const COIN_SCRIPT := preload("res://scripts/coin.gd")
 const CHEST_SCRIPT := preload("res://scripts/chest.gd")
 const FX_PARTICLES_SCRIPT := preload("res://scripts/fx_particles.gd")
+const ROOM_CHALLENGE_SCRIPT := preload("res://scripts/room_challenge.gd")
 const SPAWN_POINTS := [Vector2(600, 1008), Vector2(820, 1008), Vector2(1040, 1008), Vector2(1260, 1008)]
 const FLOOR_Y := 1008.0
 const WIDTH := 1920.0
@@ -53,6 +54,7 @@ const CAMERA_LERP := 0.15
 var _ambient_timer := 0.0
 ## Referência ao nó de partículas (criado em _ready).
 var fx
+var _objective_panel: PanelContainer
 
 
 func _ready() -> void:
@@ -81,8 +83,10 @@ func _ready() -> void:
 	_build_lighting()
 	_build_geometry()
 	_build_decor()
+	_build_challenges()
 	_build_doors()
 	_build_encounters()
+	_build_objective_panel()
 	_spawn_players()
 
 	# Sistema de particulas para feedback visual (poeira do pulo, moeda, baú).
@@ -129,8 +133,18 @@ func _process(delta: float) -> void:
 				break
 	if _camera_target != null and is_instance_valid(_camera_target):
 		var target_pos := _camera_target.global_position
-		# Limita a câmera dentro dos limites da sala.
-		var clamped := target_pos.clamp(Vector2(480, 320), Vector2(WIDTH - 480, HEIGHT - 320))
+		# Limita a câmera pelo tamanho real da viewport. O clamp antigo usava
+		# margens fixas e revelava o exterior da sala em janelas menores.
+		var half_view := get_viewport_rect().size / camera.zoom * 0.5
+		var min_camera := half_view
+		var max_camera := Vector2(WIDTH, HEIGHT) - half_view
+		if max_camera.x < min_camera.x:
+			min_camera.x = WIDTH * 0.5
+			max_camera.x = WIDTH * 0.5
+		if max_camera.y < min_camera.y:
+			min_camera.y = HEIGHT * 0.5
+			max_camera.y = HEIGHT * 0.5
+		var clamped := target_pos.clamp(min_camera, max_camera)
 		camera.global_position = camera.global_position.lerp(clamped, CAMERA_LERP)
 
 	# Partículas de ambiente (poeira flutuante para atmosfera).
@@ -349,6 +363,12 @@ func _add_platform_body(x: float, y: float, width: float, height: float = 48.0, 
 	visual.size = Vector2(width, height)
 	visual.position = Vector2(-width / 2, -height / 2)
 	body.add_child(visual)
+	var trim := Line2D.new()
+	trim.points = PackedVector2Array([Vector2(-width * 0.5, -height * 0.5 + 2.0), Vector2(width * 0.5, -height * 0.5 + 2.0)])
+	trim.width = 5.0
+	trim.default_color = Color(WorldState.zone_color(str(_info.get("zone", ""))), 0.75)
+	trim.z_index = 2
+	body.add_child(trim)
 	geometry.add_child(body)
 	return body
 
@@ -713,6 +733,82 @@ func _build_stalactites() -> void:
 		stal.modulate = Color("566c86", _rng.randf_range(0.6, 0.9))
 		stal.z_index = -2
 		decor.add_child(stal)
+
+
+# --------------------------------------------------------------------------- desafios legíveis por layout
+
+func _build_challenges() -> void:
+	var layout := str(_info.get("layout", "standard"))
+	var positions: Array[Vector2] = []
+	var challenge_color := WorldState.zone_color(str(_info.get("zone", "")))
+	var challenge_size := Vector2(180.0, 52.0)
+	match layout:
+		"traversal_risk":
+			positions = [Vector2(560, FLOOR_Y - 4), Vector2(940, FLOOR_Y - 4), Vector2(1320, FLOOR_Y - 4)]
+			challenge_color = Color("b13e53")
+		"combat_env":
+			positions = [Vector2(620, FLOOR_Y - 4), Vector2(1280, FLOOR_Y - 4)]
+			challenge_color = Color("d9774f")
+		"water":
+			positions = [Vector2(920, FLOOR_Y - 4)]
+			challenge_color = Color("4f9dbd")
+			challenge_size = Vector2(220.0, 52.0)
+		_:
+			return
+	for position in positions:
+		var challenge: RoomChallenge = ROOM_CHALLENGE_SCRIPT.new()
+		challenge.position = position
+		challenge.challenge_size = challenge_size
+		challenge.accent = challenge_color
+		challenge.label = "PERIGO"
+		challenge.z_index = 3
+		decor.add_child(challenge)
+
+
+func _build_objective_panel() -> void:
+	var layout := str(_info.get("layout", "standard"))
+	var objective := "Explore a ruína e siga a luz."
+	match layout:
+		"checkpoint": objective = "Reacenda o checkpoint e escolha a próxima saída."
+		"traversal", "platforming": objective = "Atravesse as plataformas e leia o próximo caminho."
+		"traversal_risk": objective = "Atravesse as lâminas sem perder o ritmo."
+		"combat": objective = "Derrote a ameaça para abrir a rota."
+		"combat_env": objective = "O terreno também ataca: use parry e posicionamento."
+		"water": objective = "Use as plataformas; a maré não perdoa erros."
+		"stealth": objective = "Avance com calma e encontre a janela segura."
+		"puzzle": objective = "Observe os símbolos e encontre a sequência."
+		"secret": objective = "Procure a passagem que não aparece no caminho principal."
+		"boss": objective = "Sobreviva ao guardião desta área."
+		"gate": objective = "Alcance o selo e atravesse a barreira."
+	var panel := PanelContainer.new()
+	panel.name = "ObjectivePanel"
+	panel.position = Vector2(48.0, 148.0)
+	panel.size = Vector2(680.0, 76.0)
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color("0b0e1b", 0.82)
+	style.border_color = Color(WorldState.zone_color(str(_info.get("zone", ""))), 0.8)
+	style.set_border_width_all(2)
+	style.corner_radius_top_left = 8
+	style.corner_radius_top_right = 8
+	style.corner_radius_bottom_left = 8
+	style.corner_radius_bottom_right = 8
+	style.content_margin_left = 18.0
+	style.content_margin_right = 18.0
+	style.content_margin_top = 9.0
+	style.content_margin_bottom = 9.0
+	panel.add_theme_stylebox_override("panel", style)
+	var text := Label.new()
+	text.text = "%s\n%s" % [objective, str(_info.get("description", ""))]
+	text.add_theme_font_size_override("font_size", 20)
+	text.add_theme_color_override("font_color", Color("f7d27c"))
+	text.add_theme_color_override("font_outline_color", Color("0b0e1b"))
+	text.add_theme_constant_override("outline_size", 5)
+	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	text.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.add_child(text)
+	$UI.add_child(panel)
+	_objective_panel = panel
 
 
 # --------------------------------------------------------------------------- portas
