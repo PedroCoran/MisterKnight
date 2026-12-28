@@ -880,6 +880,8 @@ func _build_encounters() -> void:
 	if kind_type == "checkpoint":
 		_build_checkpoint_altar()
 		_build_chest_and_coins()
+		if str(_info.get("id", "")) == "HUB-01":
+			_build_hub_tutorial()
 	elif kind_type == "boss":
 		_build_boss_encounter()
 	elif kind_type == "gate":
@@ -932,6 +934,48 @@ func _build_chest_and_coins() -> void:
 		coin.position = Vector2(120.0 + i * 40.0, coin_y + sin(i) * 20.0)
 		coin.scale = Vector2.ONE * 0.4
 		geometry.add_child(coin)
+
+
+## Tutorial curto da primeira fase (HUB-01): ataque, parry e travessia.
+## Reaproveita o Dummy (ataque telegrafado, parrilável) e as plataformas.
+## As estações ficam fora das zonas de colisão das portas (esquerda/direita).
+func _build_hub_tutorial() -> void:
+	_spawn_training_dummy(Vector2(880, FLOOR_Y))
+	_add_tutorial_sign(Vector2(880, 742), "1. ATAQUE", "Golpeie o boneco de treino")
+	_spawn_training_dummy(Vector2(1350, FLOOR_Y))
+	_add_tutorial_sign(Vector2(1350, 742), "2. PARRY", "Segure PARRY quando ele piscar")
+	# Travessia: duas plataformas e trilha de moedas à direita.
+	_add_platform_body(1500, 880, 200)
+	_add_platform_body(1660, 770, 160)
+	_add_tutorial_sign(Vector2(1560, 615), "3. TRAVERSIA", "Pule e use DASH ate as moedas")
+	for coin_pos in [Vector2(1470, 795), Vector2(1600, 715), Vector2(1700, 685)]:
+		var coin := COIN_SCRIPT.new()
+		coin.position = coin_pos
+		coin.scale = Vector2.ONE * 0.4
+		geometry.add_child(coin)
+
+
+func _spawn_training_dummy(pos: Vector2) -> void:
+	var dummy: Node2D = DUMMY_SCENE.instantiate() as Node2D
+	if dummy == null:
+		return
+	dummy.position = pos
+	add_child(dummy)
+
+
+func _add_tutorial_sign(pos: Vector2, title: String, subtitle: String) -> void:
+	var sign_label := Label.new()
+	sign_label.text = "%s\n%s" % [title, subtitle]
+	sign_label.position = pos - Vector2(150, 0)
+	sign_label.size = Vector2(300, 90)
+	sign_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sign_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	sign_label.add_theme_font_size_override("font_size", 22)
+	sign_label.add_theme_color_override("font_color", Color("f7d27c"))
+	sign_label.add_theme_color_override("font_outline_color", Color("1a1c2c"))
+	sign_label.add_theme_constant_override("outline_size", 8)
+	sign_label.z_index = 2
+	decor.add_child(sign_label)
 
 
 func _build_enemy_encounter(enemy_id: String) -> void:

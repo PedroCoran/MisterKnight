@@ -24,6 +24,17 @@ func _ready() -> void:
 	shape.shape = rectangle
 	shape.position = Vector2(0.0, -challenge_size.y * 0.45)
 	add_child(shape)
+	# Aviso textual visivel acima das laminas (o export "label" antes nao era desenhado).
+	var warning_label := Label.new()
+	warning_label.text = label
+	warning_label.position = Vector2(-challenge_size.x * 0.5, -challenge_size.y - 46.0)
+	warning_label.size = Vector2(challenge_size.x, 30.0)
+	warning_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	warning_label.add_theme_font_size_override("font_size", 20)
+	warning_label.add_theme_color_override("font_color", Color("f7d27c"))
+	warning_label.add_theme_color_override("font_outline_color", Color("1a1c2c"))
+	warning_label.add_theme_constant_override("outline_size", 6)
+	add_child(warning_label)
 	body_entered.connect(_on_body_entered)
 	queue_redraw()
 
