@@ -133,6 +133,16 @@ func _test_enemy_strike_damage() -> void:
 
 
 func _test_world_map_locks() -> void:
+	# O mapa real tem apenas uma sala (trabalho uma sala por vez): a lógica de
+	# travas é validada com salas sintéticas semeadas, não com dados do mapa.
+	var seed_rooms := {
+		"F-26": {"id": "F-26", "zone": "Forja Soterrada", "type": "room"},
+		"C-29": {"id": "C-29", "zone": "Cidadela Afogada", "type": "room"},
+		"F-23": {"id": "F-23", "zone": "Forja Soterrada", "type": "room"},
+		"F-24": {"id": "F-24", "zone": "Forja Soterrada", "type": "boss"},
+	}
+	for rid in seed_rooms:
+		WorldState.rooms[rid] = seed_rooms[rid]
 	var original := WorldState.bosses_defeated.duplicate()
 	WorldState.bosses_defeated.clear()
 	var zone_exit := {"from": "F-26", "to": "C-29", "kind": "locked"}
@@ -145,6 +155,8 @@ func _test_world_map_locks() -> void:
 	_check(not WorldState.is_connection_locked(boss_entry, "F-23", "F-24"),
 		"entrada da arena do chefe não deveria ficar permanentemente bloqueada")
 	WorldState.bosses_defeated = original
+	for rid in seed_rooms:
+		WorldState.rooms.erase(rid)
 
 
 func _test_crafted_rooms() -> void:
