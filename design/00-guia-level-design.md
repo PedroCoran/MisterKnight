@@ -105,25 +105,39 @@ variável ao soltar o botão):
 
 ## 4. Sistema crafted (como funciona)
 
+- **Editor visual**: `design/editor.html` (abra no navegador; arquivo único,
+  sem servidor). Paleta de ferramentas (plataforma/parede/lâmina/moeda/baú/
+  spawn/inimigos/props), grade com snap 16px, **portas calculadas do mapa
+  real** (82 salas embutidas — zonas exatas de colisão + rótulos), janelas
+  seguras de aproximação (bandas verdes), avisos de sobreposição porta↔elemento,
+  legenda sempre visível, undo/redo (Ctrl+Z/Y), autosave por sala no
+  localStorage, import/export. Fluxo: desenhar → **Exportar → Copiar JSON →
+  colar no chat** (ou baixar .json) → a IA integra em `crafted_rooms.json`.
+  O editor carrega automaticamente os dados crafted atuais do jogo ao
+  selecionar uma sala já desenhada.
 - **Dados**: `data/crafted_rooms.json` — chave = id da sala do mapa.
   - `platforms: [x, y, w, h?, estilo?]` — estilos: `stone` (padrão), `warm`,
-    `root`, `crystal` (tint na textura de ruína + trim da zona).
+    `root`, `crystal`, `wall` (tint na textura de ruína + trim da zona).
   - `coins: [x, y]` — escala 0.4 automática.
   - `enemies: [id, x, y]` — carrega `scenes/enemies/<id>.tscn` (fallback
     Dummy se não existir). y = pés (1008 no chão).
   - `hazards: [x, y, w?]` — `RoomChallenge` (lâmina vermelha, 0.5 de dano,
     cooldown 0.8 s, parry anula).
   - `props: [tipo, x, y, escala?]` — `bell` | `crystal` | `lamp` | `fountain`.
+  - `chests: [x, y, moedas?]` — `Chest` com persistência de "já aberto"
+    (via `GameManager.chest_id`); padrão 6 moedas.
+  - `spawn: [x, y]` — ponto de spawn do jogador (padrão: SPAWN_POINTS).
   - `objective: texto` — substitui o objetivo do painel (layout arquetípico).
 - **Loader**: `WorldState.crafted_rooms` / `WorldState.crafted_room(id)`
   (arquivo ausente/inválido ≠ erro — cai no arquetipo).
 - **Integração no `room.gd`**: `_build_geometry` (piso+plataformas craftadas),
-  `_build_challenges` (hazards), `_build_encounters` (inimigos+moedas+props;
-  altar se checkpoint), `_build_objective_panel` (objetivo). Portas, decoração
-  de zona, estalactites (agora com tint da zona), iluminação e câmera seguem
-  automáticos.
+  `_build_challenges` (hazards), `_build_encounters` (inimigos+moedas+baús+
+  props; altar se checkpoint), `_build_objective_panel` (objetivo) e
+  `_spawn_point_for` (spawn). Portas, decoração de zona, estalactites (agora
+  com tint da zona), iluminação e câmera seguem automáticos.
 - **Teste**: `tests/smoke_test.gd::_test_crafted_rooms` monta cada sala
-  crafted e confere contagens (estáticos, moedas, props, inimigos, hazards).
+  crafted e confere contagens (estáticos, moedas, props, inimigos, hazards);
+  `_test_crafted_extras` valida baús/spawn/parede com sala sintética.
   Sala nova crafted ⇒ atualize o teste.
 
 ## 5. Checklist por sala nova

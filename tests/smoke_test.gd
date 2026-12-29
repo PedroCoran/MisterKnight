@@ -17,6 +17,7 @@ func _ready() -> void:
 	await _test_enemy_strike_damage()
 	_test_world_map_locks()
 	await _test_crafted_rooms()
+	await _test_crafted_extras()
 	await _test_saves()
 	if _failures.is_empty():
 		print("SMOKE TEST: OK")
@@ -185,6 +186,38 @@ func _test_crafted_rooms() -> void:
 		room.queue_free()
 		await get_tree().process_frame
 		WorldState.current_room = original
+
+
+func _test_crafted_extras() -> void:
+	# Campos crafted extras: baús (persistem via chest_id), spawn override
+	# e plataforma estilo "wall" — validados com uma sala sintética.
+	WorldState.rooms["TEST-99"] = {
+		"id": "TEST-99", "name": "Sala de Teste", "zone": "Refúgio",
+		"layout": "standard", "type": "room", "x": 0, "y": 0, "description": "",
+	}
+	WorldState.crafted_rooms["TEST-99"] = {
+		# Parede longe do spawn (700) e do baú (500): sobreposição os empurraria.
+		"platforms": [[1200, 800, 200, 240, "wall"]],
+		"chests": [[500, 940, 4]],
+		"spawn": [700, 1008],
+	}
+	var original := WorldState.current_room
+	WorldState.current_room = "TEST-99"
+	var room_scene: PackedScene = preload("res://scenes/world/room.tscn")
+	var room: Node = room_scene.instantiate()
+	add_child(room)
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	var player := get_tree().get_first_node_in_group("player") as Player
+	_check(player != null and player.global_position.distance_to(Vector2(700, 1008)) < 5.0,
+		"spawn crafted deveria posicionar o jogador em (700,1008), veio %s" % str(player.global_position if player != null else "null"))
+	_check(room.find_children("*", "Chest", true, false).size() == 1,
+		"TEST-99 deveria ter 1 baú crafted")
+	room.queue_free()
+	await get_tree().process_frame
+	WorldState.rooms.erase("TEST-99")
+	WorldState.crafted_rooms.erase("TEST-99")
+	WorldState.current_room = original
 
 
 func _test_saves() -> void:

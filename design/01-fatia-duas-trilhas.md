@@ -167,9 +167,11 @@ cristais à direita sobe até as saídas."
 
 ## Como criar a próxima sala crafted
 
-1. Escolha o id no mapa (`data/world_map.json`) e calcule os lados das portas
-   (dx/dy com os vizinhos) — use a convenção de janelas acima.
-2. Adicione a entrada em `data/crafted_rooms.json` (schema no guia, seção 4).
-3. Atualize `design/preview.html` (dados da sala) e o smoke test (contagens).
-4. Rode o smoke test; abra o preview; jogue a sala.
+1. Abra `design/editor.html`, escolha a sala no dropdown (as portas e zonas
+   saem calculadas do mapa real, com janelas seguras e avisos de sobreposição).
+2. Desenhe com a paleta (plataformas/parede/lâminas/moedas/baús/spawn/
+   inimigos/props) — snap 16px, undo/redo, autosave local.
+3. Exporte (Copiar JSON) e cole no chat — a IA integra em
+   `data/crafted_rooms.json` e atualiza o smoke test (contagens).
+4. Rode o smoke test headless; jogue a sala no jogo.
 5. Registre a spec neste padrão (arquivo novo por fatia: `02-...md`).

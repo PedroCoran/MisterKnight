@@ -25,6 +25,7 @@ const STYLE_TINTS := {
 	"warm": Color(1.0, 0.90, 0.72),
 	"root": Color(0.72, 0.85, 0.60),
 	"crystal": Color(0.60, 0.85, 1.00),
+	"wall": Color(0.78, 0.81, 0.92),
 }
 const SPAWN_POINTS := [Vector2(600, 1008), Vector2(820, 1008), Vector2(1040, 1008), Vector2(1260, 1008)]
 const FLOOR_Y := 1008.0
@@ -965,6 +966,16 @@ func _build_crafted_content(crafted: Dictionary) -> void:
 		coin.position = Vector2(float(entry[0]), float(entry[1]))
 		coin.scale = Vector2.ONE * 0.4
 		geometry.add_child(coin)
+	for entry in crafted.get("chests", []):
+		var chest_pos := Vector2(float(entry[0]), float(entry[1]))
+		if GameManager.is_chest_opened(WorldState.current_room, chest_pos):
+			continue
+		var chest := CHEST_SCRIPT.new()
+		chest.coins_to_spawn = int(entry[2]) if entry.size() > 2 else 6
+		chest.position = chest_pos
+		chest.scale = Vector2(0.6, 0.6)
+		chest.chest_id = GameManager.chest_id(WorldState.current_room, chest_pos)
+		geometry.add_child(chest)
 	for entry in crafted.get("props", []):
 		var prop: RoomProp = ROOM_PROP_SCRIPT.new()
 		prop.prop_type = str(entry[0])
@@ -1175,8 +1186,18 @@ func _spawn_player(peer_id: int) -> void:
 	var player := PLAYER_SCENE.instantiate()
 	player.name = str(peer_id)
 	player.set_multiplayer_authority(peer_id)
-	player.position = SPAWN_POINTS[(peer_id - 1) % SPAWN_POINTS.size()]
+	player.position = _spawn_point_for(peer_id)
 	players.add_child(player)
+
+
+## Ponto de spawn: salas crafted definem "spawn"; o padrão usa SPAWN_POINTS.
+func _spawn_point_for(peer_id: int) -> Vector2:
+	var crafted := WorldState.crafted_room(str(_info.get("id", "")))
+	if crafted.has("spawn"):
+		var s: Array = crafted.get("spawn")
+		if s.size() >= 2:
+			return Vector2(float(s[0]), float(s[1]))
+	return SPAWN_POINTS[(peer_id - 1) % SPAWN_POINTS.size()]
 
 
 func _on_server_disconnected() -> void:
