@@ -326,7 +326,7 @@ func _update_flip() -> void:
 func play_anim(anim: StringName) -> void:
 	visual.speed_scale = 1.0
 	if anim == &"attack":
-		# acelera a animação (13 frames: keyframes + interpolação) para caber no ATTACK_TIME
+		# acelera a animação (14 frames: keyframes + interpolação) para caber no ATTACK_TIME
 		var length := visual.sprite_frames.get_frame_count("attack") / visual.sprite_frames.get_animation_speed("attack")
 		visual.speed_scale = maxf(1.0, length / ATTACK_TIME)
 	if visual.animation != anim:
