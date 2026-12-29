@@ -33,9 +33,10 @@ variável ao soltar o botão):
   pouso vira sorteio).
 - Coyote time (0.1 s) + jump buffer (0.1 s) dão folga — mas **não** projetem
   o level contando com elas.
-- Moeda-guia: posicione arcos de moedas ~50–70 px acima do topo da plataforma
-  de destino; elas desenham a trajetória (gramática herdada de Super Mario
-  World — o trajeto vira leitura, não texto).
+- Moedas NÃO são posicionáveis no level: o jogo só coleta moedas de
+  **inimigos mortos** (drop em arco) e **baús**. A recompensa de uma rota
+  alternativa vira baú/inimigo extra + props que marcam o caminho (sinos,
+  cristais, lâmpadas) — o trajeto continua sendo leitura, não texto.
 
 ## 2. Princípios aplicados (o que estudei e como virou decisão)
 
@@ -57,9 +58,10 @@ variável ao soltar o botão):
 5. **Pacing tensão → alívio.** Hub sem inimigo entre tutorial e combate;
    combate em ondas escalonadas (inimigos espaçados > raio de aggro, para não
    chegarem todos de uma vez).
-6. **Risco ↔ recompensa correlacionados.** Moeda sempre um pouco fora da rota
-   segura: sobre a lâmina (M-14), na plataforma que o sentinela guarda, no
-   topo da escalada (B-06). Rota direta = pouco; rota difícil = mais.
+6. **Risco ↔ recompensa correlacionados.** A recompensa (baú, inimigo que
+   derruba moedas) fica sempre um pouco fora da rota segura — na plataforma
+   que o elite guarda, no alto da escalada. Rota direta = pouco; rota
+   difícil = mais. (Moedas não são colocadas no level: vêm de abates/baús.)
 7. **Landmarks/âncoras.** Cada sala tem UM marco visível do spawn: fonte com
    lâmpada eterna (HUB-02), grande sino 1.4× (B-06), escada de cristais
    (M-14). Marco responde "onde estou / para que subo".
@@ -106,19 +108,23 @@ variável ao soltar o botão):
 ## 4. Sistema crafted (como funciona)
 
 - **Editor visual**: `design/editor.html` (abra no navegador; arquivo único,
-  sem servidor). Paleta de ferramentas (plataforma/parede/lâmina/moeda/baú/
-  spawn/inimigos/props), grade com snap 16px, **portas calculadas do mapa
-  real** (82 salas embutidas — zonas exatas de colisão + rótulos), janelas
-  seguras de aproximação (bandas verdes), avisos de sobreposição porta↔elemento,
-  legenda sempre visível, undo/redo (Ctrl+Z/Y), autosave por sala no
-  localStorage, import/export. Fluxo: desenhar → **Exportar → Copiar JSON →
-  colar no chat** (ou baixar .json) → a IA integra em `crafted_rooms.json`.
-  O editor carrega automaticamente os dados crafted atuais do jogo ao
-  selecionar uma sala já desenhada.
-- **Dados**: `data/crafted_rooms.json` — chave = id da sala do mapa.
+  sem servidor). Paleta de ferramentas (plataforma/parede/lâmina/**parede
+  quebradiça**/baú/spawn/inimigos/props — moedas NÃO existem mais como
+  elemento), grade com snap 16px, **alças de redimensionamento** no elemento
+  selecionado (cantos em plataformas/quebráveis; laterais em lâminas),
+  **portas calculadas do mapa real** (82 salas embutidas — zonas exatas de
+  colisão + rótulos), janelas seguras de aproximação (bandas verdes), avisos
+  de sobreposição porta↔elemento, legenda sempre visível, undo/redo
+  (Ctrl+Z/Y), autosave por sala no localStorage (chave v2 — state limpo),
+  import/export. Fluxo: desenhar → **Exportar → Copiar JSON → colar no
+  chat** (ou baixar .json) → a IA integra em `crafted_rooms.json`.
+- **Dados**: `data/crafted_rooms.json` — chave = id da sala do mapa
+  (vazio em 28/12: recomeço do zero; salas são criadas no editor).
   - `platforms: [x, y, w, h?, estilo?]` — estilos: `stone` (padrão), `warm`,
     `root`, `crystal`, `wall` (tint na textura de ruína + trim da zona).
-  - `coins: [x, y]` — escala 0.4 automática.
+  - `breakables: [x, y, w, h, golpes?]` — `BreakableWall`: parede sólida que
+    desmorona com golpes do jogador (convenção `take_damage`; hurtbox na
+    layer 32 que o `AttackHitbox` do player detecta; golpes padrão 3).
   - `enemies: [id, x, y]` — carrega `scenes/enemies/<id>.tscn` (fallback
     Dummy se não existir). y = pés (1008 no chão).
   - `hazards: [x, y, w?]` — `RoomChallenge` (lâmina vermelha, 0.5 de dano,
@@ -135,10 +141,11 @@ variável ao soltar o botão):
   props; altar se checkpoint), `_build_objective_panel` (objetivo) e
   `_spawn_point_for` (spawn). Portas, decoração de zona, estalactites (agora
   com tint da zona), iluminação e câmera seguem automáticos.
-- **Teste**: `tests/smoke_test.gd::_test_crafted_rooms` monta cada sala
-  crafted e confere contagens (estáticos, moedas, props, inimigos, hazards);
-  `_test_crafted_extras` valida baús/spawn/parede com sala sintética.
-  Sala nova crafted ⇒ atualize o teste.
+- **Teste**: `tests/smoke_test.gd::_test_crafted_rooms` é **data-driven**
+  (valida qualquer sala craftada: estáticos, props, hazards, baús, inimigos,
+  painel de objetivo); `_test_crafted_extras` valida baús/spawn/parede e
+  ainda se a parede quebradiça **desmorona com golpes reais do jogador**
+  (sala sintética TEST-99). Sala nova crafted ⇒ o teste a cobre sozinho.
 
 ## 5. Checklist por sala nova
 
@@ -147,7 +154,8 @@ variável ao soltar o botão):
 - [ ] Plataforma/nada a <150 px das colunas de porta?
 - [ ] Landmark visível do spawn?
 - [ ] Linguagem de cor coerente com a zona (props + tint de plataforma)?
-- [ ] Moedas desenham trajetórias e recompensam risco opcional?
+- [ ] Recompensa (baú/inimigo com drop) fora da rota segura?
+- [ ] Parede quebradiça não bloqueia rota obrigatória sem saída?
 - [ ] Inimigos visíveis antes do contato; aggro escalonado?
 - [ ] Rota de fuga da zona de combate?
 - [ ] Props apoiados em superfície (nada flutuando)?

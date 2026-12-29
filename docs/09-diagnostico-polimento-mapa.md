@@ -22,10 +22,12 @@ for interrompida.
   uma cena própria; quando a cena não existe, a sala usa `Dummy` com aviso.
 - O mapa tem 82 salas e layouts distintos, mas ainda precisa de revisão manual
   sala a sala para validar ritmo, distância de salto e posição das saídas.
-  — Parcialmente endereçado: sistema de salas crafted
-  (`data/crafted_rooms.json` + `design/`) com a fatia "Duas Trilhas"
-  (HUB-02, B-06, M-14) desenhada, testada e com guia de level design
-  (`design/00-guia-level-design.md`, `design/01-fatia-duas-trilhas.md`).
+  — Sistema de salas crafted pronto (`data/crafted_rooms.json` + editor
+  visual `design/editor.html` + guia `design/00-guia-level-design.md`).
+  A fatia "Duas Trilhas" (HUB-02/B-06/M-14) foi LIMPA em 28/12 a pedido —
+  recomeço do zero com salas criadas no editor; specs históricas em
+  `design/01-fatia-duas-trilhas.md`. Moedas agora só vêm de inimigos
+  mortos (drop) e baús — nunca soltas no level.
 - Ainda faltam variações de tiles/sprites para evitar repetição entre zonas;
   as melhorias atuais reutilizam corretamente os assets já versionados.
 - Não há teste automatizado de captura visual; a verificação de UI continua

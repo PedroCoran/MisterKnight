@@ -147,42 +147,44 @@ func _test_world_map_locks() -> void:
 
 
 func _test_crafted_rooms() -> void:
-	# Cada sala crafted (data/crafted_rooms.json) precisa montar sem erro e
-	# com a quantidade certa de elementos (geometria, moedas, props, luta).
+	# Round-trip: toda sala craftada em data/crafted_rooms.json precisa montar
+	# com exatamente a contagem de elementos declarada nos dados. Sem salas
+	# craftadas o teste passa vazio (o sistema é coberto por _test_crafted_extras).
 	var room_scene: PackedScene = preload("res://scenes/world/room.tscn")
-	for room_id in ["HUB-02", "B-06", "M-14"]:
+	var ids: Array[String] = []
+	for key in WorldState.crafted_rooms:
+		if not str(key).begins_with("_"):
+			ids.append(str(key))
+	ids.sort()
+	for room_id in ids:
+		var data: Dictionary = WorldState.crafted_rooms[room_id]
 		var original := WorldState.current_room
 		WorldState.current_room = room_id
-		_check(not WorldState.crafted_room(room_id).is_empty(),
-			"dados crafts deveriam existir para %s" % room_id)
 		var room: Node = room_scene.instantiate()
 		add_child(room)
 		await get_tree().physics_frame
 		await get_tree().physics_frame
+		var n_platforms: int = (data.get("platforms", []) as Array).size()
+		var n_breakables: int = (data.get("breakables", []) as Array).size()
+		var n_props: int = (data.get("props", []) as Array).size()
+		var n_enemies: int = (data.get("enemies", []) as Array).size()
+		var n_hazards: int = (data.get("hazards", []) as Array).size()
+		var n_chests: int = (data.get("chests", []) as Array).size()
 		var statics := room.find_children("*", "StaticBody2D", true, false).size()
-		var coins := room.find_children("*", "Coin", true, false).size()
-		var props := room.find_children("*", "RoomProp", true, false).size()
-		match room_id:
-			"HUB-02":
-				_check(room.find_child("ObjectivePanel", true, false) != null,
-					"HUB-02 deveria ter painel de objetivo")
-				_check(statics == 16, "HUB-02: 16 corpos estáticos (piso+paredes+13 plataformas), vieram %d" % statics)
-				_check(coins == 13, "HUB-02: 13 moedas esperadas, vieram %d" % coins)
-				_check(props == 8, "HUB-02: 8 props esperados, vieram %d" % props)
-			"B-06":
-				_check(statics == 11, "B-06: 11 corpos estáticos (piso+paredes+8 plataformas), vieram %d" % statics)
-				_check(coins == 9, "B-06: 9 moedas esperadas, vieram %d" % coins)
-				_check(props == 4, "B-06: 4 sinos esperados, vieram %d" % props)
-				_check(room.find_children("*", "EnemyBase", true, false).is_empty(),
-					"B-06 é travessia pura: não deveria ter inimigos")
-			"M-14":
-				_check(statics == 11, "M-14: 11 corpos estáticos (piso+paredes+8 plataformas), vieram %d" % statics)
-				_check(coins == 9, "M-14: 9 moedas esperadas, vieram %d" % coins)
-				_check(room.find_children("*", "EnemyBase", true, false).size() == 3,
-					"M-14: 3 inimigos esperados (2 grunts + 1 sentinela)")
-				_check(room.find_children("*", "RoomChallenge", true, false).size() == 1,
-					"M-14: 1 perigo ambiental esperado")
-				_check(props == 8, "M-14: 8 cristais esperados, vieram %d" % props)
+		_check(statics == 3 + n_platforms + n_breakables,
+			"%s: %d corpos estáticos esperados (piso+paredes+plataformas+quebráveis), vieram %d" % [room_id, 3 + n_platforms + n_breakables, statics])
+		_check(room.find_children("*", "RoomProp", true, false).size() == n_props,
+			"%s: contagem de props errada" % room_id)
+		_check(room.find_children("*", "RoomChallenge", true, false).size() == n_hazards,
+			"%s: contagem de hazards errada" % room_id)
+		_check(room.find_children("*", "Chest", true, false).size() == n_chests,
+			"%s: contagem de baús errada" % room_id)
+		var enemies := room.find_children("*", "EnemyBase", true, false).size()
+		enemies += room.find_children("*", "Dummy", true, false).size()
+		_check(enemies == n_enemies, "%s: contagem de inimigos errada (esperados %d)" % [room_id, n_enemies])
+		if data.has("objective"):
+			_check(room.find_child("ObjectivePanel", true, false) != null,
+				"%s: painel de objetivo ausente" % room_id)
 		room.queue_free()
 		await get_tree().process_frame
 		WorldState.current_room = original
@@ -198,6 +200,7 @@ func _test_crafted_extras() -> void:
 	WorldState.crafted_rooms["TEST-99"] = {
 		# Parede longe do spawn (700) e do baú (500): sobreposição os empurraria.
 		"platforms": [[1200, 800, 200, 240, "wall"]],
+		"breakables": [[1400, 908, 120, 200, 2]],
 		"chests": [[500, 940, 4]],
 		"spawn": [700, 1008],
 	}
@@ -213,6 +216,22 @@ func _test_crafted_extras() -> void:
 		"spawn crafted deveria posicionar o jogador em (700,1008), veio %s" % str(player.global_position if player != null else "null"))
 	_check(room.find_children("*", "Chest", true, false).size() == 1,
 		"TEST-99 deveria ter 1 baú crafted")
+	# Parede quebradiça: golpes do jogador (AttackHitbox mask 32 -> Hurtbox da
+	# parede na layer 32) devem quebrá-la em exatamente `hits` golpes.
+	var walls := room.find_children("*", "BreakableWall", true, false)
+	_check(walls.size() == 1, "TEST-99 deveria ter 1 parede quebradiça")
+	if walls.size() == 1 and player != null:
+		var wall: BreakableWall = walls[0]
+		player.global_position = Vector2(1290, 1008)
+		player.facing = 1
+		player._update_flip()
+		for _hit in range(2):
+			player.state_machine.transition(&"attack")
+			for _i in 60:
+				await get_tree().physics_frame
+		for _i in 4:
+			await get_tree().physics_frame
+		_check(not is_instance_valid(wall), "parede deveria desmoronar após 2 golpes")
 	room.queue_free()
 	await get_tree().process_frame
 	WorldState.rooms.erase("TEST-99")

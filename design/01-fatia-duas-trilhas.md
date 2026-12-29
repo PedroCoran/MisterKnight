@@ -1,5 +1,11 @@
 # Fatia "Duas Trilhas" — spec de level design (HUB-02, B-06, M-14)
 
+> **HISTÓRICO (28/12/2026):** os dados dessas salas foram limpos a pedido
+> (recomeço do zero com as salas criadas no editor `design/editor.html`).
+> Este documento fica como referência de estilo, composição e as regras de
+> portas/janelas — não reflete mais o estado do jogo. Moedas citadas aqui
+> não são mais posicionáveis (só drop de inimigos e baús).
+
 Recorte do mapa principal logo depois do tutorial (HUB-01). O fluxo do jogo
 fica: **HUB-01** (tutorial: ataque, parry, travessia) → **HUB-02** (a escolha)
 → bifurcação real entre **B-06** (Bosque dos Sinos: travessia calma, dif. 1)

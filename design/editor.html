@@ -105,7 +105,7 @@
 <script>
 "use strict";
 const MAPDATA = {"rooms":{"HUB-01":{"n":"Refúgio da Lanterna","z":"Refúgio","x":760,"y":505},"HUB-02":{"n":"Pátio das Duas Trilhas","z":"Refúgio","x":625,"y":445},"HUB-03":{"n":"Jardim das Lâmpadas","z":"Refúgio","x":490,"y":380},"HUB-04":{"n":"Cripta dos Fundadores","z":"Refúgio","x":360,"y":320},"HUB-05":{"n":"Escadaria do Eco","z":"Refúgio","x":700,"y":330},"B-06":{"n":"Trilha das Raízes","z":"Bosque dos Sinos","x":185,"y":220},"B-07":{"n":"Clareira dos Sinos","z":"Bosque dos Sinos","x":365,"y":175},"B-08":{"n":"Passarela Suspensa","z":"Bosque dos Sinos","x":495,"y":275},"B-09":{"n":"Campanário Oco","z":"Bosque dos Sinos","x":315,"y":315},"B-10":{"n":"Ninho das Lanternas","z":"Bosque dos Sinos","x":105,"y":330},"B-11":{"n":"Raiz do Retorno","z":"Bosque dos Sinos","x":510,"y":360},"B-12":{"n":"Bosque Sombrio","z":"Bosque dos Sinos","x":255,"y":145},"B-13":{"n":"Ponte dos Sinos","z":"Bosque dos Sinos","x":410,"y":210},"M-14":{"n":"Galeria de Quartzo","z":"Minas de Vidro","x":160,"y":555},"M-15":{"n":"Câmara dos Contrapesos","z":"Minas de Vidro","x":345,"y":520},"M-16":{"n":"Poço das Lâminas","z":"Minas de Vidro","x":430,"y":650},"M-17":{"n":"Câmara do Carrasco","z":"Minas de Vidro","x":235,"y":710},"M-18":{"n":"Veio Opalino","z":"Minas de Vidro","x":85,"y":690},"M-19":{"n":"Elevador Quebrado","z":"Minas de Vidro","x":465,"y":460},"M-20":{"n":"Catedral de Cristal","z":"Minas de Vidro","x":520,"y":590},"M-21":{"n":"Galeria dos Espelhos","z":"Minas de Vidro","x":280,"y":480},"F-22":{"n":"Galeria dos Foles","z":"Forja Soterrada","x":570,"y":810},"F-23":{"n":"Forno dos Três Foles","z":"Forja Soterrada","x":755,"y":785},"F-24":{"n":"Crisol do Mestre","z":"Forja Soterrada","x":420,"y":895},"F-25":{"n":"Câmara do Metal Frio","z":"Forja Soterrada","x":700,"y":965},"F-26":{"n":"Plataforma da Chaminé","z":"Forja Soterrada","x":900,"y":945},"F-27":{"n":"Fornalha do Abismo","z":"Forja Soterrada","x":640,"y":850},"F-28":{"n":"Galeria das Engrenagens","z":"Forja Soterrada","x":800,"y":730},"C-29":{"n":"Aqueduto Invertido","z":"Cidadela Afogada","x":1060,"y":500},"C-30":{"n":"Cisterna das Quatro Comportas","z":"Cidadela Afogada","x":1245,"y":485},"C-31":{"n":"Salão da Maré","z":"Cidadela Afogada","x":1160,"y":685},"C-32":{"n":"Sacristia Submersa","z":"Cidadela Afogada","x":1395,"y":425},"C-33":{"n":"Ponte da Vigília","z":"Cidadela Afogada","x":1390,"y":635},"C-34":{"n":"Salão dos Corais","z":"Cidadela Afogada","x":1130,"y":560},"C-35":{"n":"Galeria das Marés","z":"Cidadela Afogada","x":1300,"y":450},"A-36":{"n":"Galeria dos Retratos","z":"Arquivo das Máscaras","x":1030,"y":870},"A-37":{"n":"Corredor das Sombras","z":"Arquivo das Máscaras","x":1220,"y":865},"A-38":{"n":"Galeria dos Ecos","z":"Arquivo das Máscaras","x":1380,"y":940},"A-39":{"n":"Tribunal das Máscaras","z":"Arquivo das Máscaras","x":1190,"y":1015},"A-40":{"n":"Depósito de Máscaras Vazias","z":"Arquivo das Máscaras","x":995,"y":1000},"A-41":{"n":"Arquivo de Registro","z":"Arquivo das Máscaras","x":1075,"y":770},"A-42":{"n":"Salão dos Espelhos Quebrados","z":"Arquivo das Máscaras","x":1150,"y":900},"A-43":{"n":"Galeria dos Silêncios","z":"Arquivo das Máscaras","x":1280,"y":830},"O-44":{"n":"Ponte do Zênite","z":"Observatório Partido","x":1035,"y":205},"O-45":{"n":"Planetário dos Sete Selos","z":"Observatório Partido","x":1230,"y":170},"O-46":{"n":"Sala do Meridiano","z":"Observatório Partido","x":1380,"y":300},"O-47":{"n":"Cúpula do Regente","z":"Observatório Partido","x":1210,"y":95},"O-48":{"n":"Mirante das Constelações","z":"Observatório Partido","x":1430,"y":175},"O-49":{"n":"Pêndulo Parado","z":"Observatório Partido","x":965,"y":300},"O-50":{"n":"Galeria dos Astros","z":"Observatório Partido","x":1120,"y":240},"O-51":{"n":"Torre do Eclipse Parcial","z":"Observatório Partido","x":1300,"y":120},"S-52":{"n":"Portal do Eclipse","z":"Santuário do Eclipse","x":755,"y":970},"S-53":{"n":"Câmara do Véu","z":"Santuário do Eclipse","x":770,"y":1035},"S-54":{"n":"Altar do Último Retorno","z":"Santuário do Eclipse","x":625,"y":1030},"S-55":{"n":"Salão das Sombras","z":"Santuário do Eclipse","x":690,"y":990},"S-56":{"n":"Catedral do Vazio","z":"Santuário do Eclipse","x":560,"y":1060},"C-57":{"n":"Salão dos Refletos","z":"Catedral dos Espelhos","x":1520,"y":500},"C-58":{"n":"Câmara da Simetria","z":"Catedral dos Espelhos","x":1650,"y":480},"C-59":{"n":"Espelho do Ego","z":"Catedral dos Espelhos","x":1580,"y":420},"C-60":{"n":"Quarto dos Espelhos","z":"Catedral dos Espelhos","x":1720,"y":460},"C-61":{"n":"Altar da Reflexão","z":"Catedral dos Espelhos","x":1490,"y":540},"C-62":{"n":"Galeria das Ilusões","z":"Catedral dos Espelhos","x":1600,"y":460},"J-63":{"n":"Terraço das Flores","z":"Jardim das Espiras","x":140,"y":180},"J-64":{"n":"Jardim Vertical","z":"Jardim das Espiras","x":320,"y":150},"J-65":{"n":"Guardião das Espiras","z":"Jardim das Espiras","x":250,"y":220},"J-66":{"n":"Estufa Secreta","z":"Jardim das Espiras","x":60,"y":200},"J-67":{"n":"Mirante do Jardim","z":"Jardim das Espiras","x":380,"y":110},"J-68":{"n":"Salão do Néctar","z":"Jardim das Espiras","x":300,"y":90},"J-69":{"n":"Torre das Flores","z":"Jardim das Espiras","x":220,"y":60},"N-70":{"n":"Salão dos Engrenagens","z":"Necrópole dos Relógios","x":1520,"y":820},"N-71":{"n":"Câmara do Relógio","z":"Necrópole dos Relógios","x":1650,"y":790},"N-72":{"n":"O Reloeiro Eterno","z":"Necrópole dos Relógios","x":1580,"y":730},"N-73":{"n":"Oficina do Tempo","z":"Necrópole dos Relógios","x":1720,"y":770},"N-74":{"n":"Altar do Segundo","z":"Necrópole dos Relógios","x":1490,"y":850},"N-75":{"n":"Galeria dos Ponteiros","z":"Necrópole dos Relógios","x":1600,"y":750},"N-76":{"n":"Salão do Relógio do Juízo","z":"Necrópole dos Relógios","x":1500,"y":700},"A-77":{"n":"Portal do Vazio","z":"Abismo dos Sussurros","x":755,"y":1100},"A-78":{"n":"Câmara dos Sussurros","z":"Abismo dos Sussurros","x":770,"y":1140},"A-79":{"n":"O Abismo Falante","z":"Abismo dos Sussurros","x":800,"y":1080},"A-80":{"n":"Templo do Silêncio","z":"Abismo dos Sussurros","x":650,"y":1160},"A-81":{"n":"Beira do Abismo","z":"Abismo dos Sussurros","x":625,"y":1100},"A-82":{"n":"Salão do Vazio","z":"Abismo dos Sussurros","x":700,"y":1120}},"edges":[["HUB-01","HUB-02","open"],["HUB-02","HUB-03","open"],["HUB-03","HUB-04","secret"],["HUB-02","HUB-05","open"],["HUB-02","B-06","open"],["B-06","B-07","open"],["B-07","B-08","open"],["B-08","B-09","locked"],["B-08","B-11","open"],["B-07","B-10","secret"],["B-11","B-09","open"],["B-09","HUB-01","secondary"],["B-06","B-12","open"],["B-12","B-13","open"],["B-13","B-11","open"],["HUB-02","M-14","open"],["M-14","M-15","open"],["M-15","M-16","open"],["M-16","M-17","open"],["M-14","M-19","secondary"],["M-15","M-18","secret"],["M-17","M-19","secondary"],["M-14","M-20","open"],["M-20","M-21","open"],["M-21","M-19","open"],["M-17","F-22","locked"],["F-22","F-23","open"],["F-23","F-24","locked"],["F-23","F-25","secret"],["F-24","F-26","open"],["F-22","F-27","open"],["F-27","F-28","open"],["F-28","F-26","open"],["F-26","C-29","locked"],["HUB-01","C-29","locked"],["C-29","C-30","open"],["C-30","C-31","locked"],["C-30","C-32","secret"],["C-31","C-33","open"],["C-29","C-34","open"],["C-34","C-35","open"],["C-35","C-33","open"],["C-33","A-36","locked"],["A-36","A-37","open"],["A-37","A-38","open"],["A-38","A-39","locked"],["A-36","A-41","secondary"],["A-37","A-40","secret"],["A-39","A-41","secondary"],["A-36","A-42","open"],["A-42","A-43","open"],["A-43","A-41","open"],["A-39","O-44","locked"],["O-44","O-45","open"],["O-45","O-46","open"],["O-46","O-47","locked"],["O-44","O-49","secondary"],["O-45","O-48","secret"],["O-44","O-50","open"],["O-50","O-51","open"],["O-51","O-49","open"],["O-47","S-52","locked"],["S-52","S-54","open"],["S-54","S-53","open"],["S-52","S-55","open"],["S-55","S-56","open"],["S-56","S-54","open"],["A-41","C-57","locked"],["C-57","C-58","open"],["C-58","C-59","locked"],["C-58","C-60","secret"],["C-59","C-61","open"],["C-57","C-62","open"],["C-62","C-61","open"],["C-61","J-63","locked"],["J-63","J-64","open"],["J-64","J-65","locked"],["J-64","J-66","secret"],["J-65","J-67","open"],["J-63","J-68","open"],["J-68","J-69","open"],["J-69","J-67","open"],["J-67","N-70","locked"],["N-70","N-71","open"],["N-71","N-72","locked"],["N-71","N-73","secret"],["N-72","N-74","open"],["N-70","N-75","open"],["N-75","N-76","open"],["N-76","N-74","open"],["N-74","A-77","locked"],["A-77","A-81","open"],["A-81","A-78","open"],["A-78","A-82","open"],["A-82","A-79","locked"],["A-77","A-80","secret"]]};
-const GAME_CRAFTED = {"HUB-02":{"objective":"Escolha a trilha: raízes verdes sobem para o bosque; cristais azuis, para as minas. Lâmpadas aquecem o jardim e a escadaria ecoa para o alto.","platforms":[[500,880,170,48,"root"],[380,780,160,48,"root"],[320,680,160,48,"root"],[620,780,150,48,"crystal"],[500,660,150,48,"crystal"],[380,560,150,48,"crystal"],[300,460,140,48,"crystal"],[900,880,180,48,"stone"],[1120,790,170,48,"stone"],[900,700,170,48,"stone"],[1120,610,170,48,"stone"],[940,520,170,48,"stone"],[760,440,160,48,"stone"]],"coins":[[300,960],[380,960],[440,830],[330,730],[270,630],[660,730],[540,610],[420,510],[280,410],[900,830],[1120,740],[940,470],[760,390]],"enemies":[],"hazards":[],"props":[["fountain",700,1006,1],["bell",300,600,1],["bell",470,760,0.85],["lamp",150,1006,1],["lamp",1780,1006,1],["crystal",200,1004,0.9],["crystal",455,536,0.8],["crystal",695,756,0.9]]},"B-06":{"objective":"Suba pelas raízes até o grande sino — as moedas guiam a trajetória de cada salto.","platforms":[[1600,880,180,48,"root"],[1380,780,170,48,"root"],[1690,700,150,48,"root"],[1140,700,170,48,"root"],[900,620,170,48,"root"],[660,560,160,48,"root"],[480,470,160,48,"root"],[560,380,160,48,"root"]],"coins":[[1600,820],[1380,720],[1720,780],[1800,700],[1140,640],[900,560],[660,500],[480,410],[620,320]],"enemies":[],"hazards":[],"props":[["bell",680,270,1.4],["bell",1000,600,1],["bell",1450,760,0.9],["bell",400,520,0.85]]},"M-14":{"objective":"O quartzo reflete o cavaleiro: os guardiões da galeria são opcionais, mas a trilha das moedas cobra caro. A escada de cristais à direita sobe até as saídas.","platforms":[[350,880,150,48,"crystal"],[250,740,140,48,"crystal"],[1660,880,150,48,"crystal"],[1700,700,150,48,"crystal"],[1560,580,140,48,"crystal"],[1700,460,150,48,"crystal"],[1580,340,140,48,"crystal"],[1700,260,130,48,"crystal"]],"coins":[[880,940],[980,940],[1150,880],[250,680],[350,680],[300,620],[1660,820],[1700,640],[1660,400]],"enemies":[["grunt",900,1008],["grunt",1350,1008],["sentinela",480,1008]],"hazards":[[1150,1004,180]],"props":[["crystal",700,1004,1.7],["crystal",1250,1004,1.5],["crystal",300,716,0.8],["crystal",1700,676,0.7],["crystal",1560,556,0.7],["crystal",1700,436,0.7],["crystal",1580,316,0.7],["crystal",1700,236,0.7]]}};
+const GAME_CRAFTED = {};
 
 const W = 1920, H = 1080, FLOOR = 1008;
 const cv = document.getElementById("view");
@@ -113,7 +113,7 @@ const ctx = cv.getContext("2d");
 
 // ---------------------------------------------------------------- estado
 function emptyState() {
-  return { objective:"", platforms:[], coins:[], enemies:[], hazards:[], props:[], chests:[], spawn:{x:600,y:1008} };
+  return { objective:"", platforms:[], breakables:[], enemies:[], hazards:[], props:[], chests:[], spawn:{x:600,y:1008} };
 }
 let store = {};            // roomId -> state
 let roomId = "HUB-01";
@@ -123,13 +123,15 @@ let tool = "select";
 let newPlatformStyle = "stone";
 let newPropScale = 1;
 let newChestCoins = 6;
+let newWallHits = 3;
 let gridOn = true, snapOn = true, windowsOn = true;
 let selected = null;       // {kind, ref}
 let hoverEl = null;
 let drag = null;           // criação de retângulo {sx,sy,cx,cy}
 let moveDrag = null;       // {kind, ref, ox, oy}
+let resize = null;         // redimensionar {kind, ref, handle, ax, ay}
 const undoStack = [], redoStack = [];
-const LS_KEY = "mk_editor_v1";
+const LS_KEY = "mk_editor_v2";
 
 function snap(v) { return snapOn ? Math.round(v / 16) * 16 : Math.round(v); }
 
@@ -170,7 +172,7 @@ function fromGame(c) {
   const s = emptyState();
   s.objective = c.objective || "";
   (c.platforms || []).forEach(function (p) { s.platforms.push({ x:p[0], y:p[1], w:p[2], h:(p.length>3?p[3]:48), style:(p.length>4?p[4]:"stone") }); });
-  (c.coins || []).forEach(function (p) { s.coins.push({ x:p[0], y:p[1] }); });
+  (c.breakables || []).forEach(function (p) { s.breakables.push({ x:p[0], y:p[1], w:p[2], h:p[3], hits:(p.length>4?p[4]:3) }); });
   (c.enemies || []).forEach(function (p) { s.enemies.push({ kind:p[0], x:p[1], y:p[2] }); });
   (c.hazards || []).forEach(function (p) { s.hazards.push({ x:p[0], y:p[1], w:(p.length>2?p[2]:180) }); });
   (c.props || []).forEach(function (p) { s.props.push({ type:p[0], x:p[1], y:p[2], scale:(p.length>3?p[3]:1) }); });
@@ -182,7 +184,7 @@ function toGame(s) {
   const g = {};
   if (s.objective) g.objective = s.objective;
   if (s.platforms.length) g.platforms = s.platforms.map(function (p) { return [p.x, p.y, p.w, p.h, p.style]; });
-  if (s.coins.length) g.coins = s.coins.map(function (c) { return [c.x, c.y]; });
+  if (s.breakables.length) g.breakables = s.breakables.map(function (b) { return [b.x, b.y, b.w, b.h, b.hits]; });
   if (s.enemies.length) g.enemies = s.enemies.map(function (e) { return [e.kind, e.x, e.y]; });
   if (s.hazards.length) g.hazards = s.hazards.map(function (h) { return [h.x, h.y, h.w]; });
   if (s.props.length) g.props = s.props.map(function (p) { return [p.type, p.x, p.y, p.scale]; });
@@ -241,8 +243,8 @@ const TOOLS = [
   { g:"Construção",  id:"platform", label:"Plataforma",         key:"P" },
   { g:"Construção",  id:"wall",     label:"Parede",             key:"W" },
   { g:"Construção",  id:"hazard",   label:"Lâmina (PERIGO)",    key:"L" },
+  { g:"Construção",  id:"breakable",label:"Parede quebradiça",  key:"Q" },
   { g:"Especial",    id:"spawn",    label:"Spawn do jogador",   key:"K" },
-  { g:"Recompensa",  id:"coin",     label:"Moeda",              key:"O" },
   { g:"Recompensa",  id:"chest",    label:"Baú",                key:"B" },
   { g:"Inimigos",    id:"enemy_grunt",      label:"Grunt",      key:"G" },
   { g:"Inimigos",    id:"enemy_sentinela",  label:"Sentinela",  key:"S" },
@@ -281,12 +283,11 @@ function setTool(id) {
   refreshProps(); draw();
 }
 
-function isRectTool(t) { return t === "platform" || t === "wall" || t === "hazard"; }
+function isRectTool(t) { return t === "platform" || t === "wall" || t === "hazard" || t === "breakable"; }
 
 function placeAt(wx, wy) {
   const x = snap(wx), y = snap(wy);
   if (tool === "spawn") { state.spawn = { x:x, y:y }; return { kind:"spawn", ref:state.spawn }; }
-  if (tool === "coin") { const c = { x:x, y:y }; state.coins.push(c); return { kind:"coin", ref:c }; }
   if (tool === "chest") { const c = { x:x, y:y, coins:newChestCoins }; state.chests.push(c); return { kind:"chest", ref:c }; }
   if (tool.indexOf("enemy_") === 0) { const e = { kind:tool.slice(6), x:x, y:y }; state.enemies.push(e); return { kind:"enemy", ref:e }; }
   if (tool.indexOf("prop_") === 0) { const p = { type:tool.slice(5), x:x, y:y, scale:newPropScale }; state.props.push(p); return { kind:"prop", ref:p }; }
@@ -304,6 +305,9 @@ function commitRect() {
   } else if (tool === "hazard") {
     if (w < 48) { w = 180; x = drag.sx - w / 2; }
     state.hazards.push({ x:snap(x + w / 2), y:snap(drag.sy), w:snap(w) });
+  } else if (tool === "breakable") {
+    if (w < 48 || h < 48) { w = 120; h = 200; x = drag.sx - w / 2; y = drag.sy - h / 2; }
+    state.breakables.push({ x:snap(x + w / 2), y:snap(y + h / 2), w:snap(w), h:snap(h), hits:newWallHits });
   }
   drag = null; saveLS(); draw(); refreshUI();
 }
@@ -318,7 +322,7 @@ function eraseAt(wx, wy) {
 }
 function removeEl(hit) {
   const arr = {
-    platform: state.platforms, coin: state.coins, enemy: state.enemies,
+    platform: state.platforms, breakable: state.breakables, enemy: state.enemies,
     hazard: state.hazards, prop: state.props, chest: state.chests
   }[hit.kind];
   if (arr) {
@@ -344,7 +348,7 @@ function propBounds(p) {
   return { x:p.x - 100 * s, y:p.y - 112 * s, w:200 * s, h:112 * s }; // fountain
 }
 function boundsOf(kind, ref) {
-  if (kind === "platform") return { x:ref.x - ref.w / 2, y:ref.y - ref.h / 2, w:ref.w, h:ref.h };
+  if (kind === "platform" || kind === "breakable") return { x:ref.x - ref.w / 2, y:ref.y - ref.h / 2, w:ref.w, h:ref.h };
   if (kind === "hazard") return { x:ref.x - ref.w / 2, y:ref.y - 52, w:ref.w, h:52 };
   if (kind === "enemy") return { x:ref.x - 36, y:ref.y - 96, w:72, h:96 };
   if (kind === "chest") return { x:ref.x - 46, y:ref.y - 64, w:92, h:64 };
@@ -356,17 +360,45 @@ function boundsOf(kind, ref) {
 function allElements() {
   const out = [];
   state.platforms.forEach(function (r) { out.push({ kind:"platform", ref:r }); });
+  state.breakables.forEach(function (r) { out.push({ kind:"breakable", ref:r }); });
   state.hazards.forEach(function (r) { out.push({ kind:"hazard", ref:r }); });
   state.enemies.forEach(function (r) { out.push({ kind:"enemy", ref:r }); });
-  state.coins.forEach(function (r) { out.push({ kind:"coin", ref:r }); });
   state.chests.forEach(function (r) { out.push({ kind:"chest", ref:r }); });
   state.props.forEach(function (r) { out.push({ kind:"prop", ref:r }); });
   out.push({ kind:"spawn", ref:state.spawn });
   return out;
 }
+
+// Alças de redimensionamento (canto = quadrado; lâmina = laterais).
+function handlesFor(kind, ref) {
+  if (kind === "platform" || kind === "breakable") {
+    const hw = ref.w / 2, hh = ref.h / 2;
+    return [
+      { id:"nw", x:ref.x - hw, y:ref.y - hh },
+      { id:"ne", x:ref.x + hw, y:ref.y - hh },
+      { id:"sw", x:ref.x - hw, y:ref.y + hh },
+      { id:"se", x:ref.x + hw, y:ref.y + hh }
+    ];
+  }
+  if (kind === "hazard") {
+    return [
+      { id:"west", x:ref.x - ref.w / 2, y:ref.y },
+      { id:"east", x:ref.x + ref.w / 2, y:ref.y }
+    ];
+  }
+  return [];
+}
+function anchorFor(kind, ref, handle) {
+  const hw = ref.w / 2, hh = ref.h / 2;
+  if (kind === "hazard") return { x: handle === "west" ? ref.x + hw : ref.x - hw, y: ref.y };
+  if (handle === "nw") return { x: ref.x + hw, y: ref.y + hh };
+  if (handle === "ne") return { x: ref.x - hw, y: ref.y + hh };
+  if (handle === "sw") return { x: ref.x + hw, y: ref.y - hh };
+  return { x: ref.x - hw, y: ref.y - hh };
+}
 function hitTest(wx, wy) {
   if (inB(boundsOf("spawn", state.spawn), wx, wy)) return { kind:"spawn", ref:state.spawn };
-  const layers = [["prop", state.props], ["chest", state.chests], ["coin", state.coins], ["enemy", state.enemies], ["hazard", state.hazards], ["platform", state.platforms]];
+  const layers = [["prop", state.props], ["chest", state.chests], ["enemy", state.enemies], ["hazard", state.hazards], ["breakable", state.breakables], ["platform", state.platforms]];
   for (const layer of layers) {
     for (let i = layer[1].length - 1; i >= 0; i--) {
       const ref = layer[1][i];
@@ -414,9 +446,9 @@ function draw() {
   if (windowsOn) drawDoorWindows(zc);
   drawDoors(zc);
   state.platforms.forEach(function (p) { drawPlatform(p, zc); });
+  state.breakables.forEach(function (b) { drawBreakable(b); });
   state.props.forEach(function (p) { drawProp(p); });
   state.hazards.forEach(function (h) { drawHazard(h); });
-  state.coins.forEach(function (c) { drawCoin(c); });
   state.chests.forEach(function (c) { drawChest(c); });
   state.enemies.forEach(function (e) { drawEnemy(e); });
   drawSpawn();
@@ -486,11 +518,21 @@ function drawHazard(h) {
   ctx.setLineDash([]);
 }
 
-function drawCoin(c) {
-  ctx.fillStyle = "rgba(255,205,117,0.18)"; ctx.beginPath(); ctx.arc(c.x, c.y, 18, 0, 7); ctx.fill();
-  ctx.fillStyle = "#ffcd75"; ctx.beginPath(); ctx.arc(c.x, c.y, 10, 0, 7); ctx.fill();
-  ctx.strokeStyle = "#b8862f"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(c.x, c.y, 10, 0, 7); ctx.stroke();
-  ctx.fillStyle = "#fff6d8"; ctx.beginPath(); ctx.arc(c.x - 3, c.y - 3, 3, 0, 7); ctx.fill();
+function drawBreakable(b) {
+  const x = b.x - b.w / 2, y = b.y - b.h / 2;
+  const g = ctx.createLinearGradient(0, y, 0, y + b.h);
+  g.addColorStop(0, "#7883a0"); g.addColorStop(1, "#525b78");
+  ctx.fillStyle = g; ctx.fillRect(x, y, b.w, b.h);
+  ctx.strokeStyle = "rgba(0,0,0,0.45)"; ctx.lineWidth = 3; ctx.strokeRect(x, y, b.w, b.h);
+  ctx.strokeStyle = "rgba(0,0,0,0.18)"; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(x, b.y); ctx.lineTo(x + b.w, b.y); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(b.x, y); ctx.lineTo(b.x, b.y); ctx.stroke();
+  // trincas sugeridas
+  ctx.strokeStyle = "#2a2f45";
+  ctx.beginPath(); ctx.moveTo(x + b.w * 0.3, y); ctx.lineTo(x + b.w * 0.4, y + b.h * 0.35); ctx.lineTo(x + b.w * 0.28, y + b.h * 0.6); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x + b.w * 0.7, y + b.h * 0.3); ctx.lineTo(x + b.w * 0.6, y + b.h * 0.6); ctx.lineTo(x + b.w * 0.75, y + b.h * 0.85); ctx.stroke();
+  ctx.fillStyle = "#f4f4f4"; ctx.font = "bold 14px monospace"; ctx.textAlign = "center";
+  ctx.fillText(b.hits + " golpes", b.x, y - 8);
 }
 
 function drawChest(c) {
@@ -638,6 +680,16 @@ function drawSelection() {
     ctx.strokeRect(b.x - 4, b.y - 4, b.w + 8, b.h + 8);
     ctx.setLineDash([]);
   }
+  // Alças de redimensionamento do elemento selecionado.
+  if (selected) {
+    const hs = handlesFor(selected.kind, selected.ref);
+    for (const h of hs) {
+      ctx.fillStyle = "#f4f4f4";
+      ctx.fillRect(h.x - 7, h.y - 7, 14, 14);
+      ctx.strokeStyle = "#1a1c2c"; ctx.lineWidth = 2;
+      ctx.strokeRect(h.x - 7, h.y - 7, 14, 14);
+    }
+  }
   // avisos de sobreposição com portas
   const warns = doorWarnings();
   for (const wn of warns) {
@@ -662,7 +714,7 @@ function doorWarnings() {
   }
   return out;
 }
-const LABEL_PT = { platform:"plataforma", hazard:"lâmina", enemy:"inimigo", coin:"moeda", chest:"baú", prop:"prop", spawn:"spawn" };
+const LABEL_PT = { platform:"plataforma", breakable:"parede quebradiça", hazard:"lâmina", enemy:"inimigo", chest:"baú", prop:"prop", spawn:"spawn" };
 function refreshWarnings() {
   const box = document.getElementById("warnings");
   const warns = doorWarnings();
@@ -703,6 +755,7 @@ function refreshProps() {
         }).join("") + "</select></div>";
     }
     if (k === "hazard") html += "<div class='proprow'>largura <input type='number' id='phw' value='" + r.w + "'></div>";
+    if (k === "breakable") html += "<div class='proprow'>golpes <input type='number' id='pwh' value='" + r.hits + "'></div>";
     if (k === "chest") html += "<div class='proprow'>moedas <input type='number' id='pcc' value='" + r.coins + "'></div>";
     if (k === "prop") html += "<div class='proprow'>escala <input type='number' id='psc' step='0.1' value='" + (r.scale || 1) + "'></div>";
     html += "<div class='proprow'><button id='pdel'>Excluir (Del)</button></div>";
@@ -717,6 +770,7 @@ function refreshProps() {
     bind("ph", function (v) { r.h = Math.max(16, parseInt(v) || 16); });
     bind("ps", function (v) { r.style = v; });
     bind("phw", function (v) { r.w = Math.max(48, parseInt(v) || 48); });
+    bind("pwh", function (v) { r.hits = Math.max(1, parseInt(v) || 1); });
     bind("pcc", function (v) { r.coins = Math.max(0, parseInt(v) || 0); });
     bind("psc", function (v) { r.scale = Math.max(0.2, parseFloat(v) || 1); });
     document.getElementById("pdel").onclick = deleteSelected;
@@ -736,6 +790,12 @@ function refreshProps() {
     document.getElementById("ncc").onchange = function (e) { newChestCoins = Math.max(0, parseInt(e.target.value) || 0); };
     return;
   }
+  if (tool === "breakable") {
+    panel.innerHTML = "<div class='hint'>Arraste para criar. Golpes para quebrar:</div>" +
+      "<div class='proprow'><input type='number' id='nwh' value='" + newWallHits + "'></div>";
+    document.getElementById("nwh").onchange = function (e) { newWallHits = Math.max(1, parseInt(e.target.value) || 1); };
+    return;
+  }
   if (tool.indexOf("prop_") === 0) {
     panel.innerHTML = "<div class='proprow'>escala: <input type='number' step='0.1' id='npsc' value='" + newPropScale + "'></div>";
     document.getElementById("npsc").onchange = function (e) { newPropScale = Math.max(0.2, parseFloat(e.target.value) || 1); };
@@ -747,7 +807,7 @@ function refreshProps() {
 let mouseWorld = { x:0, y:0 };
 function updateStatus() {
   const st = document.getElementById("status");
-  const counts = state.platforms.length + " plat · " + state.coins.length + " moedas · " + state.enemies.length +
+  const counts = state.platforms.length + " plat · " + state.breakables.length + " quebráveis · " + state.enemies.length +
     " inimigos · " + state.chests.length + " baús · " + state.hazards.length + " lâminas · " + state.props.length + " props";
   const warns = doorWarnings().length;
   st.innerHTML = "<span>x:" + Math.round(mouseWorld.x) + " y:" + Math.round(mouseWorld.y) + "</span>" +
@@ -856,6 +916,18 @@ cv.addEventListener("mousedown", function (e) {
   if (e.button === 2) return;
   const p = worldPos(e);
   if (tool === "select") {
+    // Alças de redimensionamento primeiro (têm prioridade sobre o elemento).
+    if (selected) {
+      const hs = handlesFor(selected.kind, selected.ref);
+      for (const h of hs) {
+        if (Math.abs(p.x - h.x) <= 14 && Math.abs(p.y - h.y) <= 14) {
+          const a = anchorFor(selected.kind, selected.ref, h.id);
+          resize = { kind:selected.kind, ref:selected.ref, handle:h.id, ax:a.x, ay:a.y };
+          pushUndo();
+          return;
+        }
+      }
+    }
     const hit = hitTest(p.x, p.y);
     selected = hit;
     if (hit) {
@@ -878,6 +950,21 @@ cv.addEventListener("mousemove", function (e) {
   const p = worldPos(e);
   mouseWorld = p;
   if (drag) { drag.cx = snap(p.x); drag.cy = snap(p.y); }
+  else if (resize) {
+    const mx = snap(p.x), my = snap(p.y);
+    const r = resize.ref;
+    if (resize.kind === "hazard") {
+      const w = Math.max(48, snap(Math.abs(mx - resize.ax)));
+      r.w = w;
+      r.x = mx >= resize.ax ? resize.ax + w / 2 : resize.ax - w / 2;
+    } else {
+      const w = Math.max(32, snap(Math.abs(mx - resize.ax)));
+      const h = Math.max(16, snap(Math.abs(my - resize.ay)));
+      r.w = w; r.h = h;
+      r.x = resize.ax + (mx >= resize.ax ? w / 2 : -w / 2);
+      r.y = resize.ay + (my >= resize.ay ? h / 2 : -h / 2);
+    }
+  }
   else if (moveDrag) {
     if (moveDrag.kind === "spawn") { state.spawn.x = snap(p.x - moveDrag.ox); state.spawn.y = snap(p.y - moveDrag.oy); }
     else { moveDrag.ref.x = snap(p.x - moveDrag.ox); moveDrag.ref.y = snap(p.y - moveDrag.oy); }
@@ -888,6 +975,7 @@ cv.addEventListener("mousemove", function (e) {
 });
 window.addEventListener("mouseup", function () {
   if (drag) commitRect();
+  if (resize) { resize = null; saveLS(); refreshUI(); }
   if (moveDrag) { moveDrag = null; saveLS(); refreshUI(); }
 });
 cv.addEventListener("contextmenu", function (e) {
@@ -918,7 +1006,7 @@ function buildLegend() {
     ["#7da87a", "Plataforma raiz (root) — bosque"],
     ["#79c8e8", "Plataforma cristal (crystal) — minas"],
     ["#8b93b8", "Parede (wall) — bloco sólido"],
-    ["#ffcd75", "Moeda (recompensa)"],
+    ["#7883a0", "Parede quebradiça — desmorona em N golpes"],
     ["#8a5f3c", "Baú (persiste aberto no save)"],
     ["#b13e53", "Grunt (inimigo básico, parrável)"],
     ["#8f2f43", "Sentinela (golpe carregado SEM parry)"],
@@ -982,6 +1070,7 @@ function init() {
     const t = document.getElementById("pasteText").value.trim();
     if (t) loadImportedText(t);
   };
+  window.addEventListener("beforeunload", saveLS);
   setTool("select");
   draw();
   refreshUI();

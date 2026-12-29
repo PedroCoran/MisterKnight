@@ -14,7 +14,7 @@ const WORLD_MAP_SCENE := preload("res://scenes/ui/world_map.tscn")
 const PLATFORM_TEXTURE := preload("res://assets/tilesets/platform.png")
 const RUIN_ATLAS := preload("res://assets/sprites/environment/ruins/gothic_ruins_atlas.png")
 const RUINS_DIR := "res://assets/sprites/environment/ruins/"
-const COIN_SCRIPT := preload("res://scripts/coin.gd")
+const BREAKABLE_WALL_SCRIPT := preload("res://scripts/breakable_wall.gd")
 const CHEST_SCRIPT := preload("res://scripts/chest.gd")
 const FX_PARTICLES_SCRIPT := preload("res://scripts/fx_particles.gd")
 const ROOM_CHALLENGE_SCRIPT := preload("res://scripts/room_challenge.gd")
@@ -939,20 +939,19 @@ func _build_encounters() -> void:
 
 	if kind_type == "checkpoint":
 		_build_checkpoint_altar()
-		_build_chest_and_coins()
-		if str(_info.get("id", "")) == "HUB-01":
-			_build_hub_tutorial()
+		_build_chest()
 	elif kind_type == "boss":
 		_build_boss_encounter()
 	elif kind_type == "gate":
 		_build_gate_encounter()
 	elif kind_type == "secret":
-		_build_chest_and_coins()
+		_build_chest()
 	elif _info.has_enemy and _info.enemy:
 		_build_enemy_encounter(_info.enemy)
 
 
-## Inimigos, moedas e props definidos em data/crafted_rooms.json.
+## Inimigos, quebráveis, baús e props definidos em data/crafted_rooms.json.
+## Moedas NÃO são posicionáveis: o jogo só coleta moedas de inimigos mortos e baús.
 func _build_crafted_content(crafted: Dictionary) -> void:
 	for entry in crafted.get("enemies", []):
 		var scene := _load_encounter_scene("res://scenes/enemies/%s.tscn" % str(entry[0]))
@@ -961,11 +960,12 @@ func _build_crafted_content(crafted: Dictionary) -> void:
 			continue
 		enemy.position = Vector2(float(entry[1]), float(entry[2]))
 		add_child(enemy)
-	for entry in crafted.get("coins", []):
-		var coin := COIN_SCRIPT.new()
-		coin.position = Vector2(float(entry[0]), float(entry[1]))
-		coin.scale = Vector2.ONE * 0.4
-		geometry.add_child(coin)
+	for entry in crafted.get("breakables", []):
+		var wall := BREAKABLE_WALL_SCRIPT.new()
+		wall.wall_size = Vector2(float(entry[2]), float(entry[3]))
+		wall.hits = int(entry[4]) if entry.size() > 4 else 3
+		wall.position = Vector2(float(entry[0]), float(entry[1]))
+		geometry.add_child(wall)
 	for entry in crafted.get("chests", []):
 		var chest_pos := Vector2(float(entry[0]), float(entry[1]))
 		if GameManager.is_chest_opened(WorldState.current_room, chest_pos):
@@ -1008,8 +1008,9 @@ func _build_checkpoint_altar() -> void:
 	geometry.add_child(altar_area)
 
 
-## Baú gótico com moedas ao redor (recompensa visual em salas de checkpoint/secret).
-func _build_chest_and_coins() -> void:
+## Baú gótico (recompensa em salas de checkpoint/secret).
+## Moedas SÓ vêm de baús e de inimigos mortos — nunca soltas no chão.
+func _build_chest() -> void:
 	var chest_pos := Vector2(200.0, FLOOR_Y - 70.0)
 	if GameManager.is_chest_opened(WorldState.current_room, chest_pos):
 		return
@@ -1019,56 +1020,6 @@ func _build_chest_and_coins() -> void:
 	chest.scale = Vector2(0.6, 0.6)
 	chest.chest_id = GameManager.chest_id(WorldState.current_room, chest_pos)
 	geometry.add_child(chest)
-
-	# Moedas flutuantes acima do baú (decoração + colecionáveis).
-	var coin_y := FLOOR_Y - 180.0
-	for i in 5:
-		var coin := COIN_SCRIPT.new()
-		coin.position = Vector2(120.0 + i * 40.0, coin_y + sin(i) * 20.0)
-		coin.scale = Vector2.ONE * 0.4
-		geometry.add_child(coin)
-
-
-## Tutorial curto da primeira fase (HUB-01): ataque, parry e travessia.
-## Reaproveita o Dummy (ataque telegrafado, parrilável) e as plataformas.
-## As estações ficam fora das zonas de colisão das portas (esquerda/direita).
-func _build_hub_tutorial() -> void:
-	_spawn_training_dummy(Vector2(880, FLOOR_Y))
-	_add_tutorial_sign(Vector2(880, 742), "1. ATAQUE", "Golpeie o boneco de treino")
-	_spawn_training_dummy(Vector2(1350, FLOOR_Y))
-	_add_tutorial_sign(Vector2(1350, 742), "2. PARRY", "Segure PARRY quando ele piscar")
-	# Travessia: duas plataformas e trilha de moedas à direita.
-	_add_platform_body(1500, 880, 200)
-	_add_platform_body(1660, 770, 160)
-	_add_tutorial_sign(Vector2(1560, 615), "3. TRAVERSIA", "Pule e use DASH ate as moedas")
-	for coin_pos in [Vector2(1470, 795), Vector2(1600, 715), Vector2(1700, 685)]:
-		var coin := COIN_SCRIPT.new()
-		coin.position = coin_pos
-		coin.scale = Vector2.ONE * 0.4
-		geometry.add_child(coin)
-
-
-func _spawn_training_dummy(pos: Vector2) -> void:
-	var dummy: Node2D = DUMMY_SCENE.instantiate() as Node2D
-	if dummy == null:
-		return
-	dummy.position = pos
-	add_child(dummy)
-
-
-func _add_tutorial_sign(pos: Vector2, title: String, subtitle: String) -> void:
-	var sign_label := Label.new()
-	sign_label.text = "%s\n%s" % [title, subtitle]
-	sign_label.position = pos - Vector2(150, 0)
-	sign_label.size = Vector2(300, 90)
-	sign_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	sign_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	sign_label.add_theme_font_size_override("font_size", 22)
-	sign_label.add_theme_color_override("font_color", Color("f7d27c"))
-	sign_label.add_theme_color_override("font_outline_color", Color("1a1c2c"))
-	sign_label.add_theme_constant_override("outline_size", 8)
-	sign_label.z_index = 2
-	decor.add_child(sign_label)
 
 
 func _build_enemy_encounter(enemy_id: String) -> void:

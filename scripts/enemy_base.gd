@@ -14,12 +14,15 @@ signal parried(perfect: bool)
 const DEFAULT_MAX_HEALTH := 4.0
 const DEFAULT_STAGGER_TIME := 1.2
 const FX_PARTICLES := preload("res://scripts/fx_particles.gd")
+const COIN_SCRIPT := preload("res://scripts/coin.gd")
 
 var health := DEFAULT_MAX_HEALTH
 var alive := true
 var _staggered := false
 var _stagger_timer := 0.0
 var _flash_accum := 0.0
+## Moedas derrubadas na morte (o jogo só coleta moedas de inimigos mortos e baús).
+@export var coin_drop := 2
 
 @onready var hurtbox: Area2D
 @onready var hitbox: Area2D
@@ -83,7 +86,22 @@ func _apply_damage(amount: float) -> void:
 		for hud in huds:
 			if hud.has_method("add_enemy_killed"):
 				hud.add_enemy_killed()
+		_spawn_coin_drops()
 		died.emit()
+
+
+## Derruba moedas em arco ao redor do ponto de morte (coleta por contato).
+func _spawn_coin_drops() -> void:
+	if coin_drop <= 0:
+		return
+	var parent := get_parent()
+	if parent == null:
+		return
+	for i in coin_drop:
+		var coin := COIN_SCRIPT.new()
+		var spread := float(i) - float(coin_drop - 1) * 0.5
+		coin.position = global_position + Vector2(spread * 36.0, -24.0 - absf(spread) * 10.0)
+		parent.add_child(coin)
 
 
 ## Chamado pelo player quando o golpe é parryado.
