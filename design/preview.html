@@ -352,7 +352,7 @@ function renderNotes(id){
     "<h2>"+R.name+" — notas de design</h2><ul>"+R.notes.map(n=>"<li>"+n+"</li>").join("")+"</ul>";
   let rows = "<tr><th>Lado</th><th>Y</th><th>Destino</th><th>Tipo</th><th>Obs.</th></tr>";
   for(const d of R.doors){
-    rows += "<tr><td>"+d.side+"</td><td>"+(d.side==="up"?("x"+(d.cx||740))):d.cy+"</td><td>"+d.dest+" — "+d.name+"</td><td>"+d.kind+"</td><td>"+(d.note||"")+"</td></tr>";
+    rows += "<tr><td>"+d.side+"</td><td>"+(d.side==="up"?("x"+(d.cx||740)):d.cy)+"</td><td>"+d.dest+" — "+d.name+"</td><td>"+d.kind+"</td><td>"+(d.note||"")+"</td></tr>";
   }
   document.getElementById("doors").innerHTML = "<h2>Portas (colisão 90×240, posicionadas pelo mapa)</h2><table>"+rows+"</table>";
 }
