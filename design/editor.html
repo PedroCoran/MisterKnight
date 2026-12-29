@@ -1,1092 +1,1346 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
-<meta charset="utf-8">
-<title>MisterKnight — Editor de salas</title>
-<style>
-  :root { color-scheme: dark; }
-  * { box-sizing: border-box; }
-  body { background:#14162a; color:#e8e6f0; font-family:"Segoe UI",system-ui,sans-serif; margin:0; }
-  header { display:flex; gap:10px; align-items:center; padding:10px 14px; background:#1b1e36; border-bottom:1px solid #3a3f63; flex-wrap:wrap; }
-  header h1 { font-size:16px; margin:0 10px 0 0; color:#f7d27c; white-space:nowrap; }
-  select, input, textarea, button { background:#232642; color:#e8e6f0; border:1px solid #3a3f63; border-radius:7px; padding:6px 10px; font-size:13px; font-family:inherit; }
-  button { cursor:pointer; }
-  button:hover { border-color:#f7d27c; }
-  button.toggled { background:#3a3f63; border-color:#f7d27c; }
-  #objective { flex:1; min-width:220px; }
-  .layout { display:flex; gap:0; height:calc(100vh - 53px); }
-  .palette { width:172px; background:#1b1e36; border-right:1px solid #3a3f63; padding:10px; overflow-y:auto; flex-shrink:0; }
-  .palette h3 { font-size:11px; text-transform:uppercase; color:#9aa0b8; margin:12px 0 5px; letter-spacing:.06em; }
-  .palette h3:first-child { margin-top:0; }
-  .tool { display:flex; width:100%; align-items:center; gap:8px; margin-bottom:4px; text-align:left; font-size:13px; padding:6px 8px; }
-  .tool.active { background:#f7d27c; color:#1a1c2c; border-color:#f7d27c; font-weight:600; }
-  .tool .key { margin-left:auto; font-size:10px; opacity:.6; border:1px solid currentColor; border-radius:4px; padding:0 4px; }
-  .stage { flex:1; display:flex; flex-direction:column; min-width:0; }
-  .canvaswrap { flex:1; padding:10px; overflow:auto; }
-  canvas { display:block; width:100%; max-width:1400px; margin:0 auto; border:1px solid #3a3f63; border-radius:8px; background:#101226; }
-  .status { display:flex; gap:16px; padding:5px 14px; background:#1b1e36; border-top:1px solid #3a3f63; font-size:12px; color:#9aa0b8; flex-wrap:wrap; }
-  .status .warn { color:#e8a87c; }
-  .side { width:280px; background:#1b1e36; border-left:1px solid #3a3f63; padding:12px; overflow-y:auto; flex-shrink:0; }
-  .side h2 { font-size:13px; color:#f7d27c; margin:14px 0 6px; text-transform:uppercase; letter-spacing:.05em; }
-  .side h2:first-child { margin-top:0; }
-  .legend-item { display:flex; align-items:center; gap:8px; font-size:12px; margin-bottom:5px; color:#c9cde0; }
-  .chip { width:16px; height:16px; border-radius:4px; flex-shrink:0; border:1px solid rgba(0,0,0,.4); }
-  .chip.round { border-radius:50%; }
-  .warnbox { background:#2a1c28; border:1px solid #6e3a4a; border-radius:8px; padding:8px 10px; font-size:12px; color:#f0b8c4; margin-bottom:6px; }
-  .okbox { background:#1c2a22; border:1px solid #3a6e4a; border-radius:8px; padding:8px 10px; font-size:12px; color:#b8e8c4; }
-  .proprow { display:flex; gap:6px; align-items:center; margin-bottom:6px; font-size:12px; color:#9aa0b8; }
-  .proprow input, .proprow select { width:74px; }
-  .hint { font-size:12px; color:#9aa0b8; line-height:1.5; }
-  #exportPanel { display:none; padding:10px 14px; background:#1b1e36; border-top:1px solid #3a3f63; }
-  #exportPanel.open { display:block; }
-  #exportPanel textarea { width:100%; height:110px; font-family:Consolas,monospace; font-size:12px; resize:vertical; }
-  #exportPanel .row { display:flex; gap:8px; margin-top:6px; flex-wrap:wrap; align-items:center; }
-  #toast { position:fixed; right:16px; bottom:16px; background:#f7d27c; color:#1a1c2c; padding:10px 16px; border-radius:8px; font-size:13px; font-weight:600; opacity:0; transition:opacity .25s; pointer-events:none; z-index:50; }
-  #toast.show { opacity:1; }
-  .metrics { font-size:11.5px; color:#9aa0b8; line-height:1.6; }
-</style>
+  <meta charset="utf-8">
+  <title>MisterKnight — Editor de salas</title>
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #14162a;
+      color: #e8e6f0;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      margin: 0;
+    }
+
+    header {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      padding: 10px 14px;
+      background: #1b1e36;
+      border-bottom: 1px solid #3a3f63;
+      flex-wrap: wrap;
+    }
+
+    header h1 {
+      font-size: 16px;
+      margin: 0 10px 0 0;
+      color: #f7d27c;
+      white-space: nowrap;
+    }
+
+    select,
+    input,
+    textarea,
+    button {
+      background: #232642;
+      color: #e8e6f0;
+      border: 1px solid #3a3f63;
+      border-radius: 7px;
+      padding: 6px 10px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    button:hover {
+      border-color: #f7d27c;
+    }
+
+    button.toggled {
+      background: #3a3f63;
+      border-color: #f7d27c;
+    }
+
+    #objective {
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .layout {
+      display: flex;
+      gap: 0;
+      height: calc(100vh - 53px);
+    }
+
+    .palette {
+      width: 172px;
+      background: #1b1e36;
+      border-right: 1px solid #3a3f63;
+      padding: 10px;
+      overflow-y: auto;
+      flex-shrink: 0;
+    }
+
+    .palette h3 {
+      font-size: 11px;
+      text-transform: uppercase;
+      color: #9aa0b8;
+      margin: 12px 0 5px;
+      letter-spacing: .06em;
+    }
+
+    .palette h3:first-child {
+      margin-top: 0;
+    }
+
+    .tool {
+      display: flex;
+      width: 100%;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+      text-align: left;
+      font-size: 13px;
+      padding: 6px 8px;
+    }
+
+    .tool.active {
+      background: #f7d27c;
+      color: #1a1c2c;
+      border-color: #f7d27c;
+      font-weight: 600;
+    }
+
+    .tool .key {
+      margin-left: auto;
+      font-size: 10px;
+      opacity: .6;
+      border: 1px solid currentColor;
+      border-radius: 4px;
+      padding: 0 4px;
+    }
+
+    .stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .canvaswrap {
+      flex: 1;
+      padding: 10px;
+      overflow: auto;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      max-width: 1400px;
+      margin: 0 auto;
+      border: 1px solid #3a3f63;
+      border-radius: 8px;
+      background: #101226;
+    }
+
+    .status {
+      display: flex;
+      gap: 16px;
+      padding: 5px 14px;
+      background: #1b1e36;
+      border-top: 1px solid #3a3f63;
+      font-size: 12px;
+      color: #9aa0b8;
+      flex-wrap: wrap;
+    }
+
+    .status .warn {
+      color: #e8a87c;
+    }
+
+    .side {
+      width: 280px;
+      background: #1b1e36;
+      border-left: 1px solid #3a3f63;
+      padding: 12px;
+      overflow-y: auto;
+      flex-shrink: 0;
+    }
+
+    .side h2 {
+      font-size: 13px;
+      color: #f7d27c;
+      margin: 14px 0 6px;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+    }
+
+    .side h2:first-child {
+      margin-top: 0;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      margin-bottom: 5px;
+      color: #c9cde0;
+    }
+
+    .chip {
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+      flex-shrink: 0;
+      border: 1px solid rgba(0, 0, 0, .4);
+    }
+
+    .chip.round {
+      border-radius: 50%;
+    }
+
+    .warnbox {
+      background: #2a1c28;
+      border: 1px solid #6e3a4a;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12px;
+      color: #f0b8c4;
+      margin-bottom: 6px;
+    }
+
+    .okbox {
+      background: #1c2a22;
+      border: 1px solid #3a6e4a;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12px;
+      color: #b8e8c4;
+    }
+
+    .proprow {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 12px;
+      color: #9aa0b8;
+    }
+
+    .proprow input,
+    .proprow select {
+      width: 74px;
+    }
+
+    .hint {
+      font-size: 12px;
+      color: #9aa0b8;
+      line-height: 1.5;
+    }
+
+    #exportPanel {
+      display: none;
+      padding: 10px 14px;
+      background: #1b1e36;
+      border-top: 1px solid #3a3f63;
+    }
+
+    #exportPanel.open {
+      display: block;
+    }
+
+    #exportPanel textarea {
+      width: 100%;
+      height: 110px;
+      font-family: Consolas, monospace;
+      font-size: 12px;
+      resize: vertical;
+    }
+
+    #exportPanel .row {
+      display: flex;
+      gap: 8px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    #toast {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      background: #f7d27c;
+      color: #1a1c2c;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      transition: opacity .25s;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    #toast.show {
+      opacity: 1;
+    }
+
+    .metrics {
+      font-size: 11.5px;
+      color: #9aa0b8;
+      line-height: 1.6;
+    }
+  </style>
 </head>
+
 <body>
-<header>
-  <h1>MisterKnight — Editor de salas</h1>
-  <label>Sala: <select id="roomSelect"></select></label>
-  <input id="objective" placeholder="Texto de objetivo da sala (opcional)">
-  <button id="btnUndo" title="Ctrl+Z">↩ Undo</button>
-  <button id="btnRedo" title="Ctrl+Y">↪ Redo</button>
-  <button id="btnGrid" class="toggled" title="Grade">Grade</button>
-  <button id="btnSnap" class="toggled" title="Snap 16px">Snap</button>
-  <button id="btnWindows" class="toggled" title="Janelas seguras das portas">Janelas</button>
-  <button id="btnImport">Importar…</button>
-  <button id="btnExport">Exportar ▾</button>
-  <button id="btnClear">Limpar sala</button>
-  <input type="file" id="fileInput" accept=".json,.txt" style="display:none">
-</header>
+  <header>
+    <h1>MisterKnight — Editor de salas</h1>
+    <label>Sala: <select id="roomSelect"></select></label>
+    <input id="objective" placeholder="Texto de objetivo da sala (opcional)">
+    <button id="btnUndo" title="Ctrl+Z">↩ Undo</button>
+    <button id="btnRedo" title="Ctrl+Y">↪ Redo</button>
+    <button id="btnGrid" class="toggled" title="Grade">Grade</button>
+    <button id="btnSnap" class="toggled" title="Snap 16px">Snap</button>
+    <button id="btnWindows" class="toggled" title="Janelas seguras das portas">Janelas</button>
+    <button id="btnImport">Importar…</button>
+    <button id="btnExport">Exportar ▾</button>
+    <button id="btnClear">Limpar sala</button>
+    <input type="file" id="fileInput" accept=".json,.txt" style="display:none">
+  </header>
 
-<div class="layout">
-  <div class="palette" id="palette"></div>
+  <div class="layout">
+    <div class="palette" id="palette"></div>
 
-  <div class="stage">
-    <div class="canvaswrap"><canvas id="view" width="1920" height="1080"></canvas></div>
-    <div class="status" id="status"></div>
-    <div id="exportPanel">
-      <div class="hint"><b>Exportação</b> — copie este JSON e cole no chat para a IA integrar no jogo
-        (<code>data/crafted_rooms.json</code>), ou baixe o arquivo. Formato idêntico ao schema do jogo.</div>
-      <textarea id="exportText" readonly spellcheck="false"></textarea>
-      <div class="row">
-        <button id="btnCopy">Copiar JSON</button>
-        <button id="btnDownload">Baixar .json</button>
-        <span style="margin-left:12px">Importar de texto:</span>
-        <textarea id="pasteText" style="width:340px;height:34px" placeholder="cole o JSON aqui…"></textarea>
-        <button id="btnImportText">Importar texto</button>
+    <div class="stage">
+      <div class="canvaswrap"><canvas id="view" width="1920" height="1080"></canvas></div>
+      <div class="status" id="status"></div>
+      <div id="exportPanel">
+        <div class="hint"><b>Exportação</b> — copie este JSON e cole no chat para a IA integrar no jogo
+          (<code>data/crafted_rooms.json</code>), ou baixe o arquivo. Formato idêntico ao schema do jogo.</div>
+        <textarea id="exportText" readonly spellcheck="false"></textarea>
+        <div class="row">
+          <button id="btnCopy">Copiar JSON</button>
+          <button id="btnDownload">Baixar .json</button>
+          <span style="margin-left:12px">Importar de texto:</span>
+          <textarea id="pasteText" style="width:340px;height:34px" placeholder="cole o JSON aqui…"></textarea>
+          <button id="btnImportText">Importar texto</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="side">
+      <h2>Propriedades</h2>
+      <div id="propsPanel">
+        <div class="hint">Selecione um elemento com a ferramenta de seleção (V), ou escolha uma ferramenta de construção
+          à esquerda.</div>
+      </div>
+      <h2>Avisos</h2>
+      <div id="warnings"></div>
+      <h2>Legenda</h2>
+      <div id="legendBox"></div>
+      <h2>Métricas de pulo</h2>
+      <div class="metrics">
+        Degrau confortável ≤ <b>160px</b> · máximo <b>200px</b><br>
+        Vale confortável ≤ <b>320px</b> · máximo <b>460px</b><br>
+        Plataforma de pouso ≥ <b>140px</b> de largura<br>
+        Grade: linha fina = 64px · grossa = 256px (tile)<br>
+        Piso: y = <b>1008</b> · sala 1920×1080 (1 tela)
       </div>
     </div>
   </div>
 
-  <div class="side">
-    <h2>Propriedades</h2>
-    <div id="propsPanel"><div class="hint">Selecione um elemento com a ferramenta de seleção (V), ou escolha uma ferramenta de construção à esquerda.</div></div>
-    <h2>Avisos</h2>
-    <div id="warnings"></div>
-    <h2>Legenda</h2>
-    <div id="legendBox"></div>
-    <h2>Métricas de pulo</h2>
-    <div class="metrics">
-      Degrau confortável ≤ <b>160px</b> · máximo <b>200px</b><br>
-      Vale confortável ≤ <b>320px</b> · máximo <b>460px</b><br>
-      Plataforma de pouso ≥ <b>140px</b> de largura<br>
-      Grade: linha fina = 64px · grossa = 256px (tile)<br>
-      Piso: y = <b>1008</b> · sala 1920×1080 (1 tela)
-    </div>
-  </div>
-</div>
+  <div id="toast"></div>
 
-<div id="toast"></div>
+  <script>
+    "use strict";
+    const MAPDATA = { "rooms": { "HUB-01": { "n": "Refúgio da Lanterna", "z": "Refúgio", "x": 760, "y": 505 }, "HUB-02": { "n": "Pátio das Duas Trilhas", "z": "Refúgio", "x": 625, "y": 445 }, "HUB-03": { "n": "Jardim das Lâmpadas", "z": "Refúgio", "x": 490, "y": 380 }, "HUB-04": { "n": "Cripta dos Fundadores", "z": "Refúgio", "x": 360, "y": 320 }, "HUB-05": { "n": "Escadaria do Eco", "z": "Refúgio", "x": 700, "y": 330 }, "B-06": { "n": "Trilha das Raízes", "z": "Bosque dos Sinos", "x": 185, "y": 220 }, "B-07": { "n": "Clareira dos Sinos", "z": "Bosque dos Sinos", "x": 365, "y": 175 }, "B-08": { "n": "Passarela Suspensa", "z": "Bosque dos Sinos", "x": 495, "y": 275 }, "B-09": { "n": "Campanário Oco", "z": "Bosque dos Sinos", "x": 315, "y": 315 }, "B-10": { "n": "Ninho das Lanternas", "z": "Bosque dos Sinos", "x": 105, "y": 330 }, "B-11": { "n": "Raiz do Retorno", "z": "Bosque dos Sinos", "x": 510, "y": 360 }, "B-12": { "n": "Bosque Sombrio", "z": "Bosque dos Sinos", "x": 255, "y": 145 }, "B-13": { "n": "Ponte dos Sinos", "z": "Bosque dos Sinos", "x": 410, "y": 210 }, "M-14": { "n": "Galeria de Quartzo", "z": "Minas de Vidro", "x": 160, "y": 555 }, "M-15": { "n": "Câmara dos Contrapesos", "z": "Minas de Vidro", "x": 345, "y": 520 }, "M-16": { "n": "Poço das Lâminas", "z": "Minas de Vidro", "x": 430, "y": 650 }, "M-17": { "n": "Câmara do Carrasco", "z": "Minas de Vidro", "x": 235, "y": 710 }, "M-18": { "n": "Veio Opalino", "z": "Minas de Vidro", "x": 85, "y": 690 }, "M-19": { "n": "Elevador Quebrado", "z": "Minas de Vidro", "x": 465, "y": 460 }, "M-20": { "n": "Catedral de Cristal", "z": "Minas de Vidro", "x": 520, "y": 590 }, "M-21": { "n": "Galeria dos Espelhos", "z": "Minas de Vidro", "x": 280, "y": 480 }, "F-22": { "n": "Galeria dos Foles", "z": "Forja Soterrada", "x": 570, "y": 810 }, "F-23": { "n": "Forno dos Três Foles", "z": "Forja Soterrada", "x": 755, "y": 785 }, "F-24": { "n": "Crisol do Mestre", "z": "Forja Soterrada", "x": 420, "y": 895 }, "F-25": { "n": "Câmara do Metal Frio", "z": "Forja Soterrada", "x": 700, "y": 965 }, "F-26": { "n": "Plataforma da Chaminé", "z": "Forja Soterrada", "x": 900, "y": 945 }, "F-27": { "n": "Fornalha do Abismo", "z": "Forja Soterrada", "x": 640, "y": 850 }, "F-28": { "n": "Galeria das Engrenagens", "z": "Forja Soterrada", "x": 800, "y": 730 }, "C-29": { "n": "Aqueduto Invertido", "z": "Cidadela Afogada", "x": 1060, "y": 500 }, "C-30": { "n": "Cisterna das Quatro Comportas", "z": "Cidadela Afogada", "x": 1245, "y": 485 }, "C-31": { "n": "Salão da Maré", "z": "Cidadela Afogada", "x": 1160, "y": 685 }, "C-32": { "n": "Sacristia Submersa", "z": "Cidadela Afogada", "x": 1395, "y": 425 }, "C-33": { "n": "Ponte da Vigília", "z": "Cidadela Afogada", "x": 1390, "y": 635 }, "C-34": { "n": "Salão dos Corais", "z": "Cidadela Afogada", "x": 1130, "y": 560 }, "C-35": { "n": "Galeria das Marés", "z": "Cidadela Afogada", "x": 1300, "y": 450 }, "A-36": { "n": "Galeria dos Retratos", "z": "Arquivo das Máscaras", "x": 1030, "y": 870 }, "A-37": { "n": "Corredor das Sombras", "z": "Arquivo das Máscaras", "x": 1220, "y": 865 }, "A-38": { "n": "Galeria dos Ecos", "z": "Arquivo das Máscaras", "x": 1380, "y": 940 }, "A-39": { "n": "Tribunal das Máscaras", "z": "Arquivo das Máscaras", "x": 1190, "y": 1015 }, "A-40": { "n": "Depósito de Máscaras Vazias", "z": "Arquivo das Máscaras", "x": 995, "y": 1000 }, "A-41": { "n": "Arquivo de Registro", "z": "Arquivo das Máscaras", "x": 1075, "y": 770 }, "A-42": { "n": "Salão dos Espelhos Quebrados", "z": "Arquivo das Máscaras", "x": 1150, "y": 900 }, "A-43": { "n": "Galeria dos Silêncios", "z": "Arquivo das Máscaras", "x": 1280, "y": 830 }, "O-44": { "n": "Ponte do Zênite", "z": "Observatório Partido", "x": 1035, "y": 205 }, "O-45": { "n": "Planetário dos Sete Selos", "z": "Observatório Partido", "x": 1230, "y": 170 }, "O-46": { "n": "Sala do Meridiano", "z": "Observatório Partido", "x": 1380, "y": 300 }, "O-47": { "n": "Cúpula do Regente", "z": "Observatório Partido", "x": 1210, "y": 95 }, "O-48": { "n": "Mirante das Constelações", "z": "Observatório Partido", "x": 1430, "y": 175 }, "O-49": { "n": "Pêndulo Parado", "z": "Observatório Partido", "x": 965, "y": 300 }, "O-50": { "n": "Galeria dos Astros", "z": "Observatório Partido", "x": 1120, "y": 240 }, "O-51": { "n": "Torre do Eclipse Parcial", "z": "Observatório Partido", "x": 1300, "y": 120 }, "S-52": { "n": "Portal do Eclipse", "z": "Santuário do Eclipse", "x": 755, "y": 970 }, "S-53": { "n": "Câmara do Véu", "z": "Santuário do Eclipse", "x": 770, "y": 1035 }, "S-54": { "n": "Altar do Último Retorno", "z": "Santuário do Eclipse", "x": 625, "y": 1030 }, "S-55": { "n": "Salão das Sombras", "z": "Santuário do Eclipse", "x": 690, "y": 990 }, "S-56": { "n": "Catedral do Vazio", "z": "Santuário do Eclipse", "x": 560, "y": 1060 }, "C-57": { "n": "Salão dos Refletos", "z": "Catedral dos Espelhos", "x": 1520, "y": 500 }, "C-58": { "n": "Câmara da Simetria", "z": "Catedral dos Espelhos", "x": 1650, "y": 480 }, "C-59": { "n": "Espelho do Ego", "z": "Catedral dos Espelhos", "x": 1580, "y": 420 }, "C-60": { "n": "Quarto dos Espelhos", "z": "Catedral dos Espelhos", "x": 1720, "y": 460 }, "C-61": { "n": "Altar da Reflexão", "z": "Catedral dos Espelhos", "x": 1490, "y": 540 }, "C-62": { "n": "Galeria das Ilusões", "z": "Catedral dos Espelhos", "x": 1600, "y": 460 }, "J-63": { "n": "Terraço das Flores", "z": "Jardim das Espiras", "x": 140, "y": 180 }, "J-64": { "n": "Jardim Vertical", "z": "Jardim das Espiras", "x": 320, "y": 150 }, "J-65": { "n": "Guardião das Espiras", "z": "Jardim das Espiras", "x": 250, "y": 220 }, "J-66": { "n": "Estufa Secreta", "z": "Jardim das Espiras", "x": 60, "y": 200 }, "J-67": { "n": "Mirante do Jardim", "z": "Jardim das Espiras", "x": 380, "y": 110 }, "J-68": { "n": "Salão do Néctar", "z": "Jardim das Espiras", "x": 300, "y": 90 }, "J-69": { "n": "Torre das Flores", "z": "Jardim das Espiras", "x": 220, "y": 60 }, "N-70": { "n": "Salão dos Engrenagens", "z": "Necrópole dos Relógios", "x": 1520, "y": 820 }, "N-71": { "n": "Câmara do Relógio", "z": "Necrópole dos Relógios", "x": 1650, "y": 790 }, "N-72": { "n": "O Reloeiro Eterno", "z": "Necrópole dos Relógios", "x": 1580, "y": 730 }, "N-73": { "n": "Oficina do Tempo", "z": "Necrópole dos Relógios", "x": 1720, "y": 770 }, "N-74": { "n": "Altar do Segundo", "z": "Necrópole dos Relógios", "x": 1490, "y": 850 }, "N-75": { "n": "Galeria dos Ponteiros", "z": "Necrópole dos Relógios", "x": 1600, "y": 750 }, "N-76": { "n": "Salão do Relógio do Juízo", "z": "Necrópole dos Relógios", "x": 1500, "y": 700 }, "A-77": { "n": "Portal do Vazio", "z": "Abismo dos Sussurros", "x": 755, "y": 1100 }, "A-78": { "n": "Câmara dos Sussurros", "z": "Abismo dos Sussurros", "x": 770, "y": 1140 }, "A-79": { "n": "O Abismo Falante", "z": "Abismo dos Sussurros", "x": 800, "y": 1080 }, "A-80": { "n": "Templo do Silêncio", "z": "Abismo dos Sussurros", "x": 650, "y": 1160 }, "A-81": { "n": "Beira do Abismo", "z": "Abismo dos Sussurros", "x": 625, "y": 1100 }, "A-82": { "n": "Salão do Vazio", "z": "Abismo dos Sussurros", "x": 700, "y": 1120 } }, "edges": [["HUB-01", "HUB-02", "open"], ["HUB-02", "HUB-03", "open"], ["HUB-03", "HUB-04", "secret"], ["HUB-02", "HUB-05", "open"], ["HUB-02", "B-06", "open"], ["B-06", "B-07", "open"], ["B-07", "B-08", "open"], ["B-08", "B-09", "locked"], ["B-08", "B-11", "open"], ["B-07", "B-10", "secret"], ["B-11", "B-09", "open"], ["B-09", "HUB-01", "secondary"], ["B-06", "B-12", "open"], ["B-12", "B-13", "open"], ["B-13", "B-11", "open"], ["HUB-02", "M-14", "open"], ["M-14", "M-15", "open"], ["M-15", "M-16", "open"], ["M-16", "M-17", "open"], ["M-14", "M-19", "secondary"], ["M-15", "M-18", "secret"], ["M-17", "M-19", "secondary"], ["M-14", "M-20", "open"], ["M-20", "M-21", "open"], ["M-21", "M-19", "open"], ["M-17", "F-22", "locked"], ["F-22", "F-23", "open"], ["F-23", "F-24", "locked"], ["F-23", "F-25", "secret"], ["F-24", "F-26", "open"], ["F-22", "F-27", "open"], ["F-27", "F-28", "open"], ["F-28", "F-26", "open"], ["F-26", "C-29", "locked"], ["HUB-01", "C-29", "locked"], ["C-29", "C-30", "open"], ["C-30", "C-31", "locked"], ["C-30", "C-32", "secret"], ["C-31", "C-33", "open"], ["C-29", "C-34", "open"], ["C-34", "C-35", "open"], ["C-35", "C-33", "open"], ["C-33", "A-36", "locked"], ["A-36", "A-37", "open"], ["A-37", "A-38", "open"], ["A-38", "A-39", "locked"], ["A-36", "A-41", "secondary"], ["A-37", "A-40", "secret"], ["A-39", "A-41", "secondary"], ["A-36", "A-42", "open"], ["A-42", "A-43", "open"], ["A-43", "A-41", "open"], ["A-39", "O-44", "locked"], ["O-44", "O-45", "open"], ["O-45", "O-46", "open"], ["O-46", "O-47", "locked"], ["O-44", "O-49", "secondary"], ["O-45", "O-48", "secret"], ["O-44", "O-50", "open"], ["O-50", "O-51", "open"], ["O-51", "O-49", "open"], ["O-47", "S-52", "locked"], ["S-52", "S-54", "open"], ["S-54", "S-53", "open"], ["S-52", "S-55", "open"], ["S-55", "S-56", "open"], ["S-56", "S-54", "open"], ["A-41", "C-57", "locked"], ["C-57", "C-58", "open"], ["C-58", "C-59", "locked"], ["C-58", "C-60", "secret"], ["C-59", "C-61", "open"], ["C-57", "C-62", "open"], ["C-62", "C-61", "open"], ["C-61", "J-63", "locked"], ["J-63", "J-64", "open"], ["J-64", "J-65", "locked"], ["J-64", "J-66", "secret"], ["J-65", "J-67", "open"], ["J-63", "J-68", "open"], ["J-68", "J-69", "open"], ["J-69", "J-67", "open"], ["J-67", "N-70", "locked"], ["N-70", "N-71", "open"], ["N-71", "N-72", "locked"], ["N-71", "N-73", "secret"], ["N-72", "N-74", "open"], ["N-70", "N-75", "open"], ["N-75", "N-76", "open"], ["N-76", "N-74", "open"], ["N-74", "A-77", "locked"], ["A-77", "A-81", "open"], ["A-81", "A-78", "open"], ["A-78", "A-82", "open"], ["A-82", "A-79", "locked"], ["A-77", "A-80", "secret"]] };
+    const GAME_CRAFTED = {};
 
-<script>
-"use strict";
-const MAPDATA = {"rooms":{"HUB-01":{"n":"Refúgio da Lanterna","z":"Refúgio","x":760,"y":505},"HUB-02":{"n":"Pátio das Duas Trilhas","z":"Refúgio","x":625,"y":445},"HUB-03":{"n":"Jardim das Lâmpadas","z":"Refúgio","x":490,"y":380},"HUB-04":{"n":"Cripta dos Fundadores","z":"Refúgio","x":360,"y":320},"HUB-05":{"n":"Escadaria do Eco","z":"Refúgio","x":700,"y":330},"B-06":{"n":"Trilha das Raízes","z":"Bosque dos Sinos","x":185,"y":220},"B-07":{"n":"Clareira dos Sinos","z":"Bosque dos Sinos","x":365,"y":175},"B-08":{"n":"Passarela Suspensa","z":"Bosque dos Sinos","x":495,"y":275},"B-09":{"n":"Campanário Oco","z":"Bosque dos Sinos","x":315,"y":315},"B-10":{"n":"Ninho das Lanternas","z":"Bosque dos Sinos","x":105,"y":330},"B-11":{"n":"Raiz do Retorno","z":"Bosque dos Sinos","x":510,"y":360},"B-12":{"n":"Bosque Sombrio","z":"Bosque dos Sinos","x":255,"y":145},"B-13":{"n":"Ponte dos Sinos","z":"Bosque dos Sinos","x":410,"y":210},"M-14":{"n":"Galeria de Quartzo","z":"Minas de Vidro","x":160,"y":555},"M-15":{"n":"Câmara dos Contrapesos","z":"Minas de Vidro","x":345,"y":520},"M-16":{"n":"Poço das Lâminas","z":"Minas de Vidro","x":430,"y":650},"M-17":{"n":"Câmara do Carrasco","z":"Minas de Vidro","x":235,"y":710},"M-18":{"n":"Veio Opalino","z":"Minas de Vidro","x":85,"y":690},"M-19":{"n":"Elevador Quebrado","z":"Minas de Vidro","x":465,"y":460},"M-20":{"n":"Catedral de Cristal","z":"Minas de Vidro","x":520,"y":590},"M-21":{"n":"Galeria dos Espelhos","z":"Minas de Vidro","x":280,"y":480},"F-22":{"n":"Galeria dos Foles","z":"Forja Soterrada","x":570,"y":810},"F-23":{"n":"Forno dos Três Foles","z":"Forja Soterrada","x":755,"y":785},"F-24":{"n":"Crisol do Mestre","z":"Forja Soterrada","x":420,"y":895},"F-25":{"n":"Câmara do Metal Frio","z":"Forja Soterrada","x":700,"y":965},"F-26":{"n":"Plataforma da Chaminé","z":"Forja Soterrada","x":900,"y":945},"F-27":{"n":"Fornalha do Abismo","z":"Forja Soterrada","x":640,"y":850},"F-28":{"n":"Galeria das Engrenagens","z":"Forja Soterrada","x":800,"y":730},"C-29":{"n":"Aqueduto Invertido","z":"Cidadela Afogada","x":1060,"y":500},"C-30":{"n":"Cisterna das Quatro Comportas","z":"Cidadela Afogada","x":1245,"y":485},"C-31":{"n":"Salão da Maré","z":"Cidadela Afogada","x":1160,"y":685},"C-32":{"n":"Sacristia Submersa","z":"Cidadela Afogada","x":1395,"y":425},"C-33":{"n":"Ponte da Vigília","z":"Cidadela Afogada","x":1390,"y":635},"C-34":{"n":"Salão dos Corais","z":"Cidadela Afogada","x":1130,"y":560},"C-35":{"n":"Galeria das Marés","z":"Cidadela Afogada","x":1300,"y":450},"A-36":{"n":"Galeria dos Retratos","z":"Arquivo das Máscaras","x":1030,"y":870},"A-37":{"n":"Corredor das Sombras","z":"Arquivo das Máscaras","x":1220,"y":865},"A-38":{"n":"Galeria dos Ecos","z":"Arquivo das Máscaras","x":1380,"y":940},"A-39":{"n":"Tribunal das Máscaras","z":"Arquivo das Máscaras","x":1190,"y":1015},"A-40":{"n":"Depósito de Máscaras Vazias","z":"Arquivo das Máscaras","x":995,"y":1000},"A-41":{"n":"Arquivo de Registro","z":"Arquivo das Máscaras","x":1075,"y":770},"A-42":{"n":"Salão dos Espelhos Quebrados","z":"Arquivo das Máscaras","x":1150,"y":900},"A-43":{"n":"Galeria dos Silêncios","z":"Arquivo das Máscaras","x":1280,"y":830},"O-44":{"n":"Ponte do Zênite","z":"Observatório Partido","x":1035,"y":205},"O-45":{"n":"Planetário dos Sete Selos","z":"Observatório Partido","x":1230,"y":170},"O-46":{"n":"Sala do Meridiano","z":"Observatório Partido","x":1380,"y":300},"O-47":{"n":"Cúpula do Regente","z":"Observatório Partido","x":1210,"y":95},"O-48":{"n":"Mirante das Constelações","z":"Observatório Partido","x":1430,"y":175},"O-49":{"n":"Pêndulo Parado","z":"Observatório Partido","x":965,"y":300},"O-50":{"n":"Galeria dos Astros","z":"Observatório Partido","x":1120,"y":240},"O-51":{"n":"Torre do Eclipse Parcial","z":"Observatório Partido","x":1300,"y":120},"S-52":{"n":"Portal do Eclipse","z":"Santuário do Eclipse","x":755,"y":970},"S-53":{"n":"Câmara do Véu","z":"Santuário do Eclipse","x":770,"y":1035},"S-54":{"n":"Altar do Último Retorno","z":"Santuário do Eclipse","x":625,"y":1030},"S-55":{"n":"Salão das Sombras","z":"Santuário do Eclipse","x":690,"y":990},"S-56":{"n":"Catedral do Vazio","z":"Santuário do Eclipse","x":560,"y":1060},"C-57":{"n":"Salão dos Refletos","z":"Catedral dos Espelhos","x":1520,"y":500},"C-58":{"n":"Câmara da Simetria","z":"Catedral dos Espelhos","x":1650,"y":480},"C-59":{"n":"Espelho do Ego","z":"Catedral dos Espelhos","x":1580,"y":420},"C-60":{"n":"Quarto dos Espelhos","z":"Catedral dos Espelhos","x":1720,"y":460},"C-61":{"n":"Altar da Reflexão","z":"Catedral dos Espelhos","x":1490,"y":540},"C-62":{"n":"Galeria das Ilusões","z":"Catedral dos Espelhos","x":1600,"y":460},"J-63":{"n":"Terraço das Flores","z":"Jardim das Espiras","x":140,"y":180},"J-64":{"n":"Jardim Vertical","z":"Jardim das Espiras","x":320,"y":150},"J-65":{"n":"Guardião das Espiras","z":"Jardim das Espiras","x":250,"y":220},"J-66":{"n":"Estufa Secreta","z":"Jardim das Espiras","x":60,"y":200},"J-67":{"n":"Mirante do Jardim","z":"Jardim das Espiras","x":380,"y":110},"J-68":{"n":"Salão do Néctar","z":"Jardim das Espiras","x":300,"y":90},"J-69":{"n":"Torre das Flores","z":"Jardim das Espiras","x":220,"y":60},"N-70":{"n":"Salão dos Engrenagens","z":"Necrópole dos Relógios","x":1520,"y":820},"N-71":{"n":"Câmara do Relógio","z":"Necrópole dos Relógios","x":1650,"y":790},"N-72":{"n":"O Reloeiro Eterno","z":"Necrópole dos Relógios","x":1580,"y":730},"N-73":{"n":"Oficina do Tempo","z":"Necrópole dos Relógios","x":1720,"y":770},"N-74":{"n":"Altar do Segundo","z":"Necrópole dos Relógios","x":1490,"y":850},"N-75":{"n":"Galeria dos Ponteiros","z":"Necrópole dos Relógios","x":1600,"y":750},"N-76":{"n":"Salão do Relógio do Juízo","z":"Necrópole dos Relógios","x":1500,"y":700},"A-77":{"n":"Portal do Vazio","z":"Abismo dos Sussurros","x":755,"y":1100},"A-78":{"n":"Câmara dos Sussurros","z":"Abismo dos Sussurros","x":770,"y":1140},"A-79":{"n":"O Abismo Falante","z":"Abismo dos Sussurros","x":800,"y":1080},"A-80":{"n":"Templo do Silêncio","z":"Abismo dos Sussurros","x":650,"y":1160},"A-81":{"n":"Beira do Abismo","z":"Abismo dos Sussurros","x":625,"y":1100},"A-82":{"n":"Salão do Vazio","z":"Abismo dos Sussurros","x":700,"y":1120}},"edges":[["HUB-01","HUB-02","open"],["HUB-02","HUB-03","open"],["HUB-03","HUB-04","secret"],["HUB-02","HUB-05","open"],["HUB-02","B-06","open"],["B-06","B-07","open"],["B-07","B-08","open"],["B-08","B-09","locked"],["B-08","B-11","open"],["B-07","B-10","secret"],["B-11","B-09","open"],["B-09","HUB-01","secondary"],["B-06","B-12","open"],["B-12","B-13","open"],["B-13","B-11","open"],["HUB-02","M-14","open"],["M-14","M-15","open"],["M-15","M-16","open"],["M-16","M-17","open"],["M-14","M-19","secondary"],["M-15","M-18","secret"],["M-17","M-19","secondary"],["M-14","M-20","open"],["M-20","M-21","open"],["M-21","M-19","open"],["M-17","F-22","locked"],["F-22","F-23","open"],["F-23","F-24","locked"],["F-23","F-25","secret"],["F-24","F-26","open"],["F-22","F-27","open"],["F-27","F-28","open"],["F-28","F-26","open"],["F-26","C-29","locked"],["HUB-01","C-29","locked"],["C-29","C-30","open"],["C-30","C-31","locked"],["C-30","C-32","secret"],["C-31","C-33","open"],["C-29","C-34","open"],["C-34","C-35","open"],["C-35","C-33","open"],["C-33","A-36","locked"],["A-36","A-37","open"],["A-37","A-38","open"],["A-38","A-39","locked"],["A-36","A-41","secondary"],["A-37","A-40","secret"],["A-39","A-41","secondary"],["A-36","A-42","open"],["A-42","A-43","open"],["A-43","A-41","open"],["A-39","O-44","locked"],["O-44","O-45","open"],["O-45","O-46","open"],["O-46","O-47","locked"],["O-44","O-49","secondary"],["O-45","O-48","secret"],["O-44","O-50","open"],["O-50","O-51","open"],["O-51","O-49","open"],["O-47","S-52","locked"],["S-52","S-54","open"],["S-54","S-53","open"],["S-52","S-55","open"],["S-55","S-56","open"],["S-56","S-54","open"],["A-41","C-57","locked"],["C-57","C-58","open"],["C-58","C-59","locked"],["C-58","C-60","secret"],["C-59","C-61","open"],["C-57","C-62","open"],["C-62","C-61","open"],["C-61","J-63","locked"],["J-63","J-64","open"],["J-64","J-65","locked"],["J-64","J-66","secret"],["J-65","J-67","open"],["J-63","J-68","open"],["J-68","J-69","open"],["J-69","J-67","open"],["J-67","N-70","locked"],["N-70","N-71","open"],["N-71","N-72","locked"],["N-71","N-73","secret"],["N-72","N-74","open"],["N-70","N-75","open"],["N-75","N-76","open"],["N-76","N-74","open"],["N-74","A-77","locked"],["A-77","A-81","open"],["A-81","A-78","open"],["A-78","A-82","open"],["A-82","A-79","locked"],["A-77","A-80","secret"]]};
-const GAME_CRAFTED = {};
+    const W = 1920, H = 1080, FLOOR = 1008;
+    const cv = document.getElementById("view");
+    const ctx = cv.getContext("2d");
 
-const W = 1920, H = 1080, FLOOR = 1008;
-const cv = document.getElementById("view");
-const ctx = cv.getContext("2d");
-
-// ---------------------------------------------------------------- estado
-function emptyState() {
-  return { objective:"", platforms:[], breakables:[], enemies:[], hazards:[], props:[], chests:[], spawn:{x:600,y:1008} };
-}
-let store = {};            // roomId -> state
-let roomId = "HUB-01";
-let state = emptyState();
-let doors = [];
-let tool = "select";
-let newPlatformStyle = "stone";
-let newPropScale = 1;
-let newChestCoins = 6;
-let newWallHits = 3;
-let gridOn = true, snapOn = true, windowsOn = true;
-let selected = null;       // {kind, ref}
-let hoverEl = null;
-let drag = null;           // criação de retângulo {sx,sy,cx,cy}
-let moveDrag = null;       // {kind, ref, ox, oy}
-let resize = null;         // redimensionar {kind, ref, handle, ax, ay}
-const undoStack = [], redoStack = [];
-const LS_KEY = "mk_editor_v2";
-
-function snap(v) { return snapOn ? Math.round(v / 16) * 16 : Math.round(v); }
-
-function pushUndo() {
-  undoStack.push(JSON.stringify(state));
-  if (undoStack.length > 60) undoStack.shift();
-  redoStack.length = 0;
-}
-function undo() {
-  if (!undoStack.length) return;
-  redoStack.push(JSON.stringify(state));
-  state = JSON.parse(undoStack.pop());
-  selected = null; saveLS(); draw(); refreshUI();
-}
-function redo() {
-  if (!redoStack.length) return;
-  undoStack.push(JSON.stringify(state));
-  state = JSON.parse(redoStack.pop());
-  selected = null; saveLS(); draw(); refreshUI();
-}
-
-function saveLS() {
-  store[roomId] = state;
-  try { localStorage.setItem(LS_KEY, JSON.stringify({ roomId: roomId, store: store })); } catch (e) {}
-}
-function loadLS() {
-  try {
-    const raw = localStorage.getItem(LS_KEY);
-    if (!raw) return;
-    const data = JSON.parse(raw);
-    store = data.store || {};
-    if (data.roomId && MAPDATA.rooms[data.roomId]) roomId = data.roomId;
-  } catch (e) {}
-}
-
-// ------------------------------------------------- conversão JSON do jogo
-function fromGame(c) {
-  const s = emptyState();
-  s.objective = c.objective || "";
-  (c.platforms || []).forEach(function (p) { s.platforms.push({ x:p[0], y:p[1], w:p[2], h:(p.length>3?p[3]:48), style:(p.length>4?p[4]:"stone") }); });
-  (c.breakables || []).forEach(function (p) { s.breakables.push({ x:p[0], y:p[1], w:p[2], h:p[3], hits:(p.length>4?p[4]:3) }); });
-  (c.enemies || []).forEach(function (p) { s.enemies.push({ kind:p[0], x:p[1], y:p[2] }); });
-  (c.hazards || []).forEach(function (p) { s.hazards.push({ x:p[0], y:p[1], w:(p.length>2?p[2]:180) }); });
-  (c.props || []).forEach(function (p) { s.props.push({ type:p[0], x:p[1], y:p[2], scale:(p.length>3?p[3]:1) }); });
-  (c.chests || []).forEach(function (p) { s.chests.push({ x:p[0], y:p[1], coins:(p.length>2?p[2]:6) }); });
-  if (c.spawn && c.spawn.length >= 2) s.spawn = { x:c.spawn[0], y:c.spawn[1] };
-  return s;
-}
-function toGame(s) {
-  const g = {};
-  if (s.objective) g.objective = s.objective;
-  if (s.platforms.length) g.platforms = s.platforms.map(function (p) { return [p.x, p.y, p.w, p.h, p.style]; });
-  if (s.breakables.length) g.breakables = s.breakables.map(function (b) { return [b.x, b.y, b.w, b.h, b.hits]; });
-  if (s.enemies.length) g.enemies = s.enemies.map(function (e) { return [e.kind, e.x, e.y]; });
-  if (s.hazards.length) g.hazards = s.hazards.map(function (h) { return [h.x, h.y, h.w]; });
-  if (s.props.length) g.props = s.props.map(function (p) { return [p.type, p.x, p.y, p.scale]; });
-  if (s.chests.length) g.chests = s.chests.map(function (c) { return [c.x, c.y, c.coins]; });
-  if (s.spawn.x !== 600 || s.spawn.y !== 1008) g.spawn = [s.spawn.x, s.spawn.y];
-  return g;
-}
-function exportText() {
-  const obj = {};
-  obj[roomId] = toGame(state);
-  return JSON.stringify(obj, null, "\t");
-}
-
-// ---------------------------------------------------------------- portas
-function computeDoors(id) {
-  const r = MAPDATA.rooms[id];
-  if (!r) return [];
-  const stack = { left:0, right:0, up:0, down:0 };
-  const out = [];
-  for (const e of MAPDATA.edges) {
-    let other = null, dest = null;
-    if (e[0] === id) { other = MAPDATA.rooms[e[1]]; dest = e[1]; }
-    else if (e[1] === id) { other = MAPDATA.rooms[e[0]]; dest = e[0]; }
-    if (!other) continue;
-    const dx = other.x - r.x, dy = other.y - r.y;
-    let side;
-    if (Math.abs(dx) >= Math.abs(dy)) side = dx > 0 ? "right" : "left";
-    else side = dy > 0 ? "down" : "up";
-    const index = stack[side]++;
-    let cx, cy;
-    if (side === "left") { cx = 70; cy = 848 - index * 220; }
-    else if (side === "right") { cx = 1850; cy = 848 - index * 220; }
-    else if (side === "up") { cx = 740 + index * 440; cy = 180; }
-    else { cx = 740 + index * 440; cy = 888; }
-    out.push({ side: side, kind: e[2], cx: cx, cy: cy, dest: dest, name: other.n || dest });
-  }
-  return out;
-}
-
-function feetWindow(d) { return [d.cy - 120, d.cy + 210]; }
-function subtractSegs(segs, c, d) {
-  const out = [];
-  for (const s of segs) {
-    const a = s[0], b = s[1];
-    if (d <= a || c >= b) { out.push([a, b]); continue; }
-    if (c > a) out.push([a, Math.min(c, b)]);
-    if (d < b) out.push([Math.max(d, a), b]);
-  }
-  return out.filter(function (s) { return s[1] - s[0] > 4; });
-}
-
-// ---------------------------------------------------------------- ferramentas
-const TOOLS = [
-  { g:"Ferramentas", id:"select",   label:"Selecionar / mover", key:"V" },
-  { g:"Ferramentas", id:"erase",    label:"Borracha",           key:"X" },
-  { g:"Construção",  id:"platform", label:"Plataforma",         key:"P" },
-  { g:"Construção",  id:"wall",     label:"Parede",             key:"W" },
-  { g:"Construção",  id:"hazard",   label:"Lâmina (PERIGO)",    key:"L" },
-  { g:"Construção",  id:"breakable",label:"Parede quebradiça",  key:"Q" },
-  { g:"Especial",    id:"spawn",    label:"Spawn do jogador",   key:"K" },
-  { g:"Recompensa",  id:"chest",    label:"Baú",                key:"B" },
-  { g:"Inimigos",    id:"enemy_grunt",      label:"Grunt",      key:"G" },
-  { g:"Inimigos",    id:"enemy_sentinela",  label:"Sentinela",  key:"S" },
-  { g:"Inimigos",    id:"enemy_dummy",      label:"Dummy (treino)", key:"D" },
-  { g:"Props",       id:"prop_bell",     label:"Sino",          key:"N" },
-  { g:"Props",       id:"prop_crystal",  label:"Cristal",       key:"R" },
-  { g:"Props",       id:"prop_lamp",     label:"Lâmpada",       key:"M" },
-  { g:"Props",       id:"prop_fountain", label:"Fonte",         key:"F" }
-];
-const KEYMAP = {};
-TOOLS.forEach(function (t) { KEYMAP[t.key.toLowerCase()] = t.id; });
-
-function buildPalette() {
-  const pal = document.getElementById("palette");
-  let group = "";
-  for (const t of TOOLS) {
-    if (t.g !== group) {
-      group = t.g;
-      const h = document.createElement("h3");
-      h.textContent = group;
-      pal.appendChild(h);
+    // ---------------------------------------------------------------- estado
+    function emptyState() {
+      return { objective: "", platforms: [], breakables: [], enemies: [], hazards: [], props: [], chests: [], spawn: { x: 600, y: 1008 } };
     }
-    const b = document.createElement("button");
-    b.className = "tool";
-    b.dataset.tool = t.id;
-    b.innerHTML = "<span>" + t.label + "</span><span class='key'>" + t.key + "</span>";
-    b.onclick = function () { setTool(t.id); };
-    pal.appendChild(b);
-  }
-}
-function setTool(id) {
-  tool = id;
-  if (id !== "select") selected = null;
-  document.querySelectorAll(".tool").forEach(function (b) { b.classList.toggle("active", b.dataset.tool === id); });
-  cv.style.cursor = id === "select" ? "default" : (id === "erase" ? "not-allowed" : "crosshair");
-  refreshProps(); draw();
-}
+    let store = {};            // roomId -> state
+    let roomId = "HUB-01";
+    let state = emptyState();
+    let doors = [];
+    let tool = "select";
+    let newPlatformStyle = "stone";
+    let newPropScale = 1;
+    let newChestCoins = 6;
+    let newWallHits = 3;
+    let gridOn = true, snapOn = true, windowsOn = true;
+    let selected = null;       // {kind, ref}
+    let hoverEl = null;
+    let drag = null;           // criação de retângulo {sx,sy,cx,cy}
+    let moveDrag = null;       // {kind, ref, ox, oy}
+    let resize = null;         // redimensionar {kind, ref, handle, ax, ay}
+    const undoStack = [], redoStack = [];
+    const LS_KEY = "mk_editor_v2";
 
-function isRectTool(t) { return t === "platform" || t === "wall" || t === "hazard" || t === "breakable"; }
+    function snap(v) { return snapOn ? Math.round(v / 16) * 16 : Math.round(v); }
 
-function placeAt(wx, wy) {
-  const x = snap(wx), y = snap(wy);
-  if (tool === "spawn") { state.spawn = { x:x, y:y }; return { kind:"spawn", ref:state.spawn }; }
-  if (tool === "chest") { const c = { x:x, y:y, coins:newChestCoins }; state.chests.push(c); return { kind:"chest", ref:c }; }
-  if (tool.indexOf("enemy_") === 0) { const e = { kind:tool.slice(6), x:x, y:y }; state.enemies.push(e); return { kind:"enemy", ref:e }; }
-  if (tool.indexOf("prop_") === 0) { const p = { type:tool.slice(5), x:x, y:y, scale:newPropScale }; state.props.push(p); return { kind:"prop", ref:p }; }
-  return null;
-}
-
-function commitRect() {
-  if (!drag) return;
-  pushUndo();
-  let x = Math.min(drag.sx, drag.cx), y = Math.min(drag.sy, drag.cy);
-  let w = Math.abs(drag.cx - drag.sx), h = Math.abs(drag.cy - drag.sy);
-  if (tool === "platform" || tool === "wall") {
-    if (w < 32 || h < 16) { w = tool === "wall" ? 64 : 160; h = tool === "wall" ? 200 : 48; x = drag.sx - w / 2; y = drag.sy - h / 2; }
-    state.platforms.push({ x:snap(x + w / 2), y:snap(y + h / 2), w:snap(w), h:snap(h), style: tool === "wall" ? "wall" : newPlatformStyle });
-  } else if (tool === "hazard") {
-    if (w < 48) { w = 180; x = drag.sx - w / 2; }
-    state.hazards.push({ x:snap(x + w / 2), y:snap(drag.sy), w:snap(w) });
-  } else if (tool === "breakable") {
-    if (w < 48 || h < 48) { w = 120; h = 200; x = drag.sx - w / 2; y = drag.sy - h / 2; }
-    state.breakables.push({ x:snap(x + w / 2), y:snap(y + h / 2), w:snap(w), h:snap(h), hits:newWallHits });
-  }
-  drag = null; saveLS(); draw(); refreshUI();
-}
-
-function eraseAt(wx, wy) {
-  const hit = hitTest(wx, wy);
-  if (!hit) return;
-  pushUndo();
-  removeEl(hit);
-  if (selected === hit) selected = null;
-  saveLS(); draw(); refreshUI();
-}
-function removeEl(hit) {
-  const arr = {
-    platform: state.platforms, breakable: state.breakables, enemy: state.enemies,
-    hazard: state.hazards, prop: state.props, chest: state.chests
-  }[hit.kind];
-  if (arr) {
-    const i = arr.indexOf(hit.ref);
-    if (i >= 0) arr.splice(i, 1);
-  }
-}
-function deleteSelected() {
-  if (!selected) return;
-  pushUndo();
-  removeEl(selected);
-  selected = null;
-  saveLS(); draw(); refreshUI();
-}
-
-// ---------------------------------------------------------------- hit test
-function inB(b, x, y) { return x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h; }
-function propBounds(p) {
-  const s = p.scale || 1;
-  if (p.type === "bell") return { x:p.x - 24 * s, y:p.y - 4, w:48 * s, h:70 * s };
-  if (p.type === "crystal") return { x:p.x - 24 * s, y:p.y - 60 * s, w:48 * s, h:60 * s };
-  if (p.type === "lamp") return { x:p.x - 12 * s, y:p.y - 115 * s, w:24 * s, h:118 * s };
-  return { x:p.x - 100 * s, y:p.y - 112 * s, w:200 * s, h:112 * s }; // fountain
-}
-function boundsOf(kind, ref) {
-  if (kind === "platform" || kind === "breakable") return { x:ref.x - ref.w / 2, y:ref.y - ref.h / 2, w:ref.w, h:ref.h };
-  if (kind === "hazard") return { x:ref.x - ref.w / 2, y:ref.y - 52, w:ref.w, h:52 };
-  if (kind === "enemy") return { x:ref.x - 36, y:ref.y - 96, w:72, h:96 };
-  if (kind === "chest") return { x:ref.x - 46, y:ref.y - 64, w:92, h:64 };
-  if (kind === "coin") return { x:ref.x - 14, y:ref.y - 14, w:28, h:28 };
-  if (kind === "prop") return propBounds(ref);
-  if (kind === "spawn") return { x:ref.x - 24, y:ref.y - 70, w:48, h:70 };
-  return { x:0, y:0, w:0, h:0 };
-}
-function allElements() {
-  const out = [];
-  state.platforms.forEach(function (r) { out.push({ kind:"platform", ref:r }); });
-  state.breakables.forEach(function (r) { out.push({ kind:"breakable", ref:r }); });
-  state.hazards.forEach(function (r) { out.push({ kind:"hazard", ref:r }); });
-  state.enemies.forEach(function (r) { out.push({ kind:"enemy", ref:r }); });
-  state.chests.forEach(function (r) { out.push({ kind:"chest", ref:r }); });
-  state.props.forEach(function (r) { out.push({ kind:"prop", ref:r }); });
-  out.push({ kind:"spawn", ref:state.spawn });
-  return out;
-}
-
-// Alças de redimensionamento (canto = quadrado; lâmina = laterais).
-function handlesFor(kind, ref) {
-  if (kind === "platform" || kind === "breakable") {
-    const hw = ref.w / 2, hh = ref.h / 2;
-    return [
-      { id:"nw", x:ref.x - hw, y:ref.y - hh },
-      { id:"ne", x:ref.x + hw, y:ref.y - hh },
-      { id:"sw", x:ref.x - hw, y:ref.y + hh },
-      { id:"se", x:ref.x + hw, y:ref.y + hh }
-    ];
-  }
-  if (kind === "hazard") {
-    return [
-      { id:"west", x:ref.x - ref.w / 2, y:ref.y },
-      { id:"east", x:ref.x + ref.w / 2, y:ref.y }
-    ];
-  }
-  return [];
-}
-function anchorFor(kind, ref, handle) {
-  const hw = ref.w / 2, hh = ref.h / 2;
-  if (kind === "hazard") return { x: handle === "west" ? ref.x + hw : ref.x - hw, y: ref.y };
-  if (handle === "nw") return { x: ref.x + hw, y: ref.y + hh };
-  if (handle === "ne") return { x: ref.x - hw, y: ref.y + hh };
-  if (handle === "sw") return { x: ref.x + hw, y: ref.y - hh };
-  return { x: ref.x - hw, y: ref.y - hh };
-}
-function hitTest(wx, wy) {
-  if (inB(boundsOf("spawn", state.spawn), wx, wy)) return { kind:"spawn", ref:state.spawn };
-  const layers = [["prop", state.props], ["chest", state.chests], ["enemy", state.enemies], ["hazard", state.hazards], ["breakable", state.breakables], ["platform", state.platforms]];
-  for (const layer of layers) {
-    for (let i = layer[1].length - 1; i >= 0; i--) {
-      const ref = layer[1][i];
-      if (inB(boundsOf(layer[0], ref), wx, wy)) return { kind:layer[0], ref:ref };
+    function pushUndo() {
+      undoStack.push(JSON.stringify(state));
+      if (undoStack.length > 60) undoStack.shift();
+      redoStack.length = 0;
     }
-  }
-  return null;
-}
+    function undo() {
+      if (!undoStack.length) return;
+      redoStack.push(JSON.stringify(state));
+      state = JSON.parse(undoStack.pop());
+      selected = null; saveLS(); draw(); refreshUI();
+    }
+    function redo() {
+      if (!redoStack.length) return;
+      undoStack.push(JSON.stringify(state));
+      state = JSON.parse(redoStack.pop());
+      selected = null; saveLS(); draw(); refreshUI();
+    }
 
-// ---------------------------------------------------------------- desenho
-const STYLE_COLORS = {
-  stone:   ["#6b7691", "#454e68"],
-  warm:    ["#c9a86a", "#96784a"],
-  root:    ["#7da87a", "#547a50"],
-  crystal: ["#79c8e8", "#4a8fb4"],
-  wall:    ["#8b93b8", "#565e80"]
-};
-const KIND_COLORS = { open:"#ffcd75", locked:"#b13e53", secondary:"#94b0c2", secret:"#38b764" };
-const ENEMY_COLORS = { grunt:"#b13e53", sentinela:"#8f2f43", dummy:"#696a86" };
-// Mesmas cores do autoload world_state.gd (ZONE_COLORS).
-const ZONE_COLORS = {
-  "Refúgio":"#d9c18b", "Bosque dos Sinos":"#9cc6a8", "Minas de Vidro":"#b0c0d0",
-  "Forja Soterrada":"#d5ad79", "Cidadela Afogada":"#91c3dc", "Arquivo das Máscaras":"#c0a9df",
-  "Observatório Partido":"#b7b8ec", "Santuário do Eclipse":"#d99c91", "Catedral dos Espelhos":"#e8a8d4",
-  "Jardim das Espiras":"#a8d4a8", "Necrópole dos Relógios":"#d4c8a8", "Abismo dos Sussurros":"#6e6e8e"
-};
+    function saveLS() {
+      store[roomId] = state;
+      try { localStorage.setItem(LS_KEY, JSON.stringify({ roomId: roomId, store: store })); } catch (e) { }
+    }
+    function loadLS() {
+      try {
+        const raw = localStorage.getItem(LS_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        store = data.store || {};
+        if (data.roomId && MAPDATA.rooms[data.roomId]) roomId = data.roomId;
+      } catch (e) { }
+    }
 
-function withA(hex, a) {
-  const n = parseInt(hex.slice(1), 16);
-  return "rgba(" + (n >> 16 & 255) + "," + (n >> 8 & 255) + "," + (n & 255) + "," + a + ")";
-}
+    // ------------------------------------------------- conversão JSON do jogo
+    function fromGame(c) {
+      const s = emptyState();
+      s.objective = c.objective || "";
+      (c.platforms || []).forEach(function (p) { s.platforms.push({ x: p[0], y: p[1], w: p[2], h: (p.length > 3 ? p[3] : 48), style: (p.length > 4 ? p[4] : "stone") }); });
+      (c.breakables || []).forEach(function (p) { s.breakables.push({ x: p[0], y: p[1], w: p[2], h: p[3], hits: (p.length > 4 ? p[4] : 3) }); });
+      (c.enemies || []).forEach(function (p) { s.enemies.push({ kind: p[0], x: p[1], y: p[2] }); });
+      (c.hazards || []).forEach(function (p) { s.hazards.push({ x: p[0], y: p[1], w: (p.length > 2 ? p[2] : 180) }); });
+      (c.props || []).forEach(function (p) { s.props.push({ type: p[0], x: p[1], y: p[2], scale: (p.length > 3 ? p[3] : 1) }); });
+      (c.chests || []).forEach(function (p) { s.chests.push({ x: p[0], y: p[1], coins: (p.length > 2 ? p[2] : 6) }); });
+      if (c.spawn && c.spawn.length >= 2) s.spawn = { x: c.spawn[0], y: c.spawn[1] };
+      return s;
+    }
+    function toGame(s) {
+      const g = {};
+      if (s.objective) g.objective = s.objective;
+      if (s.platforms.length) g.platforms = s.platforms.map(function (p) { return [p.x, p.y, p.w, p.h, p.style]; });
+      if (s.breakables.length) g.breakables = s.breakables.map(function (b) { return [b.x, b.y, b.w, b.h, b.hits]; });
+      if (s.enemies.length) g.enemies = s.enemies.map(function (e) { return [e.kind, e.x, e.y]; });
+      if (s.hazards.length) g.hazards = s.hazards.map(function (h) { return [h.x, h.y, h.w]; });
+      if (s.props.length) g.props = s.props.map(function (p) { return [p.type, p.x, p.y, p.scale]; });
+      if (s.chests.length) g.chests = s.chests.map(function (c) { return [c.x, c.y, c.coins]; });
+      if (s.spawn.x !== 600 || s.spawn.y !== 1008) g.spawn = [s.spawn.x, s.spawn.y];
+      return g;
+    }
+    function exportText() {
+      const obj = {};
+      obj[roomId] = toGame(state);
+      return JSON.stringify(obj, null, "\t");
+    }
 
-function draw() {
-  const zone = (MAPDATA.rooms[roomId] && MAPDATA.rooms[roomId].z) || "Refúgio";
-  const zc = ZONE_COLORS[zone] || "#94b0c2";
-  ctx.clearRect(0, 0, W, H);
-  const grad = ctx.createLinearGradient(0, 0, 0, H);
-  grad.addColorStop(0, withA(zc, 0.14));
-  grad.addColorStop(0.5, "#171a2e");
-  grad.addColorStop(1, "#101226");
-  ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
-
-  if (gridOn) drawGrid();
-  drawFloor(zc);
-  if (windowsOn) drawDoorWindows(zc);
-  drawDoors(zc);
-  state.platforms.forEach(function (p) { drawPlatform(p, zc); });
-  state.breakables.forEach(function (b) { drawBreakable(b); });
-  state.props.forEach(function (p) { drawProp(p); });
-  state.hazards.forEach(function (h) { drawHazard(h); });
-  state.chests.forEach(function (c) { drawChest(c); });
-  state.enemies.forEach(function (e) { drawEnemy(e); });
-  drawSpawn();
-  drawDragPreview();
-  drawSelection();
-  updateStatus();
-}
-
-function drawGrid() {
-  ctx.lineWidth = 1;
-  for (let x = 0; x <= W; x += 64) {
-    ctx.strokeStyle = x % 256 === 0 ? "rgba(255,255,255,0.10)" : "rgba(255,255,255,0.035)";
-    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
-  }
-  for (let y = 0; y <= H; y += 64) {
-    ctx.strokeStyle = y % 256 === 0 ? "rgba(255,255,255,0.10)" : "rgba(255,255,255,0.035)";
-    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
-  }
-}
-function drawFloor(zc) {
-  ctx.fillStyle = "#333a58"; ctx.fillRect(0, FLOOR, W, H - FLOOR);
-  ctx.strokeStyle = withA(zc, 0.55); ctx.lineWidth = 4;
-  ctx.beginPath(); ctx.moveTo(0, FLOOR); ctx.lineTo(W, FLOOR); ctx.stroke();
-}
-
-function drawPlatform(p, zc) {
-  const cols = STYLE_COLORS[p.style] || STYLE_COLORS.stone;
-  const x = p.x - p.w / 2, y = p.y - p.h / 2;
-  const g = ctx.createLinearGradient(0, y, 0, y + p.h);
-  g.addColorStop(0, cols[0]); g.addColorStop(1, cols[1]);
-  ctx.fillStyle = g; ctx.fillRect(x, y, p.w, p.h);
-  // juntas de blocos
-  ctx.strokeStyle = "rgba(0,0,0,0.16)"; ctx.lineWidth = 2;
-  for (let bx = x + 64; bx < x + p.w; bx += 64) {
-    ctx.beginPath(); ctx.moveTo(bx, y + 6); ctx.lineTo(bx, y + p.h); ctx.stroke();
-  }
-  ctx.beginPath(); ctx.moveTo(x, y + p.h / 2); ctx.lineTo(x + p.w, y + p.h / 2); ctx.stroke();
-  // trim da zona no topo (igual ao jogo)
-  ctx.fillStyle = withA(zc, 0.9); ctx.fillRect(x, y, p.w, 5);
-  ctx.strokeStyle = "rgba(0,0,0,0.45)"; ctx.lineWidth = 2; ctx.strokeRect(x, y, p.w, p.h);
-  if (p.style === "wall") {
-    ctx.fillStyle = "rgba(0,0,0,0.2)"; ctx.fillRect(x + 4, y + 8, p.w - 8, 6);
-  }
-}
-
-function drawHazard(h) {
-  const hw = h.w / 2;
-  ctx.fillStyle = "rgba(217,119,79,0.25)"; ctx.fillRect(h.x - hw, h.y - 6, h.w, 10);
-  const n = Math.max(2, Math.round(h.w / 36));
-  const step = h.w / n;
-  ctx.fillStyle = "rgba(217,119,79,0.9)";
-  for (let i = 0; i < n; i++) {
-    const x0 = h.x - hw + i * step;
-    ctx.beginPath();
-    ctx.moveTo(x0 + 4, h.y); ctx.lineTo(x0 + step * 0.5, h.y - 38); ctx.lineTo(x0 + step - 4, h.y);
-    ctx.closePath(); ctx.fill();
-  }
-  ctx.strokeStyle = "rgba(247,210,124,0.8)"; ctx.lineWidth = 2;
-  for (let i = 0; i < n; i++) {
-    const x0 = h.x - hw + i * step;
-    ctx.beginPath(); ctx.moveTo(x0 + 4, h.y); ctx.lineTo(x0 + step * 0.5, h.y - 38); ctx.lineTo(x0 + step - 4, h.y); ctx.stroke();
-  }
-  ctx.fillStyle = "#f7d27c"; ctx.font = "bold 18px monospace"; ctx.textAlign = "center";
-  ctx.fillText("PERIGO", h.x, h.y - 48);
-  ctx.setLineDash([6, 6]); ctx.strokeStyle = "rgba(177,62,83,0.8)"; ctx.lineWidth = 2;
-  ctx.strokeRect(h.x - hw, h.y - 52, h.w, 52);
-  ctx.setLineDash([]);
-}
-
-function drawBreakable(b) {
-  const x = b.x - b.w / 2, y = b.y - b.h / 2;
-  const g = ctx.createLinearGradient(0, y, 0, y + b.h);
-  g.addColorStop(0, "#7883a0"); g.addColorStop(1, "#525b78");
-  ctx.fillStyle = g; ctx.fillRect(x, y, b.w, b.h);
-  ctx.strokeStyle = "rgba(0,0,0,0.45)"; ctx.lineWidth = 3; ctx.strokeRect(x, y, b.w, b.h);
-  ctx.strokeStyle = "rgba(0,0,0,0.18)"; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(x, b.y); ctx.lineTo(x + b.w, b.y); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(b.x, y); ctx.lineTo(b.x, b.y); ctx.stroke();
-  // trincas sugeridas
-  ctx.strokeStyle = "#2a2f45";
-  ctx.beginPath(); ctx.moveTo(x + b.w * 0.3, y); ctx.lineTo(x + b.w * 0.4, y + b.h * 0.35); ctx.lineTo(x + b.w * 0.28, y + b.h * 0.6); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(x + b.w * 0.7, y + b.h * 0.3); ctx.lineTo(x + b.w * 0.6, y + b.h * 0.6); ctx.lineTo(x + b.w * 0.75, y + b.h * 0.85); ctx.stroke();
-  ctx.fillStyle = "#f4f4f4"; ctx.font = "bold 14px monospace"; ctx.textAlign = "center";
-  ctx.fillText(b.hits + " golpes", b.x, y - 8);
-}
-
-function drawChest(c) {
-  const x = c.x - 40, y = c.y - 52;
-  ctx.fillStyle = "#6e4a2f"; ctx.fillRect(x, y + 18, 80, 34);
-  ctx.fillStyle = "#8a5f3c"; ctx.fillRect(x, y, 80, 20);
-  ctx.strokeStyle = "#3a2617"; ctx.lineWidth = 3; ctx.strokeRect(x, y, 80, 52);
-  ctx.fillStyle = "#ffcd75"; ctx.fillRect(x + 34, y + 12, 12, 20);
-  ctx.fillStyle = "#3a2617"; ctx.beginPath(); ctx.arc(x + 40, y + 22, 3, 0, 7); ctx.fill();
-  ctx.fillStyle = "#f7d27c"; ctx.font = "13px monospace"; ctx.textAlign = "center";
-  ctx.fillText(c.coins + " moedas", c.x, y - 8);
-}
-
-function drawEnemy(e) {
-  const col = ENEMY_COLORS[e.kind] || "#b13e53";
-  const x = e.x - 36, y = e.y - 96;
-  ctx.fillStyle = col; ctx.fillRect(x, y, 72, 96);
-  ctx.strokeStyle = "rgba(0,0,0,0.45)"; ctx.lineWidth = 3; ctx.strokeRect(x, y, 72, 96);
-  ctx.fillStyle = "rgba(255,255,255,0.85)";
-  ctx.beginPath(); ctx.arc(e.x - 12, y + 30, 5, 0, 7); ctx.fill();
-  ctx.beginPath(); ctx.arc(e.x + 12, y + 30, 5, 0, 7); ctx.fill();
-  ctx.fillStyle = "#1a1c2c";
-  ctx.beginPath(); ctx.arc(e.x - 12, y + 30, 2, 0, 7); ctx.fill();
-  ctx.beginPath(); ctx.arc(e.x + 12, y + 30, 2, 0, 7); ctx.fill();
-  if (e.kind === "sentinela") {
-    ctx.strokeStyle = "#ffcd75"; ctx.lineWidth = 2; ctx.strokeRect(x - 3, y - 3, 78, 102);
-  }
-  ctx.fillStyle = "#fff"; ctx.font = "bold 16px monospace"; ctx.textAlign = "center";
-  ctx.fillText(e.kind.toUpperCase(), e.x, y - 10);
-}
-
-function drawSpawn() {
-  const s = state.spawn;
-  ctx.strokeStyle = "#38b764"; ctx.lineWidth = 4;
-  ctx.beginPath(); ctx.moveTo(s.x, s.y); ctx.lineTo(s.x, s.y - 64); ctx.stroke();
-  ctx.fillStyle = "#38b764";
-  ctx.beginPath(); ctx.moveTo(s.x, s.y - 64); ctx.lineTo(s.x + 34, s.y - 52); ctx.lineTo(s.x, s.y - 40); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = "rgba(56,183,100,0.9)"; ctx.font = "bold 15px monospace"; ctx.textAlign = "center";
-  ctx.fillText("SPAWN", s.x, s.y - 74);
-}
-
-function drawProp(p) {
-  ctx.save(); ctx.translate(p.x, p.y); ctx.scale(p.scale || 1, p.scale || 1);
-  if (p.type === "bell") {
-    ctx.strokeStyle = "#6e5a40"; ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, 26); ctx.stroke();
-    ctx.fillStyle = "#cd8c52";
-    ctx.beginPath();
-    ctx.moveTo(-20, 52); ctx.lineTo(-16, 34); ctx.lineTo(-7, 26); ctx.lineTo(7, 26); ctx.lineTo(16, 34); ctx.lineTo(20, 52);
-    ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = "#ffcd75"; ctx.lineWidth = 2; ctx.stroke();
-    ctx.fillStyle = "#ffcd75"; ctx.fillRect(-22, 50, 44, 7);
-    ctx.fillStyle = "#1a1c2c"; ctx.beginPath(); ctx.arc(0, 61, 5, 0, 7); ctx.fill();
-  } else if (p.type === "crystal") {
-    ctx.fillStyle = "rgba(115,239,247,0.12)"; ctx.beginPath(); ctx.arc(0, -30, 36, 0, 7); ctx.fill();
-    ctx.fillStyle = "rgba(115,239,247,0.92)";
-    ctx.beginPath(); ctx.moveTo(-11, 0); ctx.lineTo(-5, -46); ctx.lineTo(1, -58); ctx.lineTo(7, -44); ctx.lineTo(11, 0); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = "rgba(244,244,244,0.5)"; ctx.lineWidth = 2; ctx.stroke();
-    ctx.fillStyle = "rgba(65,166,246,0.85)";
-    ctx.beginPath(); ctx.moveTo(-22, 0); ctx.lineTo(-17, -28); ctx.lineTo(-10, -20); ctx.lineTo(-9, 0); ctx.closePath(); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(9, 0); ctx.lineTo(15, -34); ctx.lineTo(21, -18); ctx.lineTo(19, 0); ctx.closePath(); ctx.fill();
-  } else if (p.type === "lamp") {
-    ctx.fillStyle = "#333c57"; ctx.fillRect(-9, -6, 18, 6); ctx.fillRect(-3, -92, 6, 88);
-    ctx.fillStyle = "rgba(255,205,117,0.16)"; ctx.beginPath(); ctx.arc(0, -100, 22, 0, 7); ctx.fill();
-    ctx.fillStyle = "#ffcd75"; ctx.beginPath(); ctx.arc(0, -100, 9, 0, 7); ctx.fill();
-    ctx.fillStyle = "#fff6d8"; ctx.beginPath(); ctx.arc(-3, -103, 3, 0, 7); ctx.fill();
-  } else if (p.type === "fountain") {
-    ctx.fillStyle = "#566c86"; ctx.fillRect(-90, -26, 180, 26);
-    ctx.fillStyle = "#333c57"; ctx.fillRect(-96, -32, 192, 8);
-    ctx.fillStyle = "rgba(65,166,246,0.8)"; ctx.fillRect(-78, -38, 156, 10);
-    ctx.fillStyle = "#566c86"; ctx.fillRect(-16, -68, 32, 32);
-    ctx.fillStyle = "#333c57"; ctx.fillRect(-42, -78, 84, 12);
-    ctx.fillStyle = "rgba(65,166,246,0.7)"; ctx.fillRect(-34, -84, 68, 7);
-    ctx.fillStyle = "rgba(255,205,117,0.2)"; ctx.beginPath(); ctx.arc(0, -100, 18, 0, 7); ctx.fill();
-    ctx.fillStyle = "#ffcd75"; ctx.beginPath(); ctx.arc(0, -98, 7, 0, 7); ctx.fill();
-    ctx.fillStyle = "#566c86"; ctx.fillRect(58, -58, 14, 58);
-  }
-  ctx.restore();
-}
-
-function drawDoors(zc) {
-  ctx.textAlign = "center";
-  for (const d of doors) {
-    const r = { x:d.cx - 45, y:d.cy - 120, w:90, h:240 };
-    const col = KIND_COLORS[d.kind] || KIND_COLORS.open;
-    ctx.fillStyle = withA(col, 0.22); ctx.fillRect(r.x, r.y, r.w, r.h);
-    ctx.setLineDash([8, 6]); ctx.strokeStyle = withA(col, 0.9); ctx.lineWidth = 3;
-    ctx.strokeRect(r.x, r.y, r.w, r.h);
-    ctx.setLineDash([]);
-    // etiqueta
-    const label = d.dest + (d.name ? " · " + d.name : "") + " [" + d.kind + "]";
-    ctx.font = "bold 15px monospace";
-    const tw = ctx.measureText(label).width + 16;
-    let lx = d.cx - tw / 2, ly = d.side === "up" ? r.y + r.h + 8 : r.y - 26;
-    lx = Math.max(6, Math.min(W - tw - 6, lx));
-    ctx.fillStyle = "rgba(11,14,27,0.85)"; ctx.fillRect(lx, ly, tw, 22);
-    ctx.strokeStyle = withA(col, 0.7); ctx.lineWidth = 1; ctx.strokeRect(lx, ly, tw, 22);
-    ctx.fillStyle = col; ctx.textAlign = "left";
-    ctx.fillText(label, lx + 8, ly + 16);
-    ctx.textAlign = "center";
-  }
-}
-
-function drawDoorWindows(zc) {
-  for (const side of ["left", "right"]) {
-    const wallDoors = doors.filter(function (d) { return d.side === side; });
-    for (const d of wallDoors) {
-      let segs = [feetWindow(d)];
-      for (const o of wallDoors) {
-        if (o !== d) segs = subtractSegs(segs, feetWindow(o)[0], feetWindow(o)[1]);
+    // ---------------------------------------------------------------- portas
+    function computeDoors(id) {
+      const r = MAPDATA.rooms[id];
+      if (!r) return [];
+      const stack = { left: 0, right: 0, up: 0, down: 0 };
+      const out = [];
+      for (const e of MAPDATA.edges) {
+        let other = null, dest = null;
+        if (e[0] === id) { other = MAPDATA.rooms[e[1]]; dest = e[1]; }
+        else if (e[1] === id) { other = MAPDATA.rooms[e[0]]; dest = e[0]; }
+        if (!other) continue;
+        const dx = other.x - r.x, dy = other.y - r.y;
+        let side;
+        if (Math.abs(dx) >= Math.abs(dy)) side = dx > 0 ? "right" : "left";
+        else side = dy > 0 ? "down" : "up";
+        const index = stack[side]++;
+        let cx, cy;
+        if (side === "left") { cx = 70; cy = 848 - index * 220; }
+        else if (side === "right") { cx = 1850; cy = 848 - index * 220; }
+        else if (side === "up") { cx = 740 + index * 440; cy = 180; }
+        else { cx = 740 + index * 440; cy = 888; }
+        out.push({ side: side, kind: e[2], cx: cx, cy: cy, dest: dest, name: other.n || dest });
       }
-      const bandX = side === "left" ? 128 : 1692;
+      return out;
+    }
+
+    function feetWindow(d) { return [d.cy - 120, d.cy + 210]; }
+    function subtractSegs(segs, c, d) {
+      const out = [];
       for (const s of segs) {
-        ctx.fillStyle = "rgba(56,183,100,0.10)"; ctx.fillRect(bandX, s[0], 100, s[1] - s[0]);
-        ctx.strokeStyle = "rgba(56,183,100,0.55)"; ctx.lineWidth = 2; ctx.strokeRect(bandX, s[0], 100, s[1] - s[0]);
-        ctx.fillStyle = "rgba(56,183,100,0.9)"; ctx.font = "13px monospace"; ctx.textAlign = "left";
-        ctx.fillText("pés " + Math.round(s[0]) + "–" + Math.round(s[1]), bandX + 6, (s[0] + s[1]) / 2 + 4);
+        const a = s[0], b = s[1];
+        if (d <= a || c >= b) { out.push([a, b]); continue; }
+        if (c > a) out.push([a, Math.min(c, b)]);
+        if (d < b) out.push([Math.max(d, a), b]);
+      }
+      return out.filter(function (s) { return s[1] - s[0] > 4; });
+    }
+
+    // ---------------------------------------------------------------- ferramentas
+    const TOOLS = [
+      { g: "Ferramentas", id: "select", label: "Selecionar / mover", key: "V" },
+      { g: "Ferramentas", id: "erase", label: "Borracha", key: "X" },
+      { g: "Construção", id: "platform", label: "Plataforma", key: "P" },
+      { g: "Construção", id: "wall", label: "Parede", key: "W" },
+      { g: "Construção", id: "hazard", label: "Lâmina (PERIGO)", key: "L" },
+      { g: "Construção", id: "breakable", label: "Parede quebradiça", key: "Q" },
+      { g: "Especial", id: "spawn", label: "Spawn do jogador", key: "K" },
+      { g: "Recompensa", id: "chest", label: "Baú", key: "B" },
+      { g: "Inimigos", id: "enemy_grunt", label: "Grunt", key: "G" },
+      { g: "Inimigos", id: "enemy_sentinela", label: "Sentinela", key: "S" },
+      { g: "Inimigos", id: "enemy_dummy", label: "Dummy (treino)", key: "D" },
+      { g: "Props", id: "prop_bell", label: "Sino", key: "N" },
+      { g: "Props", id: "prop_crystal", label: "Cristal", key: "R" },
+      { g: "Props", id: "prop_lamp", label: "Lâmpada", key: "M" },
+      { g: "Props", id: "prop_fountain", label: "Fonte", key: "F" }
+    ];
+    const KEYMAP = {};
+    TOOLS.forEach(function (t) { KEYMAP[t.key.toLowerCase()] = t.id; });
+
+    function buildPalette() {
+      const pal = document.getElementById("palette");
+      let group = "";
+      for (const t of TOOLS) {
+        if (t.g !== group) {
+          group = t.g;
+          const h = document.createElement("h3");
+          h.textContent = group;
+          pal.appendChild(h);
+        }
+        const b = document.createElement("button");
+        b.className = "tool";
+        b.dataset.tool = t.id;
+        b.innerHTML = "<span>" + t.label + "</span><span class='key'>" + t.key + "</span>";
+        b.onclick = function () { setTool(t.id); };
+        pal.appendChild(b);
       }
     }
-  }
-}
-
-function drawDragPreview() {
-  if (!drag) return;
-  const x = Math.min(drag.sx, drag.cx), y = Math.min(drag.sy, drag.cy);
-  const w = Math.abs(drag.cx - drag.sx), h = Math.abs(drag.cy - drag.sy);
-  ctx.fillStyle = "rgba(247,210,124,0.25)";
-  ctx.strokeStyle = "#f7d27c"; ctx.lineWidth = 2;
-  if (tool === "hazard") ctx.fillRect(x, drag.sy - 52, w, 52), ctx.strokeRect(x, drag.sy - 52, w, 52);
-  else { ctx.fillRect(x, y, w, h); ctx.strokeRect(x, y, w, h); }
-  ctx.fillStyle = "#f7d27c"; ctx.font = "14px monospace"; ctx.textAlign = "left";
-  ctx.fillText(Math.round(w) + "×" + Math.round(h), x + 6, y - 8);
-}
-
-function drawSelection() {
-  const targets = [];
-  if (selected) targets.push(selected);
-  if (hoverEl && hoverEl !== selected && (tool === "select" || tool === "erase")) targets.push(hoverEl);
-  for (const t of targets) {
-    const b = boundsOf(t.kind, t.ref);
-    const isSel = t === selected;
-    ctx.setLineDash(isSel ? [] : [6, 6]);
-    ctx.strokeStyle = isSel ? "#f4f4f4" : "rgba(244,244,244,0.5)";
-    ctx.lineWidth = isSel ? 3 : 2;
-    ctx.strokeRect(b.x - 4, b.y - 4, b.w + 8, b.h + 8);
-    ctx.setLineDash([]);
-  }
-  // Alças de redimensionamento do elemento selecionado.
-  if (selected) {
-    const hs = handlesFor(selected.kind, selected.ref);
-    for (const h of hs) {
-      ctx.fillStyle = "#f4f4f4";
-      ctx.fillRect(h.x - 7, h.y - 7, 14, 14);
-      ctx.strokeStyle = "#1a1c2c"; ctx.lineWidth = 2;
-      ctx.strokeRect(h.x - 7, h.y - 7, 14, 14);
+    function setTool(id) {
+      tool = id;
+      if (id !== "select") selected = null;
+      document.querySelectorAll(".tool").forEach(function (b) { b.classList.toggle("active", b.dataset.tool === id); });
+      cv.style.cursor = id === "select" ? "default" : (id === "erase" ? "not-allowed" : "crosshair");
+      refreshProps(); draw();
     }
-  }
-  // avisos de sobreposição com portas
-  const warns = doorWarnings();
-  for (const wn of warns) {
-    const b = boundsOf(wn.el.kind, wn.el.ref);
-    ctx.strokeStyle = "rgba(255,80,80,0.95)"; ctx.lineWidth = 3; ctx.setLineDash([4, 4]);
-    ctx.strokeRect(b.x - 6, b.y - 6, b.w + 12, b.h + 12);
-    ctx.setLineDash([]);
-  }
-}
 
-// ---------------------------------------------------------------- avisos
-function rectsOverlap(a, b) {
-  return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
-}
-function doorWarnings() {
-  const out = [];
-  for (const d of doors) {
-    const dz = { x:d.cx - 45, y:d.cy - 120, w:90, h:240 };
-    for (const el of allElements()) {
-      if (rectsOverlap(boundsOf(el.kind, el.ref), dz)) out.push({ el:el, door:d });
+    function isRectTool(t) { return t === "platform" || t === "wall" || t === "hazard" || t === "breakable"; }
+
+    function placeAt(wx, wy) {
+      const x = snap(wx), y = snap(wy);
+      if (tool === "spawn") { state.spawn = { x: x, y: y }; return { kind: "spawn", ref: state.spawn }; }
+      if (tool === "chest") { const c = { x: x, y: y, coins: newChestCoins }; state.chests.push(c); return { kind: "chest", ref: c }; }
+      if (tool.indexOf("enemy_") === 0) { const e = { kind: tool.slice(6), x: x, y: y }; state.enemies.push(e); return { kind: "enemy", ref: e }; }
+      if (tool.indexOf("prop_") === 0) { const p = { type: tool.slice(5), x: x, y: y, scale: newPropScale }; state.props.push(p); return { kind: "prop", ref: p }; }
+      return null;
     }
-  }
-  return out;
-}
-const LABEL_PT = { platform:"plataforma", breakable:"parede quebradiça", hazard:"lâmina", enemy:"inimigo", chest:"baú", prop:"prop", spawn:"spawn" };
-function refreshWarnings() {
-  const box = document.getElementById("warnings");
-  const warns = doorWarnings();
-  if (!warns.length) {
-    box.innerHTML = "<div class='okbox'>✓ Nenhum elemento sobrepondo zonas de porta.</div>";
-    return;
-  }
-  let html = "";
-  for (const w2 of warns.slice(0, 8)) {
-    html += "<div class='warnbox'>⚠ " + LABEL_PT[w2.el.kind] + " em (" + w2.el.ref.x + "," + w2.el.ref.y +
-      ") invade a porta <b>" + w2.door.dest + "</b> (" + w2.door.side + " y=" + w2.door.cy +
-      ") — risco de transição acidental.</div>";
-  }
-  if (warns.length > 8) html += "<div class='warnbox'>… e mais " + (warns.length - 8) + ".</div>";
-  box.innerHTML = html;
-}
 
-// ---------------------------------------------------------------- UI
-function refreshUI() {
-  document.getElementById("objective").value = state.objective;
-  document.getElementById("exportText").value = exportText();
-  refreshProps();
-  refreshWarnings();
-  updateStatus();
-}
-
-function refreshProps() {
-  const panel = document.getElementById("propsPanel");
-  if (selected) {
-    const k = selected.kind, r = selected.ref;
-    let html = "<div class='proprow'><b style='color:#f7d27c'>" + k + "</b></div>";
-    html += "<div class='proprow'>x <input type='number' id='px' value='" + r.x + "'> y <input type='number' id='py' value='" + r.y + "'></div>";
-    if (k === "platform") {
-      html += "<div class='proprow'>l <input type='number' id='pw' value='" + r.w + "'> a <input type='number' id='ph' value='" + r.h + "'></div>";
-      html += "<div class='proprow'>estilo <select id='ps'>" +
-        ["stone", "warm", "root", "crystal", "wall"].map(function (s) {
-          return "<option value='" + s + "'" + (s === r.style ? " selected" : "") + ">" + s + "</option>";
-        }).join("") + "</select></div>";
+    function commitRect() {
+      if (!drag) return;
+      pushUndo();
+      let x = Math.min(drag.sx, drag.cx), y = Math.min(drag.sy, drag.cy);
+      let w = Math.abs(drag.cx - drag.sx), h = Math.abs(drag.cy - drag.sy);
+      if (tool === "platform" || tool === "wall") {
+        if (w < 32 || h < 16) { w = tool === "wall" ? 64 : 160; h = tool === "wall" ? 200 : 48; x = drag.sx - w / 2; y = drag.sy - h / 2; }
+        state.platforms.push({ x: snap(x + w / 2), y: snap(y + h / 2), w: snap(w), h: snap(h), style: tool === "wall" ? "wall" : newPlatformStyle });
+      } else if (tool === "hazard") {
+        if (w < 48) { w = 180; x = drag.sx - w / 2; }
+        state.hazards.push({ x: snap(x + w / 2), y: snap(drag.sy), w: snap(w) });
+      } else if (tool === "breakable") {
+        if (w < 48 || h < 48) { w = 120; h = 200; x = drag.sx - w / 2; y = drag.sy - h / 2; }
+        state.breakables.push({ x: snap(x + w / 2), y: snap(y + h / 2), w: snap(w), h: snap(h), hits: newWallHits });
+      }
+      drag = null; saveLS(); draw(); refreshUI();
     }
-    if (k === "hazard") html += "<div class='proprow'>largura <input type='number' id='phw' value='" + r.w + "'></div>";
-    if (k === "breakable") html += "<div class='proprow'>golpes <input type='number' id='pwh' value='" + r.hits + "'></div>";
-    if (k === "chest") html += "<div class='proprow'>moedas <input type='number' id='pcc' value='" + r.coins + "'></div>";
-    if (k === "prop") html += "<div class='proprow'>escala <input type='number' id='psc' step='0.1' value='" + (r.scale || 1) + "'></div>";
-    html += "<div class='proprow'><button id='pdel'>Excluir (Del)</button></div>";
-    panel.innerHTML = html;
-    const bind = function (id, fn) {
-      const el = document.getElementById(id);
-      if (el) el.onchange = function () { pushUndo(); fn(el.value); saveLS(); draw(); refreshUI(); };
+
+    function eraseAt(wx, wy) {
+      const hit = hitTest(wx, wy);
+      if (!hit) return;
+      pushUndo();
+      removeEl(hit);
+      if (selected === hit) selected = null;
+      saveLS(); draw(); refreshUI();
+    }
+    function removeEl(hit) {
+      const arr = {
+        platform: state.platforms, breakable: state.breakables, enemy: state.enemies,
+        hazard: state.hazards, prop: state.props, chest: state.chests
+      }[hit.kind];
+      if (arr) {
+        const i = arr.indexOf(hit.ref);
+        if (i >= 0) arr.splice(i, 1);
+      }
+    }
+    function deleteSelected() {
+      if (!selected) return;
+      pushUndo();
+      removeEl(selected);
+      selected = null;
+      saveLS(); draw(); refreshUI();
+    }
+
+    // ---------------------------------------------------------------- hit test
+    function inB(b, x, y) { return x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h; }
+    function propBounds(p) {
+      const s = p.scale || 1;
+      if (p.type === "bell") return { x: p.x - 24 * s, y: p.y - 4, w: 48 * s, h: 70 * s };
+      if (p.type === "crystal") return { x: p.x - 24 * s, y: p.y - 60 * s, w: 48 * s, h: 60 * s };
+      if (p.type === "lamp") return { x: p.x - 12 * s, y: p.y - 115 * s, w: 24 * s, h: 118 * s };
+      return { x: p.x - 100 * s, y: p.y - 112 * s, w: 200 * s, h: 112 * s }; // fountain
+    }
+    function boundsOf(kind, ref) {
+      if (kind === "platform" || kind === "breakable") return { x: ref.x - ref.w / 2, y: ref.y - ref.h / 2, w: ref.w, h: ref.h };
+      if (kind === "hazard") return { x: ref.x - ref.w / 2, y: ref.y - 52, w: ref.w, h: 52 };
+      if (kind === "enemy") return { x: ref.x - 36, y: ref.y - 96, w: 72, h: 96 };
+      if (kind === "chest") return { x: ref.x - 46, y: ref.y - 64, w: 92, h: 64 };
+      if (kind === "coin") return { x: ref.x - 14, y: ref.y - 14, w: 28, h: 28 };
+      if (kind === "prop") return propBounds(ref);
+      if (kind === "spawn") return { x: ref.x - 24, y: ref.y - 70, w: 48, h: 70 };
+      return { x: 0, y: 0, w: 0, h: 0 };
+    }
+    function allElements() {
+      const out = [];
+      state.platforms.forEach(function (r) { out.push({ kind: "platform", ref: r }); });
+      state.breakables.forEach(function (r) { out.push({ kind: "breakable", ref: r }); });
+      state.hazards.forEach(function (r) { out.push({ kind: "hazard", ref: r }); });
+      state.enemies.forEach(function (r) { out.push({ kind: "enemy", ref: r }); });
+      state.chests.forEach(function (r) { out.push({ kind: "chest", ref: r }); });
+      state.props.forEach(function (r) { out.push({ kind: "prop", ref: r }); });
+      out.push({ kind: "spawn", ref: state.spawn });
+      return out;
+    }
+
+    // Alças de redimensionamento (canto = quadrado; lâmina = laterais).
+    function handlesFor(kind, ref) {
+      if (kind === "platform" || kind === "breakable") {
+        const hw = ref.w / 2, hh = ref.h / 2;
+        return [
+          { id: "nw", x: ref.x - hw, y: ref.y - hh },
+          { id: "ne", x: ref.x + hw, y: ref.y - hh },
+          { id: "sw", x: ref.x - hw, y: ref.y + hh },
+          { id: "se", x: ref.x + hw, y: ref.y + hh }
+        ];
+      }
+      if (kind === "hazard") {
+        return [
+          { id: "west", x: ref.x - ref.w / 2, y: ref.y },
+          { id: "east", x: ref.x + ref.w / 2, y: ref.y }
+        ];
+      }
+      return [];
+    }
+    function anchorFor(kind, ref, handle) {
+      const hw = ref.w / 2, hh = ref.h / 2;
+      if (kind === "hazard") return { x: handle === "west" ? ref.x + hw : ref.x - hw, y: ref.y };
+      if (handle === "nw") return { x: ref.x + hw, y: ref.y + hh };
+      if (handle === "ne") return { x: ref.x - hw, y: ref.y + hh };
+      if (handle === "sw") return { x: ref.x + hw, y: ref.y - hh };
+      return { x: ref.x - hw, y: ref.y - hh };
+    }
+    function hitTest(wx, wy) {
+      if (inB(boundsOf("spawn", state.spawn), wx, wy)) return { kind: "spawn", ref: state.spawn };
+      const layers = [["prop", state.props], ["chest", state.chests], ["enemy", state.enemies], ["hazard", state.hazards], ["breakable", state.breakables], ["platform", state.platforms]];
+      for (const layer of layers) {
+        for (let i = layer[1].length - 1; i >= 0; i--) {
+          const ref = layer[1][i];
+          if (inB(boundsOf(layer[0], ref), wx, wy)) return { kind: layer[0], ref: ref };
+        }
+      }
+      return null;
+    }
+
+    // ---------------------------------------------------------------- desenho
+    const STYLE_COLORS = {
+      stone: ["#6b7691", "#454e68"],
+      warm: ["#c9a86a", "#96784a"],
+      root: ["#7da87a", "#547a50"],
+      crystal: ["#79c8e8", "#4a8fb4"],
+      wall: ["#8b93b8", "#565e80"]
     };
-    bind("px", function (v) { r.x = parseInt(v) || 0; });
-    bind("py", function (v) { r.y = parseInt(v) || 0; });
-    bind("pw", function (v) { r.w = Math.max(16, parseInt(v) || 16); });
-    bind("ph", function (v) { r.h = Math.max(16, parseInt(v) || 16); });
-    bind("ps", function (v) { r.style = v; });
-    bind("phw", function (v) { r.w = Math.max(48, parseInt(v) || 48); });
-    bind("pwh", function (v) { r.hits = Math.max(1, parseInt(v) || 1); });
-    bind("pcc", function (v) { r.coins = Math.max(0, parseInt(v) || 0); });
-    bind("psc", function (v) { r.scale = Math.max(0.2, parseFloat(v) || 1); });
-    document.getElementById("pdel").onclick = deleteSelected;
-    return;
-  }
-  if (tool === "platform" || tool === "wall") {
-    panel.innerHTML = "<div class='hint'>Arraste no canvas para criar. Estilo para novas plataformas:</div>" +
-      "<div class='proprow'><select id='nps'>" +
-      ["stone", "warm", "root", "crystal", "wall"].map(function (s) {
-        return "<option value='" + s + "'" + (s === newPlatformStyle ? " selected" : "") + ">" + s + "</option>";
-      }).join("") + "</select></div>";
-    document.getElementById("nps").onchange = function (e) { newPlatformStyle = e.target.value; };
-    return;
-  }
-  if (tool === "chest") {
-    panel.innerHTML = "<div class='proprow'>moedas por baú: <input type='number' id='ncc' value='" + newChestCoins + "'></div>";
-    document.getElementById("ncc").onchange = function (e) { newChestCoins = Math.max(0, parseInt(e.target.value) || 0); };
-    return;
-  }
-  if (tool === "breakable") {
-    panel.innerHTML = "<div class='hint'>Arraste para criar. Golpes para quebrar:</div>" +
-      "<div class='proprow'><input type='number' id='nwh' value='" + newWallHits + "'></div>";
-    document.getElementById("nwh").onchange = function (e) { newWallHits = Math.max(1, parseInt(e.target.value) || 1); };
-    return;
-  }
-  if (tool.indexOf("prop_") === 0) {
-    panel.innerHTML = "<div class='proprow'>escala: <input type='number' step='0.1' id='npsc' value='" + newPropScale + "'></div>";
-    document.getElementById("npsc").onchange = function (e) { newPropScale = Math.max(0.2, parseFloat(e.target.value) || 1); };
-    return;
-  }
-  panel.innerHTML = "<div class='hint'>Clique para posicionar. Segure e arraste (plataforma/parede/lâmina) define tamanho. Botão direito apaga.</div>";
-}
+    const KIND_COLORS = { open: "#ffcd75", locked: "#b13e53", secondary: "#94b0c2", secret: "#38b764" };
+    const ENEMY_COLORS = { grunt: "#b13e53", sentinela: "#8f2f43", dummy: "#696a86" };
+    // Mesmas cores do autoload world_state.gd (ZONE_COLORS).
+    const ZONE_COLORS = {
+      "Refúgio": "#d9c18b", "Bosque dos Sinos": "#9cc6a8", "Minas de Vidro": "#b0c0d0",
+      "Forja Soterrada": "#d5ad79", "Cidadela Afogada": "#91c3dc", "Arquivo das Máscaras": "#c0a9df",
+      "Observatório Partido": "#b7b8ec", "Santuário do Eclipse": "#d99c91", "Catedral dos Espelhos": "#e8a8d4",
+      "Jardim das Espiras": "#a8d4a8", "Necrópole dos Relógios": "#d4c8a8", "Abismo dos Sussurros": "#6e6e8e"
+    };
 
-let mouseWorld = { x:0, y:0 };
-function updateStatus() {
-  const st = document.getElementById("status");
-  const counts = state.platforms.length + " plat · " + state.breakables.length + " quebráveis · " + state.enemies.length +
-    " inimigos · " + state.chests.length + " baús · " + state.hazards.length + " lâminas · " + state.props.length + " props";
-  const warns = doorWarnings().length;
-  st.innerHTML = "<span>x:" + Math.round(mouseWorld.x) + " y:" + Math.round(mouseWorld.y) + "</span>" +
-    "<span>snap " + (snapOn ? "16px" : "off") + "</span>" +
-    "<span>" + counts + "</span>" +
-    "<span class='" + (warns ? "warn" : "") + "'>" + (warns ? "⚠ " + warns + " sobreposição(ões) de porta" : "✓ portas livres") + "</span>" +
-    "<span>ferramenta: " + tool + "</span>";
-}
+    function withA(hex, a) {
+      const n = parseInt(hex.slice(1), 16);
+      return "rgba(" + (n >> 16 & 255) + "," + (n >> 8 & 255) + "," + (n & 255) + "," + a + ")";
+    }
 
-function toast(msg) {
-  const t = document.getElementById("toast");
-  t.textContent = msg;
-  t.classList.add("show");
-  clearTimeout(t._h);
-  t._h = setTimeout(function () { t.classList.remove("show"); }, 2200);
-}
+    function draw() {
+      const zone = (MAPDATA.rooms[roomId] && MAPDATA.rooms[roomId].z) || "Refúgio";
+      const zc = ZONE_COLORS[zone] || "#94b0c2";
+      ctx.clearRect(0, 0, W, H);
+      const grad = ctx.createLinearGradient(0, 0, 0, H);
+      grad.addColorStop(0, withA(zc, 0.14));
+      grad.addColorStop(0.5, "#171a2e");
+      grad.addColorStop(1, "#101226");
+      ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
 
-// ---------------------------------------------------------------- rooms
-function buildRoomSelect() {
-  const sel = document.getElementById("roomSelect");
-  const ids = Object.keys(MAPDATA.rooms).sort();
-  for (const id of ids) {
-    const r = MAPDATA.rooms[id];
-    const o = document.createElement("option");
-    o.value = id;
-    o.textContent = id + " — " + (r.n || "") + " (" + (r.z || "") + ")";
-    sel.appendChild(o);
-  }
-  sel.value = roomId;
-  sel.onchange = function () { switchRoom(sel.value); };
-}
-function switchRoom(id, force) {
-  if (id === roomId && !force) return;
-  store[roomId] = state;
-  roomId = id;
-  if (store[id]) {
-    state = store[id];
-  } else if (GAME_CRAFTED[id]) {
-    state = fromGame(GAME_CRAFTED[id]);
-    toast("Dados atuais do jogo carregados para " + id);
-  } else {
-    state = emptyState();
-  }
-  selected = null; drag = null; moveDrag = null;
-  doors = computeDoors(id);
-  document.getElementById("roomSelect").value = id;
-  saveLS(); draw(); refreshUI();
-}
+      if (gridOn) drawGrid();
+      drawFloor(zc);
+      if (windowsOn) drawDoorWindows(zc);
+      drawDoors(zc);
+      state.platforms.forEach(function (p) { drawPlatform(p, zc); });
+      state.breakables.forEach(function (b) { drawBreakable(b); });
+      state.props.forEach(function (p) { drawProp(p); });
+      state.hazards.forEach(function (h) { drawHazard(h); });
+      state.chests.forEach(function (c) { drawChest(c); });
+      state.enemies.forEach(function (e) { drawEnemy(e); });
+      drawSpawn();
+      drawDragPreview();
+      drawSelection();
+      updateStatus();
+    }
 
-// ---------------------------------------------------------------- import/export
-function loadImportedText(text) {
-  let data;
-  try { data = JSON.parse(text); } catch (e) { toast("JSON inválido: " + e.message); return; }
-  let id = roomId, c = null;
-  if (typeof data === "object" && data !== null) {
-    if (data[roomId]) { c = data[roomId]; }
-    else {
-      const keys = Object.keys(data).filter(function (k) { return k[0] !== "_"; });
-      if (keys.length >= 1 && (data[keys[0]].platforms || data[keys[0]].coins || data[keys[0]].enemies || data[keys[0]].chests || data[keys[0]].props || data[keys[0]].spawn || data[keys[0]].objective)) {
-        id = keys[0]; c = data[id];
-      } else if (data.platforms || data.coins || data.enemies || data.chests || data.props || data.spawn || data.objective !== undefined) {
-        c = data;
+    function drawGrid() {
+      ctx.lineWidth = 1;
+      for (let x = 0; x <= W; x += 64) {
+        ctx.strokeStyle = x % 256 === 0 ? "rgba(255,255,255,0.10)" : "rgba(255,255,255,0.035)";
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+      }
+      for (let y = 0; y <= H; y += 64) {
+        ctx.strokeStyle = y % 256 === 0 ? "rgba(255,255,255,0.10)" : "rgba(255,255,255,0.035)";
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
       }
     }
-  }
-  if (!c) { toast("Não achei dados de sala no JSON"); return; }
-  if (!MAPDATA.rooms[id]) { toast("Sala " + id + " não existe no mapa"); return; }
-  store[id] = fromGame(c);
-  if (id !== roomId) { roomId = id; }
-  state = store[id];
-  selected = null;
-  doors = computeDoors(id);
-  document.getElementById("roomSelect").value = id;
-  undoStack.length = 0; redoStack.length = 0;
-  saveLS(); draw(); refreshUI();
-  toast("Importado: " + id);
-}
+    function drawFloor(zc) {
+      ctx.fillStyle = "#333a58"; ctx.fillRect(0, FLOOR, W, H - FLOOR);
+      ctx.strokeStyle = withA(zc, 0.55); ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(0, FLOOR); ctx.lineTo(W, FLOOR); ctx.stroke();
+    }
 
-function copyExport() {
-  const ta = document.getElementById("exportText");
-  ta.value = exportText();
-  ta.select();
-  let ok = false;
-  try { ok = document.execCommand("copy"); } catch (e) {}
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(ta.value).then(function () { toast("JSON copiado!"); }).catch(function () { toast(ok ? "Copiado!" : "Copie do quadro de texto"); });
-  } else {
-    toast(ok ? "JSON copiado!" : "Copie do quadro de texto");
-  }
-}
-function downloadExport() {
-  const blob = new Blob([exportText()], { type: "application/json" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = roomId + ".json";
-  a.click();
-  setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
-}
+    function drawPlatform(p, zc) {
+      const cols = STYLE_COLORS[p.style] || STYLE_COLORS.stone;
+      const x = p.x - p.w / 2, y = p.y - p.h / 2;
+      const g = ctx.createLinearGradient(0, y, 0, y + p.h);
+      g.addColorStop(0, cols[0]); g.addColorStop(1, cols[1]);
+      ctx.fillStyle = g; ctx.fillRect(x, y, p.w, p.h);
+      // juntas de blocos
+      ctx.strokeStyle = "rgba(0,0,0,0.16)"; ctx.lineWidth = 2;
+      for (let bx = x + 64; bx < x + p.w; bx += 64) {
+        ctx.beginPath(); ctx.moveTo(bx, y + 6); ctx.lineTo(bx, y + p.h); ctx.stroke();
+      }
+      ctx.beginPath(); ctx.moveTo(x, y + p.h / 2); ctx.lineTo(x + p.w, y + p.h / 2); ctx.stroke();
+      // trim da zona no topo (igual ao jogo)
+      ctx.fillStyle = withA(zc, 0.9); ctx.fillRect(x, y, p.w, 5);
+      ctx.strokeStyle = "rgba(0,0,0,0.45)"; ctx.lineWidth = 2; ctx.strokeRect(x, y, p.w, p.h);
+      if (p.style === "wall") {
+        ctx.fillStyle = "rgba(0,0,0,0.2)"; ctx.fillRect(x + 4, y + 8, p.w - 8, 6);
+      }
+    }
 
-// ---------------------------------------------------------------- mouse/teclado
-function worldPos(e) {
-  const r = cv.getBoundingClientRect();
-  return { x:(e.clientX - r.left) * (W / r.width), y:(e.clientY - r.top) * (H / r.height) };
-}
-cv.addEventListener("mousedown", function (e) {
-  if (e.button === 2) return;
-  const p = worldPos(e);
-  if (tool === "select") {
-    // Alças de redimensionamento primeiro (têm prioridade sobre o elemento).
-    if (selected) {
-      const hs = handlesFor(selected.kind, selected.ref);
-      for (const h of hs) {
-        if (Math.abs(p.x - h.x) <= 14 && Math.abs(p.y - h.y) <= 14) {
-          const a = anchorFor(selected.kind, selected.ref, h.id);
-          resize = { kind:selected.kind, ref:selected.ref, handle:h.id, ax:a.x, ay:a.y };
-          pushUndo();
-          return;
+    function drawHazard(h) {
+      const hw = h.w / 2;
+      ctx.fillStyle = "rgba(217,119,79,0.25)"; ctx.fillRect(h.x - hw, h.y - 6, h.w, 10);
+      const n = Math.max(2, Math.round(h.w / 36));
+      const step = h.w / n;
+      ctx.fillStyle = "rgba(217,119,79,0.9)";
+      for (let i = 0; i < n; i++) {
+        const x0 = h.x - hw + i * step;
+        ctx.beginPath();
+        ctx.moveTo(x0 + 4, h.y); ctx.lineTo(x0 + step * 0.5, h.y - 38); ctx.lineTo(x0 + step - 4, h.y);
+        ctx.closePath(); ctx.fill();
+      }
+      ctx.strokeStyle = "rgba(247,210,124,0.8)"; ctx.lineWidth = 2;
+      for (let i = 0; i < n; i++) {
+        const x0 = h.x - hw + i * step;
+        ctx.beginPath(); ctx.moveTo(x0 + 4, h.y); ctx.lineTo(x0 + step * 0.5, h.y - 38); ctx.lineTo(x0 + step - 4, h.y); ctx.stroke();
+      }
+      ctx.fillStyle = "#f7d27c"; ctx.font = "bold 18px monospace"; ctx.textAlign = "center";
+      ctx.fillText("PERIGO", h.x, h.y - 48);
+      ctx.setLineDash([6, 6]); ctx.strokeStyle = "rgba(177,62,83,0.8)"; ctx.lineWidth = 2;
+      ctx.strokeRect(h.x - hw, h.y - 52, h.w, 52);
+      ctx.setLineDash([]);
+    }
+
+    function drawBreakable(b) {
+      const x = b.x - b.w / 2, y = b.y - b.h / 2;
+      const g = ctx.createLinearGradient(0, y, 0, y + b.h);
+      g.addColorStop(0, "#7883a0"); g.addColorStop(1, "#525b78");
+      ctx.fillStyle = g; ctx.fillRect(x, y, b.w, b.h);
+      ctx.strokeStyle = "rgba(0,0,0,0.45)"; ctx.lineWidth = 3; ctx.strokeRect(x, y, b.w, b.h);
+      ctx.strokeStyle = "rgba(0,0,0,0.18)"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(x, b.y); ctx.lineTo(x + b.w, b.y); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(b.x, y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      // trincas sugeridas
+      ctx.strokeStyle = "#2a2f45";
+      ctx.beginPath(); ctx.moveTo(x + b.w * 0.3, y); ctx.lineTo(x + b.w * 0.4, y + b.h * 0.35); ctx.lineTo(x + b.w * 0.28, y + b.h * 0.6); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x + b.w * 0.7, y + b.h * 0.3); ctx.lineTo(x + b.w * 0.6, y + b.h * 0.6); ctx.lineTo(x + b.w * 0.75, y + b.h * 0.85); ctx.stroke();
+      ctx.fillStyle = "#f4f4f4"; ctx.font = "bold 14px monospace"; ctx.textAlign = "center";
+      ctx.fillText(b.hits + " golpes", b.x, y - 8);
+    }
+
+    function drawChest(c) {
+      const x = c.x - 40, y = c.y - 52;
+      ctx.fillStyle = "#6e4a2f"; ctx.fillRect(x, y + 18, 80, 34);
+      ctx.fillStyle = "#8a5f3c"; ctx.fillRect(x, y, 80, 20);
+      ctx.strokeStyle = "#3a2617"; ctx.lineWidth = 3; ctx.strokeRect(x, y, 80, 52);
+      ctx.fillStyle = "#ffcd75"; ctx.fillRect(x + 34, y + 12, 12, 20);
+      ctx.fillStyle = "#3a2617"; ctx.beginPath(); ctx.arc(x + 40, y + 22, 3, 0, 7); ctx.fill();
+      ctx.fillStyle = "#f7d27c"; ctx.font = "13px monospace"; ctx.textAlign = "center";
+      ctx.fillText(c.coins + " moedas", c.x, y - 8);
+    }
+
+    function drawEnemy(e) {
+      const col = ENEMY_COLORS[e.kind] || "#b13e53";
+      const x = e.x - 36, y = e.y - 96;
+      ctx.fillStyle = col; ctx.fillRect(x, y, 72, 96);
+      ctx.strokeStyle = "rgba(0,0,0,0.45)"; ctx.lineWidth = 3; ctx.strokeRect(x, y, 72, 96);
+      ctx.fillStyle = "rgba(255,255,255,0.85)";
+      ctx.beginPath(); ctx.arc(e.x - 12, y + 30, 5, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.arc(e.x + 12, y + 30, 5, 0, 7); ctx.fill();
+      ctx.fillStyle = "#1a1c2c";
+      ctx.beginPath(); ctx.arc(e.x - 12, y + 30, 2, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.arc(e.x + 12, y + 30, 2, 0, 7); ctx.fill();
+      if (e.kind === "sentinela") {
+        ctx.strokeStyle = "#ffcd75"; ctx.lineWidth = 2; ctx.strokeRect(x - 3, y - 3, 78, 102);
+      }
+      ctx.fillStyle = "#fff"; ctx.font = "bold 16px monospace"; ctx.textAlign = "center";
+      ctx.fillText(e.kind.toUpperCase(), e.x, y - 10);
+    }
+
+    function drawSpawn() {
+      const s = state.spawn;
+      ctx.strokeStyle = "#38b764"; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(s.x, s.y); ctx.lineTo(s.x, s.y - 64); ctx.stroke();
+      ctx.fillStyle = "#38b764";
+      ctx.beginPath(); ctx.moveTo(s.x, s.y - 64); ctx.lineTo(s.x + 34, s.y - 52); ctx.lineTo(s.x, s.y - 40); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "rgba(56,183,100,0.9)"; ctx.font = "bold 15px monospace"; ctx.textAlign = "center";
+      ctx.fillText("SPAWN", s.x, s.y - 74);
+    }
+
+    function drawProp(p) {
+      ctx.save(); ctx.translate(p.x, p.y); ctx.scale(p.scale || 1, p.scale || 1);
+      if (p.type === "bell") {
+        ctx.strokeStyle = "#6e5a40"; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, 26); ctx.stroke();
+        ctx.fillStyle = "#cd8c52";
+        ctx.beginPath();
+        ctx.moveTo(-20, 52); ctx.lineTo(-16, 34); ctx.lineTo(-7, 26); ctx.lineTo(7, 26); ctx.lineTo(16, 34); ctx.lineTo(20, 52);
+        ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = "#ffcd75"; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = "#ffcd75"; ctx.fillRect(-22, 50, 44, 7);
+        ctx.fillStyle = "#1a1c2c"; ctx.beginPath(); ctx.arc(0, 61, 5, 0, 7); ctx.fill();
+      } else if (p.type === "crystal") {
+        ctx.fillStyle = "rgba(115,239,247,0.12)"; ctx.beginPath(); ctx.arc(0, -30, 36, 0, 7); ctx.fill();
+        ctx.fillStyle = "rgba(115,239,247,0.92)";
+        ctx.beginPath(); ctx.moveTo(-11, 0); ctx.lineTo(-5, -46); ctx.lineTo(1, -58); ctx.lineTo(7, -44); ctx.lineTo(11, 0); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = "rgba(244,244,244,0.5)"; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = "rgba(65,166,246,0.85)";
+        ctx.beginPath(); ctx.moveTo(-22, 0); ctx.lineTo(-17, -28); ctx.lineTo(-10, -20); ctx.lineTo(-9, 0); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(9, 0); ctx.lineTo(15, -34); ctx.lineTo(21, -18); ctx.lineTo(19, 0); ctx.closePath(); ctx.fill();
+      } else if (p.type === "lamp") {
+        ctx.fillStyle = "#333c57"; ctx.fillRect(-9, -6, 18, 6); ctx.fillRect(-3, -92, 6, 88);
+        ctx.fillStyle = "rgba(255,205,117,0.16)"; ctx.beginPath(); ctx.arc(0, -100, 22, 0, 7); ctx.fill();
+        ctx.fillStyle = "#ffcd75"; ctx.beginPath(); ctx.arc(0, -100, 9, 0, 7); ctx.fill();
+        ctx.fillStyle = "#fff6d8"; ctx.beginPath(); ctx.arc(-3, -103, 3, 0, 7); ctx.fill();
+      } else if (p.type === "fountain") {
+        ctx.fillStyle = "#566c86"; ctx.fillRect(-90, -26, 180, 26);
+        ctx.fillStyle = "#333c57"; ctx.fillRect(-96, -32, 192, 8);
+        ctx.fillStyle = "rgba(65,166,246,0.8)"; ctx.fillRect(-78, -38, 156, 10);
+        ctx.fillStyle = "#566c86"; ctx.fillRect(-16, -68, 32, 32);
+        ctx.fillStyle = "#333c57"; ctx.fillRect(-42, -78, 84, 12);
+        ctx.fillStyle = "rgba(65,166,246,0.7)"; ctx.fillRect(-34, -84, 68, 7);
+        ctx.fillStyle = "rgba(255,205,117,0.2)"; ctx.beginPath(); ctx.arc(0, -100, 18, 0, 7); ctx.fill();
+        ctx.fillStyle = "#ffcd75"; ctx.beginPath(); ctx.arc(0, -98, 7, 0, 7); ctx.fill();
+        ctx.fillStyle = "#566c86"; ctx.fillRect(58, -58, 14, 58);
+      }
+      ctx.restore();
+    }
+
+    function drawDoors(zc) {
+      ctx.textAlign = "center";
+      for (const d of doors) {
+        const r = { x: d.cx - 45, y: d.cy - 120, w: 90, h: 240 };
+        const col = KIND_COLORS[d.kind] || KIND_COLORS.open;
+        ctx.fillStyle = withA(col, 0.22); ctx.fillRect(r.x, r.y, r.w, r.h);
+        ctx.setLineDash([8, 6]); ctx.strokeStyle = withA(col, 0.9); ctx.lineWidth = 3;
+        ctx.strokeRect(r.x, r.y, r.w, r.h);
+        ctx.setLineDash([]);
+        // etiqueta
+        const label = d.dest + (d.name ? " · " + d.name : "") + " [" + d.kind + "]";
+        ctx.font = "bold 15px monospace";
+        const tw = ctx.measureText(label).width + 16;
+        let lx = d.cx - tw / 2, ly = d.side === "up" ? r.y + r.h + 8 : r.y - 26;
+        lx = Math.max(6, Math.min(W - tw - 6, lx));
+        ctx.fillStyle = "rgba(11,14,27,0.85)"; ctx.fillRect(lx, ly, tw, 22);
+        ctx.strokeStyle = withA(col, 0.7); ctx.lineWidth = 1; ctx.strokeRect(lx, ly, tw, 22);
+        ctx.fillStyle = col; ctx.textAlign = "left";
+        ctx.fillText(label, lx + 8, ly + 16);
+        ctx.textAlign = "center";
+      }
+    }
+
+    function drawDoorWindows(zc) {
+      for (const side of ["left", "right"]) {
+        const wallDoors = doors.filter(function (d) { return d.side === side; });
+        for (const d of wallDoors) {
+          let segs = [feetWindow(d)];
+          for (const o of wallDoors) {
+            if (o !== d) segs = subtractSegs(segs, feetWindow(o)[0], feetWindow(o)[1]);
+          }
+          const bandX = side === "left" ? 128 : 1692;
+          for (const s of segs) {
+            ctx.fillStyle = "rgba(56,183,100,0.10)"; ctx.fillRect(bandX, s[0], 100, s[1] - s[0]);
+            ctx.strokeStyle = "rgba(56,183,100,0.55)"; ctx.lineWidth = 2; ctx.strokeRect(bandX, s[0], 100, s[1] - s[0]);
+            ctx.fillStyle = "rgba(56,183,100,0.9)"; ctx.font = "13px monospace"; ctx.textAlign = "left";
+            ctx.fillText("pés " + Math.round(s[0]) + "–" + Math.round(s[1]), bandX + 6, (s[0] + s[1]) / 2 + 4);
+          }
         }
       }
     }
-    const hit = hitTest(p.x, p.y);
-    selected = hit;
-    if (hit) {
-      const rx = hit.kind === "spawn" ? state.spawn.x : hit.ref.x;
-      const ry = hit.kind === "spawn" ? state.spawn.y : hit.ref.y;
-      moveDrag = { kind:hit.kind, ref:hit.ref, ox:p.x - rx, oy:p.y - ry };
+
+    function drawDragPreview() {
+      if (!drag) return;
+      const x = Math.min(drag.sx, drag.cx), y = Math.min(drag.sy, drag.cy);
+      const w = Math.abs(drag.cx - drag.sx), h = Math.abs(drag.cy - drag.sy);
+      ctx.fillStyle = "rgba(247,210,124,0.25)";
+      ctx.strokeStyle = "#f7d27c"; ctx.lineWidth = 2;
+      if (tool === "hazard") ctx.fillRect(x, drag.sy - 52, w, 52), ctx.strokeRect(x, drag.sy - 52, w, 52);
+      else { ctx.fillRect(x, y, w, h); ctx.strokeRect(x, y, w, h); }
+      ctx.fillStyle = "#f7d27c"; ctx.font = "14px monospace"; ctx.textAlign = "left";
+      ctx.fillText(Math.round(w) + "×" + Math.round(h), x + 6, y - 8);
+    }
+
+    function drawSelection() {
+      const targets = [];
+      if (selected) targets.push(selected);
+      if (hoverEl && hoverEl !== selected && (tool === "select" || tool === "erase")) targets.push(hoverEl);
+      for (const t of targets) {
+        const b = boundsOf(t.kind, t.ref);
+        const isSel = t === selected;
+        ctx.setLineDash(isSel ? [] : [6, 6]);
+        ctx.strokeStyle = isSel ? "#f4f4f4" : "rgba(244,244,244,0.5)";
+        ctx.lineWidth = isSel ? 3 : 2;
+        ctx.strokeRect(b.x - 4, b.y - 4, b.w + 8, b.h + 8);
+        ctx.setLineDash([]);
+      }
+      // Alças de redimensionamento do elemento selecionado.
+      if (selected) {
+        const hs = handlesFor(selected.kind, selected.ref);
+        for (const h of hs) {
+          ctx.fillStyle = "#f4f4f4";
+          ctx.fillRect(h.x - 7, h.y - 7, 14, 14);
+          ctx.strokeStyle = "#1a1c2c"; ctx.lineWidth = 2;
+          ctx.strokeRect(h.x - 7, h.y - 7, 14, 14);
+        }
+      }
+      // avisos de sobreposição com portas
+      const warns = doorWarnings();
+      for (const wn of warns) {
+        const b = boundsOf(wn.el.kind, wn.el.ref);
+        ctx.strokeStyle = "rgba(255,80,80,0.95)"; ctx.lineWidth = 3; ctx.setLineDash([4, 4]);
+        ctx.strokeRect(b.x - 6, b.y - 6, b.w + 12, b.h + 12);
+        ctx.setLineDash([]);
+      }
+    }
+
+    // ---------------------------------------------------------------- avisos
+    function rectsOverlap(a, b) {
+      return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+    }
+    function doorWarnings() {
+      const out = [];
+      for (const d of doors) {
+        const dz = { x: d.cx - 45, y: d.cy - 120, w: 90, h: 240 };
+        for (const el of allElements()) {
+          if (rectsOverlap(boundsOf(el.kind, el.ref), dz)) out.push({ el: el, door: d });
+        }
+      }
+      return out;
+    }
+    const LABEL_PT = { platform: "plataforma", breakable: "parede quebradiça", hazard: "lâmina", enemy: "inimigo", chest: "baú", prop: "prop", spawn: "spawn" };
+    function refreshWarnings() {
+      const box = document.getElementById("warnings");
+      const warns = doorWarnings();
+      if (!warns.length) {
+        box.innerHTML = "<div class='okbox'>✓ Nenhum elemento sobrepondo zonas de porta.</div>";
+        return;
+      }
+      let html = "";
+      for (const w2 of warns.slice(0, 8)) {
+        html += "<div class='warnbox'>⚠ " + LABEL_PT[w2.el.kind] + " em (" + w2.el.ref.x + "," + w2.el.ref.y +
+          ") invade a porta <b>" + w2.door.dest + "</b> (" + w2.door.side + " y=" + w2.door.cy +
+          ") — risco de transição acidental.</div>";
+      }
+      if (warns.length > 8) html += "<div class='warnbox'>… e mais " + (warns.length - 8) + ".</div>";
+      box.innerHTML = html;
+    }
+
+    // ---------------------------------------------------------------- UI
+    function refreshUI() {
+      document.getElementById("objective").value = state.objective;
+      document.getElementById("exportText").value = exportText();
+      refreshProps();
+      refreshWarnings();
+      updateStatus();
+    }
+
+    function refreshProps() {
+      const panel = document.getElementById("propsPanel");
+      if (selected) {
+        const k = selected.kind, r = selected.ref;
+        let html = "<div class='proprow'><b style='color:#f7d27c'>" + k + "</b></div>";
+        html += "<div class='proprow'>x <input type='number' id='px' value='" + r.x + "'> y <input type='number' id='py' value='" + r.y + "'></div>";
+        if (k === "platform") {
+          html += "<div class='proprow'>l <input type='number' id='pw' value='" + r.w + "'> a <input type='number' id='ph' value='" + r.h + "'></div>";
+          html += "<div class='proprow'>estilo <select id='ps'>" +
+            ["stone", "warm", "root", "crystal", "wall"].map(function (s) {
+              return "<option value='" + s + "'" + (s === r.style ? " selected" : "") + ">" + s + "</option>";
+            }).join("") + "</select></div>";
+        }
+        if (k === "hazard") html += "<div class='proprow'>largura <input type='number' id='phw' value='" + r.w + "'></div>";
+        if (k === "breakable") html += "<div class='proprow'>golpes <input type='number' id='pwh' value='" + r.hits + "'></div>";
+        if (k === "chest") html += "<div class='proprow'>moedas <input type='number' id='pcc' value='" + r.coins + "'></div>";
+        if (k === "prop") html += "<div class='proprow'>escala <input type='number' id='psc' step='0.1' value='" + (r.scale || 1) + "'></div>";
+        html += "<div class='proprow'><button id='pdel'>Excluir (Del)</button></div>";
+        panel.innerHTML = html;
+        const bind = function (id, fn) {
+          const el = document.getElementById(id);
+          if (el) el.onchange = function () { pushUndo(); fn(el.value); saveLS(); draw(); refreshUI(); };
+        };
+        bind("px", function (v) { r.x = parseInt(v) || 0; });
+        bind("py", function (v) { r.y = parseInt(v) || 0; });
+        bind("pw", function (v) { r.w = Math.max(16, parseInt(v) || 16); });
+        bind("ph", function (v) { r.h = Math.max(16, parseInt(v) || 16); });
+        bind("ps", function (v) { r.style = v; });
+        bind("phw", function (v) { r.w = Math.max(48, parseInt(v) || 48); });
+        bind("pwh", function (v) { r.hits = Math.max(1, parseInt(v) || 1); });
+        bind("pcc", function (v) { r.coins = Math.max(0, parseInt(v) || 0); });
+        bind("psc", function (v) { r.scale = Math.max(0.2, parseFloat(v) || 1); });
+        document.getElementById("pdel").onclick = deleteSelected;
+        return;
+      }
+      if (tool === "platform" || tool === "wall") {
+        panel.innerHTML = "<div class='hint'>Arraste no canvas para criar. Estilo para novas plataformas:</div>" +
+          "<div class='proprow'><select id='nps'>" +
+          ["stone", "warm", "root", "crystal", "wall"].map(function (s) {
+            return "<option value='" + s + "'" + (s === newPlatformStyle ? " selected" : "") + ">" + s + "</option>";
+          }).join("") + "</select></div>";
+        document.getElementById("nps").onchange = function (e) { newPlatformStyle = e.target.value; };
+        return;
+      }
+      if (tool === "chest") {
+        panel.innerHTML = "<div class='proprow'>moedas por baú: <input type='number' id='ncc' value='" + newChestCoins + "'></div>";
+        document.getElementById("ncc").onchange = function (e) { newChestCoins = Math.max(0, parseInt(e.target.value) || 0); };
+        return;
+      }
+      if (tool === "breakable") {
+        panel.innerHTML = "<div class='hint'>Arraste para criar. Golpes para quebrar:</div>" +
+          "<div class='proprow'><input type='number' id='nwh' value='" + newWallHits + "'></div>";
+        document.getElementById("nwh").onchange = function (e) { newWallHits = Math.max(1, parseInt(e.target.value) || 1); };
+        return;
+      }
+      if (tool.indexOf("prop_") === 0) {
+        panel.innerHTML = "<div class='proprow'>escala: <input type='number' step='0.1' id='npsc' value='" + newPropScale + "'></div>";
+        document.getElementById("npsc").onchange = function (e) { newPropScale = Math.max(0.2, parseFloat(e.target.value) || 1); };
+        return;
+      }
+      panel.innerHTML = "<div class='hint'>Clique para posicionar. Segure e arraste (plataforma/parede/lâmina) define tamanho. Botão direito apaga.</div>";
+    }
+
+    let mouseWorld = { x: 0, y: 0 };
+    function updateStatus() {
+      const st = document.getElementById("status");
+      const counts = state.platforms.length + " plat · " + state.breakables.length + " quebráveis · " + state.enemies.length +
+        " inimigos · " + state.chests.length + " baús · " + state.hazards.length + " lâminas · " + state.props.length + " props";
+      const warns = doorWarnings().length;
+      st.innerHTML = "<span>x:" + Math.round(mouseWorld.x) + " y:" + Math.round(mouseWorld.y) + "</span>" +
+        "<span>snap " + (snapOn ? "16px" : "off") + "</span>" +
+        "<span>" + counts + "</span>" +
+        "<span class='" + (warns ? "warn" : "") + "'>" + (warns ? "⚠ " + warns + " sobreposição(ões) de porta" : "✓ portas livres") + "</span>" +
+        "<span>ferramenta: " + tool + "</span>";
+    }
+
+    function toast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(t._h);
+      t._h = setTimeout(function () { t.classList.remove("show"); }, 2200);
+    }
+
+    // ---------------------------------------------------------------- rooms
+    function buildRoomSelect() {
+      const sel = document.getElementById("roomSelect");
+      const ids = Object.keys(MAPDATA.rooms).sort();
+      for (const id of ids) {
+        const r = MAPDATA.rooms[id];
+        const o = document.createElement("option");
+        o.value = id;
+        o.textContent = id + " — " + (r.n || "") + " (" + (r.z || "") + ")";
+        sel.appendChild(o);
+      }
+      sel.value = roomId;
+      sel.onchange = function () { switchRoom(sel.value); };
+    }
+    function switchRoom(id, force) {
+      if (id === roomId && !force) return;
+      store[roomId] = state;
+      roomId = id;
+      if (store[id]) {
+        state = store[id];
+      } else if (GAME_CRAFTED[id]) {
+        state = fromGame(GAME_CRAFTED[id]);
+        toast("Dados atuais do jogo carregados para " + id);
+      } else {
+        state = emptyState();
+      }
+      selected = null; drag = null; moveDrag = null;
+      doors = computeDoors(id);
+      document.getElementById("roomSelect").value = id;
+      saveLS(); draw(); refreshUI();
+    }
+
+    // ---------------------------------------------------------------- import/export
+    function loadImportedText(text) {
+      let data;
+      try { data = JSON.parse(text); } catch (e) { toast("JSON inválido: " + e.message); return; }
+      let id = roomId, c = null;
+      if (typeof data === "object" && data !== null) {
+        if (data[roomId]) { c = data[roomId]; }
+        else {
+          const keys = Object.keys(data).filter(function (k) { return k[0] !== "_"; });
+          if (keys.length >= 1 && (data[keys[0]].platforms || data[keys[0]].coins || data[keys[0]].enemies || data[keys[0]].chests || data[keys[0]].props || data[keys[0]].spawn || data[keys[0]].objective)) {
+            id = keys[0]; c = data[id];
+          } else if (data.platforms || data.coins || data.enemies || data.chests || data.props || data.spawn || data.objective !== undefined) {
+            c = data;
+          }
+        }
+      }
+      if (!c) { toast("Não achei dados de sala no JSON"); return; }
+      if (!MAPDATA.rooms[id]) { toast("Sala " + id + " não existe no mapa"); return; }
+      store[id] = fromGame(c);
+      if (id !== roomId) { roomId = id; }
+      state = store[id];
+      selected = null;
+      doors = computeDoors(id);
+      document.getElementById("roomSelect").value = id;
+      undoStack.length = 0; redoStack.length = 0;
+      saveLS(); draw(); refreshUI();
+      toast("Importado: " + id);
+    }
+
+    function copyExport() {
+      const ta = document.getElementById("exportText");
+      ta.value = exportText();
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(ta.value).then(function () { toast("JSON copiado!"); }).catch(function () { toast(ok ? "Copiado!" : "Copie do quadro de texto"); });
+      } else {
+        toast(ok ? "JSON copiado!" : "Copie do quadro de texto");
+      }
+    }
+    function downloadExport() {
+      const blob = new Blob([exportText()], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = roomId + ".json";
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    }
+
+    // ---------------------------------------------------------------- mouse/teclado
+    function worldPos(e) {
+      const r = cv.getBoundingClientRect();
+      return { x: (e.clientX - r.left) * (W / r.width), y: (e.clientY - r.top) * (H / r.height) };
+    }
+    cv.addEventListener("mousedown", function (e) {
+      if (e.button === 2) return;
+      const p = worldPos(e);
+      if (tool === "select") {
+        // Alças de redimensionamento primeiro (têm prioridade sobre o elemento).
+        if (selected) {
+          const hs = handlesFor(selected.kind, selected.ref);
+          for (const h of hs) {
+            if (Math.abs(p.x - h.x) <= 14 && Math.abs(p.y - h.y) <= 14) {
+              const a = anchorFor(selected.kind, selected.ref, h.id);
+              resize = { kind: selected.kind, ref: selected.ref, handle: h.id, ax: a.x, ay: a.y };
+              pushUndo();
+              return;
+            }
+          }
+        }
+        const hit = hitTest(p.x, p.y);
+        selected = hit;
+        if (hit) {
+          const rx = hit.kind === "spawn" ? state.spawn.x : hit.ref.x;
+          const ry = hit.kind === "spawn" ? state.spawn.y : hit.ref.y;
+          moveDrag = { kind: hit.kind, ref: hit.ref, ox: p.x - rx, oy: p.y - ry };
+          pushUndo();
+        }
+        refreshProps(); draw();
+        return;
+      }
+      if (tool === "erase") { eraseAt(p.x, p.y); return; }
+      if (isRectTool(tool)) { drag = { sx: snap(p.x), sy: snap(p.y), cx: snap(p.x), cy: snap(p.y) }; draw(); return; }
       pushUndo();
+      const placed = placeAt(p.x, p.y);
+      if (placed) { selected = placed; }
+      saveLS(); draw(); refreshUI();
+    });
+    cv.addEventListener("mousemove", function (e) {
+      const p = worldPos(e);
+      mouseWorld = p;
+      if (drag) { drag.cx = snap(p.x); drag.cy = snap(p.y); }
+      else if (resize) {
+        const mx = snap(p.x), my = snap(p.y);
+        const r = resize.ref;
+        if (resize.kind === "hazard") {
+          const w = Math.max(48, snap(Math.abs(mx - resize.ax)));
+          r.w = w;
+          r.x = mx >= resize.ax ? resize.ax + w / 2 : resize.ax - w / 2;
+        } else {
+          const w = Math.max(32, snap(Math.abs(mx - resize.ax)));
+          const h = Math.max(16, snap(Math.abs(my - resize.ay)));
+          r.w = w; r.h = h;
+          r.x = resize.ax + (mx >= resize.ax ? w / 2 : -w / 2);
+          r.y = resize.ay + (my >= resize.ay ? h / 2 : -h / 2);
+        }
+      }
+      else if (moveDrag) {
+        if (moveDrag.kind === "spawn") { state.spawn.x = snap(p.x - moveDrag.ox); state.spawn.y = snap(p.y - moveDrag.oy); }
+        else { moveDrag.ref.x = snap(p.x - moveDrag.ox); moveDrag.ref.y = snap(p.y - moveDrag.oy); }
+      } else if (tool === "select" || tool === "erase") {
+        hoverEl = hitTest(p.x, p.y);
+      } else hoverEl = null;
+      draw();
+    });
+    window.addEventListener("mouseup", function () {
+      if (drag) commitRect();
+      if (resize) { resize = null; saveLS(); refreshUI(); }
+      if (moveDrag) { moveDrag = null; saveLS(); refreshUI(); }
+    });
+    cv.addEventListener("contextmenu", function (e) {
+      e.preventDefault();
+      const p = worldPos(e);
+      eraseAt(p.x, p.y);
+    });
+    cv.addEventListener("mouseleave", function () { hoverEl = null; draw(); });
+
+    window.addEventListener("keydown", function (e) {
+      const tag = (e.target.tagName || "").toLowerCase();
+      if (tag === "input" || tag === "textarea" || tag === "select") return;
+      const k = e.key.toLowerCase();
+      if ((e.ctrlKey || e.metaKey) && k === "z") { e.preventDefault(); if (e.shiftKey) redo(); else undo(); return; }
+      if ((e.ctrlKey || e.metaKey) && k === "y") { e.preventDefault(); redo(); return; }
+      if (e.ctrlKey || e.metaKey) return;
+      if (k === "escape") { selected = null; drag = null; refreshProps(); draw(); return; }
+      if (k === "delete" || k === "backspace") { e.preventDefault(); deleteSelected(); return; }
+      if (KEYMAP[k]) { setTool(KEYMAP[k]); }
+    });
+
+    // ---------------------------------------------------------------- legenda
+    function buildLegend() {
+      const L = document.getElementById("legendBox");
+      const items = [
+        ["#6b7691", "Plataforma de pedra (stone)"],
+        ["#c9a86a", "Plataforma quente (warm)"],
+        ["#7da87a", "Plataforma raiz (root) — bosque"],
+        ["#79c8e8", "Plataforma cristal (crystal) — minas"],
+        ["#8b93b8", "Parede (wall) — bloco sólido"],
+        ["#7883a0", "Parede quebradiça — desmorona em N golpes"],
+        ["#8a5f3c", "Baú (persiste aberto no save)"],
+        ["#b13e53", "Grunt (inimigo básico, parrável)"],
+        ["#8f2f43", "Sentinela (golpe carregado SEM parry)"],
+        ["#696a86", "Dummy (treino de ataque/parry)"],
+        ["#d9774f", "Lâmina PERIGO (0.5 dano, cooldown 0.8s)"],
+        ["#38b764", "Spawn do jogador (bandeira verde)"],
+        ["#cd8c52", "Prop: sino (balança)"],
+        ["#73eff7", "Prop: cristal (brilha)"],
+        ["#ffd98a", "Prop: lâmpada (Refúgio)"],
+        ["#566c86", "Prop: fonte (marco)"]
+      ];
+      let html = items.map(function (it) { return "<div class='legend-item'><span class='chip' style='background:" + it[0] + "'></span>" + it[1] + "</div>"; }).join("");
+      html += "<div class='legend-item'><span class='chip' style='background:rgba(255,205,117,.5)'></span>Porta aberta (gold)</div>";
+      html += "<div class='legend-item'><span class='chip' style='background:rgba(177,62,83,.5)'></span>Porta trancada (locked)</div>";
+      html += "<div class='legend-item'><span class='chip' style='background:rgba(148,176,194,.5)'></span>Porta secundária</div>";
+      html += "<div class='legend-item'><span class='chip' style='background:rgba(56,183,100,.5)'></span>Porta secreta</div>";
+      html += "<div class='legend-item'><span class='chip' style='background:rgba(56,183,100,.25);border-color:#38b764'></span>Janela segura de pés da porta</div>";
+      html += "<div class='legend-item'><span class='chip' style='background:rgba(255,80,80,.3);border-color:#f55'></span>⚠ Elemento invadindo porta = transição acidental</div>";
+      L.innerHTML = html;
     }
-    refreshProps(); draw();
-    return;
-  }
-  if (tool === "erase") { eraseAt(p.x, p.y); return; }
-  if (isRectTool(tool)) { drag = { sx:snap(p.x), sy:snap(p.y), cx:snap(p.x), cy:snap(p.y) }; draw(); return; }
-  pushUndo();
-  const placed = placeAt(p.x, p.y);
-  if (placed) { selected = placed; }
-  saveLS(); draw(); refreshUI();
-});
-cv.addEventListener("mousemove", function (e) {
-  const p = worldPos(e);
-  mouseWorld = p;
-  if (drag) { drag.cx = snap(p.x); drag.cy = snap(p.y); }
-  else if (resize) {
-    const mx = snap(p.x), my = snap(p.y);
-    const r = resize.ref;
-    if (resize.kind === "hazard") {
-      const w = Math.max(48, snap(Math.abs(mx - resize.ax)));
-      r.w = w;
-      r.x = mx >= resize.ax ? resize.ax + w / 2 : resize.ax - w / 2;
-    } else {
-      const w = Math.max(32, snap(Math.abs(mx - resize.ax)));
-      const h = Math.max(16, snap(Math.abs(my - resize.ay)));
-      r.w = w; r.h = h;
-      r.x = resize.ax + (mx >= resize.ax ? w / 2 : -w / 2);
-      r.y = resize.ay + (my >= resize.ay ? h / 2 : -h / 2);
+
+    // ---------------------------------------------------------------- init
+    function init() {
+      buildPalette();
+      buildRoomSelect();
+      buildLegend();
+      loadLS();
+      doors = computeDoors(roomId);
+      if (store[roomId]) state = store[roomId];
+      else if (GAME_CRAFTED[roomId]) state = fromGame(GAME_CRAFTED[roomId]);
+      document.getElementById("objective").oninput = function (e) { state.objective = e.target.value; saveLS(); document.getElementById("exportText").value = exportText(); };
+      document.getElementById("btnUndo").onclick = undo;
+      document.getElementById("btnRedo").onclick = redo;
+      document.getElementById("btnGrid").onclick = function () { gridOn = !gridOn; this.classList.toggle("toggled", gridOn); draw(); };
+      document.getElementById("btnSnap").onclick = function () { snapOn = !snapOn; this.classList.toggle("toggled", snapOn); draw(); };
+      document.getElementById("btnWindows").onclick = function () { windowsOn = !windowsOn; this.classList.toggle("toggled", windowsOn); draw(); };
+      document.getElementById("btnClear").onclick = function () {
+        if (!confirm("Limpar todos os elementos da sala " + roomId + "?")) return;
+        pushUndo();
+        state = emptyState();
+        selected = null;
+        saveLS(); draw(); refreshUI();
+      };
+      document.getElementById("btnImport").onclick = function () { document.getElementById("fileInput").click(); };
+      document.getElementById("fileInput").onchange = function (e) {
+        const f = e.target.files[0];
+        if (!f) return;
+        const rd = new FileReader();
+        rd.onload = function () { loadImportedText(String(rd.result)); };
+        rd.readAsText(f);
+        e.target.value = "";
+      };
+      document.getElementById("btnExport").onclick = function () {
+        const p = document.getElementById("exportPanel");
+        p.classList.toggle("open");
+        if (p.classList.contains("open")) { document.getElementById("exportText").value = exportText(); }
+      };
+      document.getElementById("btnCopy").onclick = copyExport;
+      document.getElementById("btnDownload").onclick = downloadExport;
+      document.getElementById("btnImportText").onclick = function () {
+        const t = document.getElementById("pasteText").value.trim();
+        if (t) loadImportedText(t);
+      };
+      window.addEventListener("beforeunload", saveLS);
+      setTool("select");
+      draw();
+      refreshUI();
+      window.EDITOR = {
+        get state() { return state; },
+        get roomId() { return roomId; },
+        get doors() { return doors; },
+        exportText: exportText,
+        toGame: toGame,
+        fromGame: fromGame,
+        switchRoom: switchRoom,
+        setTool: setTool,
+        computeDoors: computeDoors
+      };
     }
-  }
-  else if (moveDrag) {
-    if (moveDrag.kind === "spawn") { state.spawn.x = snap(p.x - moveDrag.ox); state.spawn.y = snap(p.y - moveDrag.oy); }
-    else { moveDrag.ref.x = snap(p.x - moveDrag.ox); moveDrag.ref.y = snap(p.y - moveDrag.oy); }
-  } else if (tool === "select" || tool === "erase") {
-    hoverEl = hitTest(p.x, p.y);
-  } else hoverEl = null;
-  draw();
-});
-window.addEventListener("mouseup", function () {
-  if (drag) commitRect();
-  if (resize) { resize = null; saveLS(); refreshUI(); }
-  if (moveDrag) { moveDrag = null; saveLS(); refreshUI(); }
-});
-cv.addEventListener("contextmenu", function (e) {
-  e.preventDefault();
-  const p = worldPos(e);
-  eraseAt(p.x, p.y);
-});
-cv.addEventListener("mouseleave", function () { hoverEl = null; draw(); });
-
-window.addEventListener("keydown", function (e) {
-  const tag = (e.target.tagName || "").toLowerCase();
-  if (tag === "input" || tag === "textarea" || tag === "select") return;
-  const k = e.key.toLowerCase();
-  if ((e.ctrlKey || e.metaKey) && k === "z") { e.preventDefault(); if (e.shiftKey) redo(); else undo(); return; }
-  if ((e.ctrlKey || e.metaKey) && k === "y") { e.preventDefault(); redo(); return; }
-  if (e.ctrlKey || e.metaKey) return;
-  if (k === "escape") { selected = null; drag = null; refreshProps(); draw(); return; }
-  if (k === "delete" || k === "backspace") { e.preventDefault(); deleteSelected(); return; }
-  if (KEYMAP[k]) { setTool(KEYMAP[k]); }
-});
-
-// ---------------------------------------------------------------- legenda
-function buildLegend() {
-  const L = document.getElementById("legendBox");
-  const items = [
-    ["#6b7691", "Plataforma de pedra (stone)"],
-    ["#c9a86a", "Plataforma quente (warm)"],
-    ["#7da87a", "Plataforma raiz (root) — bosque"],
-    ["#79c8e8", "Plataforma cristal (crystal) — minas"],
-    ["#8b93b8", "Parede (wall) — bloco sólido"],
-    ["#7883a0", "Parede quebradiça — desmorona em N golpes"],
-    ["#8a5f3c", "Baú (persiste aberto no save)"],
-    ["#b13e53", "Grunt (inimigo básico, parrável)"],
-    ["#8f2f43", "Sentinela (golpe carregado SEM parry)"],
-    ["#696a86", "Dummy (treino de ataque/parry)"],
-    ["#d9774f", "Lâmina PERIGO (0.5 dano, cooldown 0.8s)"],
-    ["#38b764", "Spawn do jogador (bandeira verde)"],
-    ["#cd8c52", "Prop: sino (balança)"],
-    ["#73eff7", "Prop: cristal (brilha)"],
-    ["#ffd98a", "Prop: lâmpada (Refúgio)"],
-    ["#566c86", "Prop: fonte (marco)"]
-  ];
-  let html = items.map(function (it) { return "<div class='legend-item'><span class='chip' style='background:" + it[0] + "'></span>" + it[1] + "</div>"; }).join("");
-  html += "<div class='legend-item'><span class='chip' style='background:rgba(255,205,117,.5)'></span>Porta aberta (gold)</div>";
-  html += "<div class='legend-item'><span class='chip' style='background:rgba(177,62,83,.5)'></span>Porta trancada (locked)</div>";
-  html += "<div class='legend-item'><span class='chip' style='background:rgba(148,176,194,.5)'></span>Porta secundária</div>";
-  html += "<div class='legend-item'><span class='chip' style='background:rgba(56,183,100,.5)'></span>Porta secreta</div>";
-  html += "<div class='legend-item'><span class='chip' style='background:rgba(56,183,100,.25);border-color:#38b764'></span>Janela segura de pés da porta</div>";
-  html += "<div class='legend-item'><span class='chip' style='background:rgba(255,80,80,.3);border-color:#f55'></span>⚠ Elemento invadindo porta = transição acidental</div>";
-  L.innerHTML = html;
-}
-
-// ---------------------------------------------------------------- init
-function init() {
-  buildPalette();
-  buildRoomSelect();
-  buildLegend();
-  loadLS();
-  doors = computeDoors(roomId);
-  if (store[roomId]) state = store[roomId];
-  else if (GAME_CRAFTED[roomId]) state = fromGame(GAME_CRAFTED[roomId]);
-  document.getElementById("objective").oninput = function (e) { state.objective = e.target.value; saveLS(); document.getElementById("exportText").value = exportText(); };
-  document.getElementById("btnUndo").onclick = undo;
-  document.getElementById("btnRedo").onclick = redo;
-  document.getElementById("btnGrid").onclick = function () { gridOn = !gridOn; this.classList.toggle("toggled", gridOn); draw(); };
-  document.getElementById("btnSnap").onclick = function () { snapOn = !snapOn; this.classList.toggle("toggled", snapOn); draw(); };
-  document.getElementById("btnWindows").onclick = function () { windowsOn = !windowsOn; this.classList.toggle("toggled", windowsOn); draw(); };
-  document.getElementById("btnClear").onclick = function () {
-    if (!confirm("Limpar todos os elementos da sala " + roomId + "?")) return;
-    pushUndo();
-    state = emptyState();
-    selected = null;
-    saveLS(); draw(); refreshUI();
-  };
-  document.getElementById("btnImport").onclick = function () { document.getElementById("fileInput").click(); };
-  document.getElementById("fileInput").onchange = function (e) {
-    const f = e.target.files[0];
-    if (!f) return;
-    const rd = new FileReader();
-    rd.onload = function () { loadImportedText(String(rd.result)); };
-    rd.readAsText(f);
-    e.target.value = "";
-  };
-  document.getElementById("btnExport").onclick = function () {
-    const p = document.getElementById("exportPanel");
-    p.classList.toggle("open");
-    if (p.classList.contains("open")) { document.getElementById("exportText").value = exportText(); }
-  };
-  document.getElementById("btnCopy").onclick = copyExport;
-  document.getElementById("btnDownload").onclick = downloadExport;
-  document.getElementById("btnImportText").onclick = function () {
-    const t = document.getElementById("pasteText").value.trim();
-    if (t) loadImportedText(t);
-  };
-  window.addEventListener("beforeunload", saveLS);
-  setTool("select");
-  draw();
-  refreshUI();
-  window.EDITOR = {
-    get state() { return state; },
-    get roomId() { return roomId; },
-    get doors() { return doors; },
-    exportText: exportText,
-    toGame: toGame,
-    fromGame: fromGame,
-    switchRoom: switchRoom,
-    setTool: setTool,
-    computeDoors: computeDoors
-  };
-}
-init();
-</script>
+    init();
+  </script>
 </body>
+
 </html>
