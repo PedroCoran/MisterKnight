@@ -1,3 +1,26 @@
 {
-	"_doc": "Salas crafted via design/editor.html (level design manual, começando do zero). Schema: platforms=[x,y,w,h?,estilo], breakables=[x,y,w,h,golpes?], enemies=[id,x,y], hazards=[x,y,w?], props=[tipo,x,y,escala?], chests=[x,y,moedas?], spawn=[x,y], objective=texto. Estilos: stone|warm|root|crystal|wall. Props: bell|crystal|lamp|fountain. Moedas NÃO são posicionáveis no level: o jogo só coleta moedas de inimigos mortos (drop) e baús. Ver design/00-guia-level-design.md."
+	"_doc": "Salas crafted via plugin @tool (Projeto > Ferramentas > Editor de salas crafted; cena scenes/world/room_edit.tscn). Schema: platforms=[x,y,w,h?,estilo], breakables=[x,y,w,h,golpes?], enemies=[id,x,y], hazards=[x,y,w?], props=[tipo,x,y,escala?], chests=[x,y,moedas?], spawn=[x,y], doors=[x,y,destino], objective=texto. Estilos: stone|warm|root|crystal|wall. Props: bell|crystal|lamp|fountain. SALAS CRAFTED NÃO TEM PORTAS AUTOMÁTICAS DO MAPA — só as portas do campo 'doors' (viajam pelo mapa; travas continuam valendo). Moedas NÃO são posicionáveis (só drop de inimigos e baús). Ver design/00-guia-level-design.md.",
+	"HUB-01": {
+		"platforms": [
+			[1872, 400, 112, 784, "wall"],
+			[1392, 912, 160, 16, "stone"],
+			[1088, 928, 176, 144, "wall"],
+			[624, 800, 432, 16, "stone"],
+			[176, 688, 272, 16, "stone"],
+			[16, 840, 32, 320, "wall"]
+		],
+		"breakables": [
+			[1864, 896, 112, 208, 3]
+		],
+		"enemies": [
+			["grunt", 480, 1008]
+		],
+		"chests": [
+			[320, 992, 6]
+		],
+		"spawn": [
+			1648,
+			1008
+		]
+	}
 }

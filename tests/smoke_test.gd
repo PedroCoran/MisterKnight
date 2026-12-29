@@ -18,6 +18,7 @@ func _ready() -> void:
 	_test_world_map_locks()
 	await _test_crafted_rooms()
 	await _test_crafted_extras()
+	await _test_room_editor_export()
 	await _test_saves()
 	if _failures.is_empty():
 		print("SMOKE TEST: OK")
@@ -182,6 +183,17 @@ func _test_crafted_rooms() -> void:
 		var enemies := room.find_children("*", "EnemyBase", true, false).size()
 		enemies += room.find_children("*", "Dummy", true, false).size()
 		_check(enemies == n_enemies, "%s: contagem de inimigos errada (esperados %d)" % [room_id, n_enemies])
+		# Salas crafted só têm as portas do JSON (sem portas automáticas do mapa).
+		var doors_node := room.get_node_or_null("Doors") as Node
+		var expected_doors := 0
+		if data.has("doors"):
+			for d in data.get("doors", []):
+				var darr: Array = d
+				if darr.size() >= 3 and str(darr[2]) != "" and not WorldState.room(str(darr[2])).is_empty():
+					expected_doors += 1
+		var actual_doors := doors_node.get_child_count() if doors_node != null else -1
+		_check(actual_doors == expected_doors,
+			"%s: %d portas esperadas (JSON), vieram %d" % [room_id, expected_doors, actual_doors])
 		if data.has("objective"):
 			_check(room.find_child("ObjectivePanel", true, false) != null,
 				"%s: painel de objetivo ausente" % room_id)
@@ -203,6 +215,7 @@ func _test_crafted_extras() -> void:
 		"breakables": [[1400, 908, 120, 200, 2]],
 		"chests": [[500, 940, 4]],
 		"spawn": [700, 1008],
+		"doors": [[1850, 848, "HUB-01"]],
 	}
 	var original := WorldState.current_room
 	WorldState.current_room = "TEST-99"
@@ -216,6 +229,8 @@ func _test_crafted_extras() -> void:
 		"spawn crafted deveria posicionar o jogador em (700,1008), veio %s" % str(player.global_position if player != null else "null"))
 	_check(room.find_children("*", "Chest", true, false).size() == 1,
 		"TEST-99 deveria ter 1 baú crafted")
+	_check(room.find_child("Door_HUB-01", true, false) != null,
+		"TEST-99 deveria ter a porta crafted para HUB-01")
 	# Parede quebradiça: golpes do jogador (AttackHitbox mask 32 -> Hurtbox da
 	# parede na layer 32) devem quebrá-la em exatamente `hits` golpes.
 	var walls := room.find_children("*", "BreakableWall", true, false)
@@ -237,6 +252,65 @@ func _test_crafted_extras() -> void:
 	WorldState.rooms.erase("TEST-99")
 	WorldState.crafted_rooms.erase("TEST-99")
 	WorldState.current_room = original
+
+
+func _test_room_editor_export() -> void:
+	# Plugin @tool: a cena RoomEdit exporta RoomPieces para o JSON crafted
+	# (usa um caminho temporário para não tocar nos dados reais).
+	var test_path := "user://test_crafted_export.json"
+	var dir := DirAccess.open("user://")
+	if dir != null and dir.file_exists("test_crafted_export.json"):
+		dir.remove("test_crafted_export.json")
+	# Pré-semeia o arquivo de teste: o export precisa MERGEAR em out_path,
+	# preservando _doc e as outras salas.
+	var seed_file := FileAccess.open(test_path, FileAccess.WRITE)
+	if seed_file != null:
+		seed_file.store_string(JSON.stringify({"_doc": "seed", "HUB-01": {"platforms": [[1, 2, 3, 4, "stone"]]}}))
+		seed_file.close()
+	var editor: Node = preload("res://scenes/world/room_edit.tscn").instantiate()
+	editor.set("out_path", test_path)
+	add_child(editor)
+	await get_tree().process_frame
+	editor.set("room_id", "TEST-EXP")
+	editor.set("objective", "Teste de exportação")
+	var p1 := RoomPiece.new()
+	p1.kind = RoomPiece.Kind.PLATFORM
+	p1.position = Vector2(500, 880)
+	p1.size = Vector2(160, 48)
+	p1.style = "root"
+	editor.add_child(p1)
+	var p2 := RoomPiece.new()
+	p2.kind = RoomPiece.Kind.DOOR
+	p2.position = Vector2(1850, 848)
+	p2.dest = "HUB-01"
+	editor.add_child(p2)
+	var p3 := RoomPiece.new()
+	p3.kind = RoomPiece.Kind.SPAWN
+	p3.position = Vector2(300, 1008)
+	editor.add_child(p3)
+	editor.call("_export_room")
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(test_path))
+	_check(data is Dictionary, "editor: export deveria gerar um Dictionary")
+	if data is Dictionary:
+		_check(data.has("_doc"), "editor: _doc deveria ser preservado")
+		_check(data.has("HUB-01"), "editor: outras salas deveriam ser preservadas")
+		var room: Dictionary = data.get("TEST-EXP", {})
+		var plats: Array = room.get("platforms", [])
+		_check(plats.size() == 1, "editor: 1 plataforma esperada, vieram %d" % plats.size())
+		if plats.size() == 1:
+			var p: Array = plats[0]
+			_check(int(p[0]) == 500 and int(p[1]) == 880 and int(p[2]) == 160 and int(p[3]) == 48 and str(p[4]) == "root",
+				"editor: plataforma gravada errada: %s" % str(p))
+		var drs: Array = room.get("doors", [])
+		_check(drs.size() == 1 and str(drs[0][2]) == "HUB-01", "editor: porta não gravada corretamente")
+		var sp: Array = room.get("spawn", [])
+		_check(sp.size() == 2 and int(sp[0]) == 300 and int(sp[1]) == 1008, "editor: spawn não gravado corretamente")
+		_check(str(room.get("objective", "")) == "Teste de exportação", "editor: objective não gravado")
+	editor.queue_free()
+	await get_tree().process_frame
+	var dir2 := DirAccess.open("user://")
+	if dir2 != null:
+		dir2.remove("test_crafted_export.json")
 
 
 func _test_saves() -> void:

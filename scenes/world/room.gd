@@ -867,6 +867,13 @@ func _build_objective_panel() -> void:
 # --------------------------------------------------------------------------- portas
 
 func _build_doors() -> void:
+	var crafted := WorldState.crafted_room(str(_info.get("id", "")))
+	if not crafted.is_empty():
+		# Sala crafted: as saídas são SOMENTE as portas posicionadas no design
+		# (JSON "doors"); as portas automáticas do mapa não se aplicam.
+		if crafted.has("doors"):
+			_build_crafted_doors(crafted)
+		return
 	var stack := {"left": 0, "right": 0, "up": 0, "down": 0}
 	for connection in WorldState.connections(WorldState.current_room):
 		var other: Dictionary = connection.room
@@ -908,6 +915,26 @@ func _add_door(connection: Dictionary, side: String, index: int) -> void:
 	# continua funcional (Area2D + colisao) e visivel no mapa (tecla E).
 	door.body_entered.connect(_on_door_entered.bind(target))
 	doors.add_child(door)
+
+
+## Portas definidas no JSON crafted: [[x, y, destino]] — substituem as portas
+## automáticas do mapa. Travas continuam valendo via WorldState.travel().
+func _build_crafted_doors(crafted: Dictionary) -> void:
+	for entry in crafted.get("doors", []):
+		var dest := str(entry[2]) if entry.size() >= 3 else ""
+		if dest.is_empty() or WorldState.room(dest).is_empty():
+			push_warning("Room: porta crafted com destino inválido '%s' ignorada." % dest)
+			continue
+		var door := Area2D.new()
+		door.name = "Door_%s" % dest
+		door.position = Vector2(float(entry[0]), float(entry[1]))
+		var shape := CollisionShape2D.new()
+		var rect := RectangleShape2D.new()
+		rect.size = Vector2(90, 240)
+		shape.shape = rect
+		door.add_child(shape)
+		door.body_entered.connect(_on_door_entered.bind(dest))
+		doors.add_child(door)
 
 
 func _on_door_entered(body: Node2D, target: String) -> void:

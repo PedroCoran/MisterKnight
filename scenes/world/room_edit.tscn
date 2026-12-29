@@ -1,0 +1,36 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/room_editor.gd" id="1"]
+
+[node name="RoomEdit" type="Node2D"]
+script = ExtResource("1")
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="TopBar" type="PanelContainer" parent="UI"]
+offset_left = 8.0
+offset_top = 8.0
+offset_right = 1500.0
+offset_bottom = 60.0
+
+[node name="Bar" type="HBoxContainer" parent="UI/TopBar"]
+theme_override_constants/separation = 8
+
+[node name="RoomOption" type="OptionButton" parent="UI/TopBar/Bar"]
+custom_minimum_size = Vector2(330, 42)
+
+[node name="ObjectiveInput" type="LineEdit" parent="UI/TopBar/Bar"]
+custom_minimum_size = Vector2(430, 42)
+placeholder_text = "Objetivo da sala (opcional)"
+
+[node name="LoadRoomButton" type="Button" parent="UI/TopBar/Bar"]
+custom_minimum_size = Vector2(150, 42)
+text = "Carregar Sala"
+
+[node name="ExportButton" type="Button" parent="UI/TopBar/Bar"]
+custom_minimum_size = Vector2(130, 42)
+text = "Exportar"
+
+[node name="StatusLabel" type="Label" parent="UI/TopBar/Bar"]
+custom_minimum_size = Vector2(420, 42)
+text = "Escolha a sala e desenhe (Adicionar nó > RoomPiece)"
