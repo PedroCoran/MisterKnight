@@ -18,6 +18,14 @@ const COIN_SCRIPT := preload("res://scripts/coin.gd")
 const CHEST_SCRIPT := preload("res://scripts/chest.gd")
 const FX_PARTICLES_SCRIPT := preload("res://scripts/fx_particles.gd")
 const ROOM_CHALLENGE_SCRIPT := preload("res://scripts/room_challenge.gd")
+const ROOM_PROP_SCRIPT := preload("res://scripts/room_props.gd")
+## Tons por estilo de plataforma nas salas crafted (data/crafted_rooms.json).
+const STYLE_TINTS := {
+	"stone": Color.WHITE,
+	"warm": Color(1.0, 0.90, 0.72),
+	"root": Color(0.72, 0.85, 0.60),
+	"crystal": Color(0.60, 0.85, 1.00),
+}
 const SPAWN_POINTS := [Vector2(600, 1008), Vector2(820, 1008), Vector2(1040, 1008), Vector2(1260, 1008)]
 const FLOOR_Y := 1008.0
 const WIDTH := 1920.0
@@ -299,21 +307,25 @@ func _build_lighting() -> void:
 # --------------------------------------------------------------------------- geometria por layout
 
 func _build_geometry() -> void:
-	var layout := str(_info.get("layout", "standard"))
-	match layout:
-		"checkpoint": _build_geometry_checkpoint()
-		"platforming": _build_geometry_platforming()
-		"traversal": _build_geometry_traversal()
-		"traversal_risk": _build_geometry_traversal_risk()
-		"combat": _build_geometry_combat()
-		"combat_env": _build_geometry_combat_env()
-		"water": _build_geometry_water()
-		"stealth": _build_geometry_stealth()
-		"puzzle": _build_geometry_puzzle()
-		"secret": _build_geometry_secret()
-		"boss": _build_geometry_boss()
-		"gate": _build_geometry_gate()
-		_: _build_geometry_standard()
+	var crafted := WorldState.crafted_room(str(_info.get("id", "")))
+	if not crafted.is_empty():
+		_build_geometry_crafted(crafted)
+	else:
+		var layout := str(_info.get("layout", "standard"))
+		match layout:
+			"checkpoint": _build_geometry_checkpoint()
+			"platforming": _build_geometry_platforming()
+			"traversal": _build_geometry_traversal()
+			"traversal_risk": _build_geometry_traversal_risk()
+			"combat": _build_geometry_combat()
+			"combat_env": _build_geometry_combat_env()
+			"water": _build_geometry_water()
+			"stealth": _build_geometry_stealth()
+			"puzzle": _build_geometry_puzzle()
+			"secret": _build_geometry_secret()
+			"boss": _build_geometry_boss()
+			"gate": _build_geometry_gate()
+			_: _build_geometry_standard()
 
 	# Paredes invisíveis nas laterais.
 	for x in [12.0, WIDTH - 12.0]:
@@ -328,6 +340,30 @@ func _build_geometry() -> void:
 
 	# Colunas góticas nas laterais (cenário, não colidem).
 	_build_gothic_pillars()
+
+
+## Piso + plataformas vindos do level design manual (data/crafted_rooms.json).
+func _build_geometry_crafted(crafted: Dictionary) -> void:
+	var floor := StaticBody2D.new()
+	floor.position = Vector2(WIDTH / 2, FLOOR_Y + 36)
+	var floor_shape := CollisionShape2D.new()
+	var floor_rect := RectangleShape2D.new()
+	floor_rect.size = Vector2(WIDTH, 72)
+	floor_shape.shape = floor_rect
+	floor.add_child(floor_shape)
+	var floor_vis := TextureRect.new()
+	floor_vis.texture = PLATFORM_TEXTURE
+	floor_vis.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	floor_vis.stretch_mode = TextureRect.STRETCH_TILE
+	floor_vis.size = Vector2(WIDTH, 72)
+	floor_vis.position = Vector2(-WIDTH / 2, -36)
+	floor.add_child(floor_vis)
+	geometry.add_child(floor)
+	for entry in crafted.get("platforms", []):
+		var p_w := float(entry[2])
+		var p_h := float(entry[3]) if entry.size() > 3 else 48.0
+		var style := str(entry[4]) if entry.size() > 4 else "stone"
+		_add_platform_body(float(entry[0]), float(entry[1]), p_w, p_h, null, STYLE_TINTS.get(style, Color.WHITE))
 
 
 func _build_gothic_pillars() -> void:
@@ -347,7 +383,7 @@ func _build_gothic_pillars() -> void:
 			decor.add_child(pillar)
 
 
-func _add_platform_body(x: float, y: float, width: float, height: float = 48.0, texture: Texture2D = null) -> StaticBody2D:
+func _add_platform_body(x: float, y: float, width: float, height: float = 48.0, texture: Texture2D = null, tint: Color = Color.WHITE) -> StaticBody2D:
 	var body := StaticBody2D.new()
 	body.position = Vector2(x, y)
 	var shape := CollisionShape2D.new()
@@ -362,6 +398,7 @@ func _add_platform_body(x: float, y: float, width: float, height: float = 48.0, 
 	visual.stretch_mode = TextureRect.STRETCH_TILE
 	visual.size = Vector2(width, height)
 	visual.position = Vector2(-width / 2, -height / 2)
+	visual.modulate = tint
 	body.add_child(visual)
 	var trim := Line2D.new()
 	trim.points = PackedVector2Array([Vector2(-width * 0.5, -height * 0.5 + 2.0), Vector2(width * 0.5, -height * 0.5 + 2.0)])
@@ -730,7 +767,8 @@ func _build_stalactites() -> void:
 		stal.position = Vector2(_rng.randf_range(40.0, WIDTH - 40.0), _rng.randf_range(20.0, 120.0))
 		stal.scale = Vector2.ONE * _rng.randf_range(0.4, 0.8)
 		stal.scale.y *= -1.0  # inverte para apontar para baixo
-		stal.modulate = Color("566c86", _rng.randf_range(0.6, 0.9))
+		var zone_tint := WorldState.zone_color(str(_info.get("zone", ""))).lerp(Color("566c86"), 0.45)
+		stal.modulate = Color(zone_tint, _rng.randf_range(0.55, 0.85))
 		stal.z_index = -2
 		decor.add_child(stal)
 
@@ -738,6 +776,12 @@ func _build_stalactites() -> void:
 # --------------------------------------------------------------------------- desafios legíveis por layout
 
 func _build_challenges() -> void:
+	var crafted := WorldState.crafted_room(str(_info.get("id", "")))
+	if not crafted.is_empty():
+		for entry in crafted.get("hazards", []):
+			var hazard_w := float(entry[2]) if entry.size() > 2 else 180.0
+			_spawn_challenge(Vector2(float(entry[0]), float(entry[1])), hazard_w, Color("b13e53"))
+		return
 	var layout := str(_info.get("layout", "standard"))
 	var positions: Array[Vector2] = []
 	var challenge_color := WorldState.zone_color(str(_info.get("zone", "")))
@@ -756,30 +800,38 @@ func _build_challenges() -> void:
 		_:
 			return
 	for position in positions:
-		var challenge: RoomChallenge = ROOM_CHALLENGE_SCRIPT.new()
-		challenge.position = position
-		challenge.challenge_size = challenge_size
-		challenge.accent = challenge_color
-		challenge.label = "PERIGO"
-		challenge.z_index = 3
-		decor.add_child(challenge)
+		_spawn_challenge(position, challenge_size.x, challenge_color)
+
+
+func _spawn_challenge(pos: Vector2, width: float, color: Color) -> void:
+	var challenge: RoomChallenge = ROOM_CHALLENGE_SCRIPT.new()
+	challenge.position = pos
+	challenge.challenge_size = Vector2(width, 52.0)
+	challenge.accent = color
+	challenge.label = "PERIGO"
+	challenge.z_index = 3
+	decor.add_child(challenge)
 
 
 func _build_objective_panel() -> void:
 	var layout := str(_info.get("layout", "standard"))
+	var crafted := WorldState.crafted_room(str(_info.get("id", "")))
 	var objective := "Explore a ruína e siga a luz."
-	match layout:
-		"checkpoint": objective = "Reacenda o checkpoint e escolha a próxima saída."
-		"traversal", "platforming": objective = "Atravesse as plataformas e leia o próximo caminho."
-		"traversal_risk": objective = "Atravesse as lâminas sem perder o ritmo."
-		"combat": objective = "Derrote a ameaça para abrir a rota."
-		"combat_env": objective = "O terreno também ataca: use parry e posicionamento."
-		"water": objective = "Use as plataformas; a maré não perdoa erros."
-		"stealth": objective = "Avance com calma e encontre a janela segura."
-		"puzzle": objective = "Observe os símbolos e encontre a sequência."
-		"secret": objective = "Procure a passagem que não aparece no caminho principal."
-		"boss": objective = "Sobreviva ao guardião desta área."
-		"gate": objective = "Alcance o selo e atravesse a barreira."
+	if not crafted.is_empty() and crafted.has("objective"):
+		objective = str(crafted.get("objective"))
+	else:
+		match layout:
+			"checkpoint": objective = "Reacenda o checkpoint e escolha a próxima saída."
+			"traversal", "platforming": objective = "Atravesse as plataformas e leia o próximo caminho."
+			"traversal_risk": objective = "Atravesse as lâminas sem perder o ritmo."
+			"combat": objective = "Derrote a ameaça para abrir a rota."
+			"combat_env": objective = "O terreno também ataca: use parry e posicionamento."
+			"water": objective = "Use as plataformas; a maré não perdoa erros."
+			"stealth": objective = "Avance com calma e encontre a janela segura."
+			"puzzle": objective = "Observe os símbolos e encontre a sequência."
+			"secret": objective = "Procure a passagem que não aparece no caminho principal."
+			"boss": objective = "Sobreviva ao guardião desta área."
+			"gate": objective = "Alcance o selo e atravesse a barreira."
 	var panel := PanelContainer.new()
 	panel.name = "ObjectivePanel"
 	panel.position = Vector2(48.0, 148.0)
@@ -876,6 +928,13 @@ func _on_altar_entered(body: Node2D) -> void:
 func _build_encounters() -> void:
 	var kind_type := str(_info.get("type", "room"))
 	var layout := str(_info.get("layout", "standard"))
+	var crafted := WorldState.crafted_room(str(_info.get("id", "")))
+
+	if not crafted.is_empty():
+		if kind_type == "checkpoint":
+			_build_checkpoint_altar()
+		_build_crafted_content(crafted)
+		return
 
 	if kind_type == "checkpoint":
 		_build_checkpoint_altar()
@@ -890,6 +949,29 @@ func _build_encounters() -> void:
 		_build_chest_and_coins()
 	elif _info.has_enemy and _info.enemy:
 		_build_enemy_encounter(_info.enemy)
+
+
+## Inimigos, moedas e props definidos em data/crafted_rooms.json.
+func _build_crafted_content(crafted: Dictionary) -> void:
+	for entry in crafted.get("enemies", []):
+		var scene := _load_encounter_scene("res://scenes/enemies/%s.tscn" % str(entry[0]))
+		var enemy: Node2D = scene.instantiate() as Node2D
+		if enemy == null:
+			continue
+		enemy.position = Vector2(float(entry[1]), float(entry[2]))
+		add_child(enemy)
+	for entry in crafted.get("coins", []):
+		var coin := COIN_SCRIPT.new()
+		coin.position = Vector2(float(entry[0]), float(entry[1]))
+		coin.scale = Vector2.ONE * 0.4
+		geometry.add_child(coin)
+	for entry in crafted.get("props", []):
+		var prop: RoomProp = ROOM_PROP_SCRIPT.new()
+		prop.prop_type = str(entry[0])
+		prop.position = Vector2(float(entry[1]), float(entry[2]))
+		if entry.size() > 3:
+			prop.prop_scale = float(entry[3])
+		decor.add_child(prop)
 
 
 func _build_checkpoint_altar() -> void:

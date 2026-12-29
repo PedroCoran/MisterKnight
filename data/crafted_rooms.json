@@ -1,0 +1,122 @@
+{
+	"_doc": "Salas crafted (level design manual). Schema: platforms=[x,y,w,h?,estilo], coins=[x,y], enemies=[id,x,y], hazards=[x,y,w?], props=[tipo,x,y,escala?]. Estilos de plataforma: stone|warm|root|crystal. Props: bell|crystal|lamp|fountain. Ver design/00-guia-level-design.md.",
+	"HUB-02": {
+		"objective": "Escolha a trilha: raízes verdes sobem para o bosque; cristais azuis, para as minas. Lâmpadas aquecem o jardim e a escadaria ecoa para o alto.",
+		"platforms": [
+			[500, 880, 170, 48, "root"],
+			[380, 780, 160, 48, "root"],
+			[320, 680, 160, 48, "root"],
+			[620, 780, 150, 48, "crystal"],
+			[500, 660, 150, 48, "crystal"],
+			[380, 560, 150, 48, "crystal"],
+			[300, 460, 140, 48, "crystal"],
+			[900, 880, 180, 48, "stone"],
+			[1120, 790, 170, 48, "stone"],
+			[900, 700, 170, 48, "stone"],
+			[1120, 610, 170, 48, "stone"],
+			[940, 520, 170, 48, "stone"],
+			[760, 440, 160, 48, "stone"]
+		],
+		"coins": [
+			[300, 960],
+			[380, 960],
+			[440, 830],
+			[330, 730],
+			[270, 630],
+			[660, 730],
+			[540, 610],
+			[420, 510],
+			[280, 410],
+			[900, 830],
+			[1120, 740],
+			[940, 470],
+			[760, 390]
+		],
+		"enemies": [],
+		"hazards": [],
+		"props": [
+			["fountain", 700, 1006, 1.0],
+			["bell", 300, 600, 1.0],
+			["bell", 470, 760, 0.85],
+			["lamp", 150, 1006, 1.0],
+			["lamp", 1780, 1006, 1.0],
+			["crystal", 200, 1004, 0.9],
+			["crystal", 455, 536, 0.8],
+			["crystal", 695, 756, 0.9]
+		]
+	},
+	"B-06": {
+		"objective": "Suba pelas raízes até o grande sino — as moedas guiam a trajetória de cada salto.",
+		"platforms": [
+			[1600, 880, 180, 48, "root"],
+			[1380, 780, 170, 48, "root"],
+			[1690, 700, 150, 48, "root"],
+			[1140, 700, 170, 48, "root"],
+			[900, 620, 170, 48, "root"],
+			[660, 560, 160, 48, "root"],
+			[480, 470, 160, 48, "root"],
+			[560, 380, 160, 48, "root"]
+		],
+		"coins": [
+			[1600, 820],
+			[1380, 720],
+			[1720, 780],
+			[1800, 700],
+			[1140, 640],
+			[900, 560],
+			[660, 500],
+			[480, 410],
+			[620, 320]
+		],
+		"enemies": [],
+		"hazards": [],
+		"props": [
+			["bell", 680, 270, 1.4],
+			["bell", 1000, 600, 1.0],
+			["bell", 1450, 760, 0.9],
+			["bell", 400, 520, 0.85]
+		]
+	},
+	"M-14": {
+		"objective": "O quartzo reflete o cavaleiro: os guardiões da galeria são opcionais, mas a trilha das moedas cobra caro. A escada de cristais à direita sobe até as saídas.",
+		"platforms": [
+			[350, 880, 150, 48, "crystal"],
+			[250, 740, 140, 48, "crystal"],
+			[1660, 880, 150, 48, "crystal"],
+			[1700, 700, 150, 48, "crystal"],
+			[1560, 580, 140, 48, "crystal"],
+			[1700, 460, 150, 48, "crystal"],
+			[1580, 340, 140, 48, "crystal"],
+			[1700, 260, 130, 48, "crystal"]
+		],
+		"coins": [
+			[880, 940],
+			[980, 940],
+			[1150, 880],
+			[250, 680],
+			[350, 680],
+			[300, 620],
+			[1660, 820],
+			[1700, 640],
+			[1660, 400]
+		],
+		"enemies": [
+			["grunt", 900, 1008],
+			["grunt", 1350, 1008],
+			["sentinela", 480, 1008]
+		],
+		"hazards": [
+			[1150, 1004, 180]
+		],
+		"props": [
+			["crystal", 700, 1004, 1.7],
+			["crystal", 1250, 1004, 1.5],
+			["crystal", 300, 716, 0.8],
+			["crystal", 1700, 676, 0.7],
+			["crystal", 1560, 556, 0.7],
+			["crystal", 1700, 436, 0.7],
+			["crystal", 1580, 316, 0.7],
+			["crystal", 1700, 236, 0.7]
+		]
+	}
+}

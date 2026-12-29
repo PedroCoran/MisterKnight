@@ -16,6 +16,7 @@ func _ready() -> void:
 	await _test_attack()
 	await _test_enemy_strike_damage()
 	_test_world_map_locks()
+	await _test_crafted_rooms()
 	await _test_saves()
 	if _failures.is_empty():
 		print("SMOKE TEST: OK")
@@ -142,6 +143,48 @@ func _test_world_map_locks() -> void:
 	_check(not WorldState.is_connection_locked(boss_entry, "F-23", "F-24"),
 		"entrada da arena do chefe não deveria ficar permanentemente bloqueada")
 	WorldState.bosses_defeated = original
+
+
+func _test_crafted_rooms() -> void:
+	# Cada sala crafted (data/crafted_rooms.json) precisa montar sem erro e
+	# com a quantidade certa de elementos (geometria, moedas, props, luta).
+	var room_scene: PackedScene = preload("res://scenes/world/room.tscn")
+	for room_id in ["HUB-02", "B-06", "M-14"]:
+		var original := WorldState.current_room
+		WorldState.current_room = room_id
+		_check(not WorldState.crafted_room(room_id).is_empty(),
+			"dados crafts deveriam existir para %s" % room_id)
+		var room: Node = room_scene.instantiate()
+		add_child(room)
+		await get_tree().physics_frame
+		await get_tree().physics_frame
+		var statics := room.find_children("*", "StaticBody2D", true, false).size()
+		var coins := room.find_children("*", "Coin", true, false).size()
+		var props := room.find_children("*", "RoomProp", true, false).size()
+		match room_id:
+			"HUB-02":
+				_check(room.find_child("ObjectivePanel", true, false) != null,
+					"HUB-02 deveria ter painel de objetivo")
+				_check(statics == 16, "HUB-02: 16 corpos estáticos (piso+paredes+13 plataformas), vieram %d" % statics)
+				_check(coins == 13, "HUB-02: 13 moedas esperadas, vieram %d" % coins)
+				_check(props == 8, "HUB-02: 8 props esperados, vieram %d" % props)
+			"B-06":
+				_check(statics == 11, "B-06: 11 corpos estáticos (piso+paredes+8 plataformas), vieram %d" % statics)
+				_check(coins == 9, "B-06: 9 moedas esperadas, vieram %d" % coins)
+				_check(props == 4, "B-06: 4 sinos esperados, vieram %d" % props)
+				_check(room.find_children("*", "EnemyBase", true, false).is_empty(),
+					"B-06 é travessia pura: não deveria ter inimigos")
+			"M-14":
+				_check(statics == 11, "M-14: 11 corpos estáticos (piso+paredes+8 plataformas), vieram %d" % statics)
+				_check(coins == 9, "M-14: 9 moedas esperadas, vieram %d" % coins)
+				_check(room.find_children("*", "EnemyBase", true, false).size() == 3,
+					"M-14: 3 inimigos esperados (2 grunts + 1 sentinela)")
+				_check(room.find_children("*", "RoomChallenge", true, false).size() == 1,
+					"M-14: 1 perigo ambiental esperado")
+				_check(props == 8, "M-14: 8 cristais esperados, vieram %d" % props)
+		room.queue_free()
+		await get_tree().process_frame
+		WorldState.current_room = original
 
 
 func _test_saves() -> void:

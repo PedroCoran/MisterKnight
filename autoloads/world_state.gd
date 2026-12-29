@@ -9,6 +9,7 @@ signal boss_defeated(boss_id: String)
 signal checkpoint_reached(room_id: String)
 
 const MAP_PATH := "res://data/world_map.json"
+const CRAFTED_PATH := "res://data/crafted_rooms.json"
 const ROOM_SCENE := "res://scenes/world/room.tscn"
 const START_ROOM := "HUB-01"
 
@@ -53,6 +54,8 @@ var rooms: Dictionary = {}   # id -> dados da sala
 var edges: Array = []       # [{from, to, kind}]
 var current_room := START_ROOM
 var visited: Dictionary = {}  # id -> true
+## Salas com level design manual (data/crafted_rooms.json): id -> dados.
+var crafted_rooms: Dictionary = {}
 
 
 func _ready() -> void:
@@ -70,6 +73,23 @@ func load_map() -> void:
 	rooms.clear()
 	for r in data.get("rooms", []):
 		rooms[r.id] = r
+	_load_crafted_rooms()
+
+
+## Carrega as salas craftadas (level design manual) de data/crafted_rooms.json.
+## Arquivo ausente ou inválido não é erro: a sala cai no layout arquetípico.
+func _load_crafted_rooms() -> void:
+	crafted_rooms.clear()
+	if not FileAccess.file_exists(CRAFTED_PATH):
+		return
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(CRAFTED_PATH))
+	if data is Dictionary:
+		crafted_rooms = data
+
+
+## Dados de level design manual da sala (vazio = usa o layout arquetípico).
+func crafted_room(id: String) -> Dictionary:
+	return crafted_rooms.get(id, {})
 
 
 func room(id: String) -> Dictionary:
