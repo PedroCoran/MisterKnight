@@ -95,14 +95,14 @@ func _ready() -> void:
 	_build_challenges()
 	_build_doors()
 	_build_encounters()
-	_build_objective_panel()
-	_spawn_players()
-
 	# Sistema de particulas para feedback visual (poeira do pulo, moeda, baú).
 	fx = FX_PARTICLES_SCRIPT.new()
 	fx.name = "FXParticles"
 	fx.add_to_group("fx_particles")
 	add_child(fx)
+
+	_build_objective_panel()
+	_spawn_players()
 
 	# Música de fundo do jogo (loopável), com entrada suave (fade 1.5 s).
 	var music := load("res://assets/audio/music/gravacao.mp3")
@@ -939,6 +939,9 @@ func _build_crafted_doors(crafted: Dictionary) -> void:
 
 func _on_door_entered(body: Node2D, target: String) -> void:
 	if body is Player and body.is_multiplayer_authority():
+		var connection := WorldState._connection_between(WorldState.current_room, target)
+		if connection.is_empty() or WorldState.is_connection_locked(connection, WorldState.current_room, target):
+			return
 		# Fade out da musica antes de trocar de sala (cria tensao entre areas).
 		AudioManager.stop_music(0.4)
 		await get_tree().create_timer(0.4).timeout

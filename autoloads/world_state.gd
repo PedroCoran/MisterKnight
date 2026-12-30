@@ -118,6 +118,9 @@ func is_connection_locked(edge: Dictionary, from_id: String = "", to_id: String 
 		return false
 	var origin_id := from_id if from_id != "" else str(edge.from)
 	var target_id := to_id if to_id != "" else str(edge.to)
+	# Salas já visitadas ficam liberadas para voltar.
+	if visited.has(target_id):
+		return false
 	var origin_room := room(origin_id)
 	var target_room := room(target_id)
 

@@ -84,6 +84,7 @@ var land_timer := 0.0
 var _blink_accum := 0.0
 var _attack_hits := {}
 var sword_drawn := false
+var just_jumped_timer := 0.0
 
 
 func _enter_tree() -> void:
@@ -139,6 +140,7 @@ func _physics_process(delta: float) -> void:
 	dash_cooldown = maxf(0.0, dash_cooldown - delta)
 	attack_cooldown = maxf(0.0, attack_cooldown - delta)
 	parry_cooldown = maxf(0.0, parry_cooldown - delta)
+	just_jumped_timer = maxf(0.0, just_jumped_timer - delta)
 
 	if alive and _can_act():
 		if Input.is_action_just_pressed("attack") and attack_cooldown <= 0.0:
@@ -158,7 +160,7 @@ func _physics_process(delta: float) -> void:
 		var state := state_machine.current_state
 		var is_action := state is AttackState or state is ParryState or \
 			state is HurtState or state is DashState or state is DeadState
-		if not is_action and (state is JumpState or state is FallState):
+		if not is_action and (state is JumpState or state is FallState) and just_jumped_timer <= 0.0:
 			state_machine.transition(&"land")
 		elif not is_action and state is IdleState:
 			var input_x := horizontal_input()
@@ -296,6 +298,7 @@ func try_jump() -> bool:
 		jump_buffer_timer = 0.0
 		coyote_timer = 0.0
 		jump_consumed = true
+		just_jumped_timer = 0.06
 		velocity.y = JUMP_VELOCITY
 		is_dashing = false
 		if is_multiplayer_authority():
@@ -326,7 +329,7 @@ func _update_flip() -> void:
 func play_anim(anim: StringName) -> void:
 	visual.speed_scale = 1.0
 	if anim == &"attack":
-		# acelera a animação (14 frames: keyframes + interpolação) para caber no ATTACK_TIME
+		# acelera a animação (18 frames: 6 simples + 6 duplicados) para caber no ATTACK_TIME
 		var length := visual.sprite_frames.get_frame_count("attack") / visual.sprite_frames.get_animation_speed("attack")
 		visual.speed_scale = maxf(1.0, length / ATTACK_TIME)
 	if visual.animation != anim:
@@ -598,8 +601,8 @@ class ParryState extends GameState:
 		p.apply_gravity(delta)
 		p.velocity.x = move_toward(p.velocity.x, 0.0, p.FRICTION * delta)
 		p.move_and_slide()
-		# Segurando o botão de bloqueio: mantém a animação de bloqueio em loop.
-		if Input.is_action_pressed("parry"):
+		# Segurando o botão de bloqueio: após a janela de parry, mantém a animação de bloqueio em loop.
+		if Input.is_action_pressed("parry") and p.parry_timer > p.PARRY_WINDOW:
 			p.play_anim(&"block")
 		elif p.parry_timer >= p.PARRY_TOTAL:
 			if p.is_on_floor():
