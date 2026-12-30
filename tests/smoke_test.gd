@@ -10,6 +10,7 @@ var _failures: Array[String] = []
 
 
 func _ready() -> void:
+	GameManager.save_dir_override = "user://misterknight-smoke-saves"
 	await get_tree().process_frame
 	await _test_player_damage()
 	await _test_parry()
@@ -20,6 +21,8 @@ func _ready() -> void:
 	await _test_crafted_extras()
 	await _test_room_editor_export()
 	await _test_saves()
+	GameManager.delete_slot(TEST_SLOT)
+	GameManager.save_dir_override = ""
 	if _failures.is_empty():
 		print("SMOKE TEST: OK")
 		get_tree().quit(0)

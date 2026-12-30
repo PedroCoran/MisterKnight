@@ -17,6 +17,13 @@ const SAVE_DIR := "user://saves"
 const SETTINGS_PATH := "user://settings.cfg"
 const INPUT_CONFIG_PATH := "user://input.cfg"
 
+## Diretório temporário usado pelos testes automatizados.
+## Em runtime normal permanece vazio e os saves continuam em SAVE_DIR.
+var save_dir_override := ""
+
+func save_root() -> String:
+	return save_dir_override if not save_dir_override.is_empty() else SAVE_DIR
+
 ## Ações que o jogador pode remapear em Configurações → Controles.
 const REBINDABLE_ACTIONS := [
 	"move_left", "move_right", "jump", "dash", "attack", "parry", "interact", "pause",
@@ -94,7 +101,7 @@ func set_mouse_hidden(hidden: bool) -> void:
 # ---------------------------------------------------------------- saves
 
 func slot_path(slot: int) -> String:
-	return "%s/slot_%d.json" % [SAVE_DIR, slot]
+	return "%s/slot_%d.json" % [save_root(), slot]
 
 
 func slot_exists(slot: int) -> bool:
@@ -134,7 +141,7 @@ func latest_slot() -> int:
 
 
 func delete_slot(slot: int) -> void:
-	var dir := DirAccess.open(SAVE_DIR)
+	var dir := DirAccess.open(save_root())
 	if dir != null:
 		dir.remove(slot_path(slot).get_file())
 
@@ -214,7 +221,7 @@ func end_session() -> void:
 
 
 func _write_slot(slot: int, data: Dictionary) -> void:
-	DirAccess.make_dir_recursive_absolute(SAVE_DIR)
+	DirAccess.make_dir_recursive_absolute(save_root())
 	var file := FileAccess.open(slot_path(slot), FileAccess.WRITE)
 	if file == null:
 		push_error("GameManager: não foi possível escrever o save do slot %d" % slot)

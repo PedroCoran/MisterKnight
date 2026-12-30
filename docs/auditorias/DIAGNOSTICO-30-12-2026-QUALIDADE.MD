@@ -8,7 +8,7 @@ Primeira auditoria para orientar a evolução do MisterKnight em direção a um 
 
 - Godot `4.8.stable` foi localizado e o projeto `MisterKnight` abriu no gerenciador/editor.
 - `godot --headless --path . --editor --quit` concluiu sem erro.
-- `res://tests/smoke_test.tscn` concluiu sem erro visível.
+- `res://tests/smoke_test.tscn` concluiu sem erro visível; o teste usa um diretório de saves temporário e não toca nos slots do jogador.
 - A base documentada já inclui parry, hitstop, shake, combo, coyote time, jump buffer, Grunt, Sentinela, boss, HUD, saves e mapa persistente.
 - Existem mudanças locais não criadas nesta auditoria em `scenes/player/player.gd`, `scenes/world/room.gd` e `project.godot`. Elas foram preservadas.
 
@@ -26,3 +26,18 @@ O Godot parece usar execução embutida no editor. A automação visual não enc
 ## Próximo aceite
 
 Abrir → menu → novo jogo → fase 0 → movimento → parry → derrota do inimigo → retorno ao menu, sem erro e com feedback visual/auditivo legível.
+
+## Baseline automatizado adicionado
+
+- `tests/integration_flow.tscn` valida splash → menu → Novo Jogo → seleção de slot → sala jogável.
+- `tools/run_quality_baseline.ps1` executa editor headless, smoke test e fluxo de integração, salvando logs em uma pasta temporária.
+- A integração não escreve em `user://`; a persistência continua coberta isoladamente pelo smoke test, também isolado por override de diretório.
+
+## Resultado do baseline — 30/12/2026
+
+- Editor headless: passou.
+- Smoke test: passou (`SMOKE TEST: OK`).
+- Integração de cenas: passou (`INTEGRATION FLOW: OK`).
+- Logs: `C:\Users\Alessandro\AppData\Local\Temp\misterknight-quality-20261230-161327`.
+- O smoke ainda reporta 2 instâncias `ObjectDB` e 1 recurso em uso no encerramento; não bloqueia o teste, mas deve ser eliminado antes da release.
+- O runner de integração mantém seu harness fora da cena atual e aguarda `SceneLoader.transition_finished`, evitando falso positivo e expondo transições descartadas por `_busy`.

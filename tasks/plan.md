@@ -24,16 +24,16 @@ Levar o MisterKnight de um protótipo funcional para um vertical slice polido, c
 
 ### Fase 1 — Baseline confiável
 
-- [ ] Tarefa 1: estabelecer uma matriz de execução e logs para editor, headless, smoke test e build Windows.
+- [x] Tarefa 1: estabelecer uma matriz de execução e logs para editor, headless, smoke test e build Windows.
 - [ ] Tarefa 2: revisar as alterações locais existentes e eliminar regressões de inicialização, transição de cena e input.
-- [ ] Tarefa 3: criar um teste de integração do fluxo splash → menu → novo jogo → fase 0, incluindo uma captura/checagem de estado.
+- [x] Tarefa 3: criar um teste de integração do fluxo splash → menu → novo jogo → fase 0, incluindo uma captura/checagem de estado.
 
 ### Checkpoint 1
 
-- [ ] O projeto abre sem erro no Godot.
-- [ ] Smoke test passa.
-- [ ] O fluxo principal é reproduzível em runtime.
-- [ ] Nenhuma alteração local pré-existente foi sobrescrita sem decisão explícita.
+- [x] O projeto abre sem erro no Godot.
+- [x] Smoke test passa.
+- [x] O fluxo principal é reproduzível em runtime headless; falta o playtest visual dedicado.
+- [x] Nenhuma alteração local pré-existente foi sobrescrita sem decisão explícita.
 
 ### Fase 2 — Controle e combate premium
 
