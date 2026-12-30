@@ -21,6 +21,10 @@ func _ready() -> void:
 	await _test_crafted_extras()
 	await _test_room_editor_export()
 	await _test_saves()
+	AudioManager.stop_music(0.0)
+	# O decoder MP3 encerra o playback de forma assíncrona; drena alguns frames
+	# antes de sair para que o teste também valide o shutdown sem órfãos.
+	await get_tree().create_timer(0.2).timeout
 	GameManager.delete_slot(TEST_SLOT)
 	GameManager.save_dir_override = ""
 	if _failures.is_empty():

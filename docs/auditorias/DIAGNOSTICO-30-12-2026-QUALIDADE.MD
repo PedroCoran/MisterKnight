@@ -39,5 +39,5 @@ Abrir → menu → novo jogo → fase 0 → movimento → parry → derrota do i
 - Smoke test: passou (`SMOKE TEST: OK`).
 - Integração de cenas: passou (`INTEGRATION FLOW: OK`).
 - Logs: `C:\Users\Alessandro\AppData\Local\Temp\misterknight-quality-20261230-161327`.
-- O smoke ainda reporta 2 instâncias `ObjectDB` e 1 recurso em uso no encerramento; não bloqueia o teste, mas deve ser eliminado antes da release.
+- O shutdown de áudio foi corrigido no `AudioManager`; o smoke verbose agora encerra sem instâncias `ObjectDB` nem recursos em uso.
 - O runner de integração mantém seu harness fora da cena atual e aguarda `SceneLoader.transition_finished`, evitando falso positivo e expondo transições descartadas por `_busy`.

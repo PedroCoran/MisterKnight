@@ -50,6 +50,20 @@ func _ready() -> void:
 		_pool.append(player)
 
 
+## Libera playback e referências de áudio antes do encerramento do processo.
+## Sem isso, a música em MP3 mantinha um AudioStreamPlayback órfão no smoke test.
+func _exit_tree() -> void:
+	for child in get_children():
+		if child is AudioStreamPlayer:
+			var player := child as AudioStreamPlayer
+			player.stop()
+			player.stream = null
+			player.free()
+	_pool.clear()
+	_streams_cache.clear()
+	_current_music_stream = null
+
+
 ## Cria os buses Music/SFX se não existirem (idempotente).
 func ensure_buses() -> void:
 	for bus_name in ["Music", "SFX"]:
@@ -208,6 +222,7 @@ func stop_music(fade_out: float = 1.0) -> void:
 				t.tween_callback(func(): _current_music_stream = null)
 			else:
 				player.stop()
+				player.stream = null
 				_current_music_stream = null
 			break
 
