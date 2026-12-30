@@ -138,11 +138,15 @@ func _test_attack() -> void:
 	var dummy_health := dummy.health
 
 	player.state_machine.transition(&"attack")
+	_check(player.visual.scale.is_equal_approx(Vector2.ONE * player.ATTACK_VISUAL_SCALE),
+		"ataque deveria normalizar a escala dos frames grandes")
 	for _i in 50:
 		await get_tree().physics_frame
 
 	_check(dummy.health < dummy_health,
 		"ataque deveria tirar vida do dummy (antes %.1f, depois %.1f)" % [dummy_health, dummy.health])
+	_check(player.visual.scale.is_equal_approx(Vector2.ONE),
+		"escala do player deveria voltar ao normal após o ataque")
 
 	level.queue_free()
 	await get_tree().process_frame

@@ -34,6 +34,7 @@ const ATTACK_TIME := 0.28       # duração total do golpe (hit rápido)
 const ATTACK_LUNGE := 320.0     # avanço ao iniciar o golpe
 const ATTACK_HIT_START := 0.06  # janela em que a hitbox fica ativa
 const ATTACK_HIT_END := 0.15
+const ATTACK_VISUAL_SCALE := 0.28 # frames de ataque são 650x900; gameplay usa 256px
 const PARRY_WINDOW := 0.15      # janela de parry (~150 ms)
 const PARRY_PERFECT := 0.05     # últimos 50 ms = parry perfeito
 const PARRY_TOTAL := 0.4        # janela + recovery
@@ -328,6 +329,10 @@ func _update_flip() -> void:
 
 func play_anim(anim: StringName) -> void:
 	visual.speed_scale = 1.0
+	# Os assets de ataque têm resolução maior que os demais frames. Normalize a
+	# escala no ponto único de troca de animação para não alterar o collider nem
+	# deixar o player crescer visualmente ao atacar.
+	visual.scale = Vector2.ONE * ATTACK_VISUAL_SCALE if anim == &"attack" else Vector2.ONE
 	if anim == &"attack":
 		# acelera a animação (18 frames: 6 simples + 6 duplicados) para caber no ATTACK_TIME
 		var length := visual.sprite_frames.get_frame_count("attack") / visual.sprite_frames.get_animation_speed("attack")

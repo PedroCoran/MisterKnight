@@ -42,3 +42,4 @@ Abrir → menu → novo jogo → fase 0 → movimento → parry → derrota do i
 - O shutdown de áudio foi corrigido no `AudioManager`; o smoke verbose agora encerra sem instâncias `ObjectDB` nem recursos em uso.
 - O runner de integração mantém seu harness fora da cena atual e aguarda `SceneLoader.transition_finished`, evitando falso positivo e expondo transições descartadas por `_busy`.
 - O smoke de combate agora diferencia parry perfeito e normal, validando stagger do inimigo e recovery do jogador.
+- Foi corrigido o bug visual em que o player crescia ao atacar: os frames `650x900` da animação de ataque agora são normalizados para a escala dos frames `256x256`, com regressão cobrindo entrada e saída do ataque.
