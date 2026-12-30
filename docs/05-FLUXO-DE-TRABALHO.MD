@@ -5,7 +5,7 @@
 | Área | Responsável | Observação |
 |---|---|---|
 | Código (GDScript) | a combinar | par, whoever estiver mais afim |
-| Sprites/arte | a combinar | paleta definida em `04-arte-e-audio.md` |
+| Sprites/arte | a combinar | paleta definida em `04-ARTE-E-AUDIO.MD` |
 | Revisão cruzada | os dois | ninguém commita feature grande sem o outro ter visto |
 
 Regra de ouro: **main sempre jogável**. Se quebrou, conserta antes de qualquer outra coisa.
@@ -30,7 +30,7 @@ fix: coyote time punindo dash no ar
 docs: roadmap do marco 2
 ```
 
-- **Issues no GitHub:** usar para backlog e bugs (marcos do roadmap já estão em `06-roadmap.md`; abrir issue ao transformar marco em tarefa).
+- **Issues no GitHub:** usar para backlog e bugs (marcos do roadmap já estão em `06-ROADMAP.MD`; abrir issue ao transformar marco em tarefa).
 - **Pull request** mesmo em dupla: abre, o outro revisa (mesmo que só rode o jogo), mergeia. Aprendizado + histórico limpo.
 
 ## Setup do ambiente

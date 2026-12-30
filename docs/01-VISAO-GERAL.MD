@@ -22,7 +22,7 @@
 1. **Parry é o jogo inteiro.** O combate gira em torno de ler o golpe do inimigo e responder no tempo. Atacar é consequência de um bom defense.
 2. **Controle preciso.** Pulo, corrida e dash com resposta imediata; sem "atlazamento" de input.
 3. **Pixelart com paleta restrita.** Paleta pequena e consistente (16–32 cores), silhuetas legíveis.
-4. **Escopo pequeno e terminado.** Melhor um boss completo e polido do que dez ideias pela metade. Cada marco do [roadmap](06-roadmap.md) precisa ser jogável.
+4. **Escopo pequeno e terminado.** Melhor um boss completo e polido do que dez ideias pela metade. Cada marco do [roadmap](06-ROADMAP.MD) precisa ser jogável.
 
 ## Fora de escopo (por enquanto)
 
