@@ -41,3 +41,4 @@ Abrir → menu → novo jogo → fase 0 → movimento → parry → derrota do i
 - Logs: `C:\Users\Alessandro\AppData\Local\Temp\misterknight-quality-20261230-161327`.
 - O shutdown de áudio foi corrigido no `AudioManager`; o smoke verbose agora encerra sem instâncias `ObjectDB` nem recursos em uso.
 - O runner de integração mantém seu harness fora da cena atual e aguarda `SceneLoader.transition_finished`, evitando falso positivo e expondo transições descartadas por `_busy`.
+- O smoke de combate agora diferencia parry perfeito e normal, validando stagger do inimigo e recovery do jogador.

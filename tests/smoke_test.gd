@@ -94,6 +94,35 @@ func _test_parry() -> void:
 	player.queue_free()
 	await get_tree().process_frame
 
+	# O parry também precisa comunicar a consequência no alvo e diferenciar
+	# timing perfeito de timing normal pelo tempo de stagger.
+	var level: Node = preload("res://scenes/levels/level_00.tscn").instantiate()
+	add_child(level)
+	await get_tree().physics_frame
+	var combat_player: Player = get_tree().get_first_node_in_group("player") as Player
+	var dummy: Dummy = level.get_node("Dummy")
+	dummy.set_physics_process(false)
+
+	combat_player.state_machine.transition(&"parry")
+	combat_player.parry_timer = 0.0
+	combat_player.take_damage(0.5, dummy)
+	var perfect_stagger := dummy._phase_timer
+	_check(dummy.is_staggered(), "parry perfeito deveria colocar o dummy em stagger")
+	_check(combat_player.parry_timer > combat_player.PARRY_WINDOW,
+		"parry bem-sucedido deveria entrar em recovery")
+
+	dummy._set_phase(Dummy.Phase.IDLE)
+	combat_player.state_machine.transition(&"idle")
+	combat_player.state_machine.transition(&"parry")
+	combat_player.parry_timer = combat_player.PARRY_WINDOW
+	combat_player.take_damage(0.5, dummy)
+	var normal_stagger := dummy._phase_timer
+	_check(perfect_stagger > normal_stagger,
+		"parry perfeito deveria manter stagger maior que parry normal")
+
+	level.queue_free()
+	await get_tree().process_frame
+
 
 func _test_attack() -> void:
 	var level: Node = preload("res://scenes/levels/level_00.tscn").instantiate()
